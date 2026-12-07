@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# sakthivelraja.ai
 
-# Run and deploy your AI Studio app
+Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 
-This contains everything you need to run your app locally.
+## Folder layout
 
-View your app in AI Studio: https://ai.studio/apps/721b446e-37a9-4027-bf2d-7deb82840317
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home page |
+| `privacy-policy.html`, `terms.html` | Legal pages |
+| `report-*.pdf` | Research report downloads (kept at the root so existing links keep working) |
+| `assets/icons/` | Favicons and app icons |
+| `site.webmanifest` | Web app manifest |
+| `robots.txt`, `sitemap.xml` | Search engine files |
+| `.cpanel.yml` | Tells cPanel which files to copy to the live site |
 
-## Run Locally
+## How publishing works
 
-**Prerequisites:**  Node.js
+1. Changes are made on a branch and opened as a pull request.
+2. After the pull request is merged into `main`, open cPanel → **Git Version Control** → this repository → **Pull or Deploy**.
+3. Click **Update from Remote**, then **Deploy HEAD Commit**. cPanel runs `.cpanel.yml` and copies the files into `public_html`.
 
+## Adding a new folder on GitHub (web)
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Click **Add file → Create new file**, and type the folder name followed by `/` in the file name box, for example `assets/images/`. GitHub turns it into a folder. Then type the file name and commit.
