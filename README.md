@@ -12,13 +12,14 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `assets/icons/` | Favicons and app icons |
 | `site.webmanifest` | Web app manifest |
 | `robots.txt`, `sitemap.xml` | Search engine files |
-| `.cpanel.yml` | Tells cPanel which files to copy to the live site |
 
 ## How publishing works
 
+The host uses DirectAdmin. Its Git tool pulls this repo's `main` branch into `domains/sakthivelraja.ai/public_html`.
+
 1. Changes are made on a branch and opened as a pull request.
-2. After the pull request is merged into `main`, open cPanel → **Git Version Control** → this repository → **Pull or Deploy**.
-3. Click **Update from Remote**, then **Deploy HEAD Commit**. cPanel runs `.cpanel.yml` and copies the files into `public_html`.
+2. Merge the pull request into `main`.
+3. In DirectAdmin, open **Advanced Features → Git**, open this repository, click **Pull**, then **Deploy**.
 
 ## Adding a new folder on GitHub (web)
 
