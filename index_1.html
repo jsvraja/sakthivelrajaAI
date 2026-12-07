@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sakthivelraja.ai | Applied AI Research Lab</title>
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+            --color-brand-cyan: #00f2ff;
+            --color-brand-purple: #7000ff;
+            --color-brand-blue-dark: #020617;
+            --color-brand-blue-deep: #0a0f2b;
+        }
+
+        @layer base {
+            body {
+                @apply bg-brand-blue-dark text-slate-200 font-sans selection:bg-brand-cyan/30;
+                background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, #020617 100%);
+                min-height: 100vh;
+            }
+        }
+
+        @layer components {
+            .glass-card {
+                @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl transition-all duration-300;
+            }
+            
+            .glass-card:hover {
+                @apply bg-white/10 border-white/20 shadow-[0_0_30px_rgba(0,242,255,0.1)];
+            }
+
+            .btn-primary {
+                @apply px-6 py-3 rounded-full font-medium transition-all duration-300 flex items-center gap-2;
+                @apply bg-brand-cyan text-brand-blue-dark hover:shadow-[0_0_20px_rgba(0,242,255,0.4)] hover:scale-105;
+            }
+
+            .btn-secondary {
+                @apply px-6 py-3 rounded-full font-medium transition-all duration-300 flex items-center gap-2;
+                @apply border border-white/20 hover:bg-white/10 hover:border-white/40;
+            }
+
+            .section-container {
+                @apply max-w-7xl mx-auto px-6 py-24;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-brand-blue-dark/80 backdrop-blur-lg border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-brand-cyan to-brand-purple rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">S</span>
+                </div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">sakthivelraja.ai</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+                <a href="#research" class="hover:text-brand-cyan transition-colors">Research</a>
+                <a href="#projects" class="hover:text-brand-cyan transition-colors">Projects</a>
+                <a href="#reports" class="hover:text-brand-cyan transition-colors">Reports</a>
+                <a href="#services" class="hover:text-brand-cyan transition-colors">Services</a>
+                <a href="#notes" class="hover:text-brand-cyan transition-colors">Lab Notes</a>
+            </div>
+
+            <button class="btn-primary text-sm">
+                Work With Us
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-40 pb-20 overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-cyan/10 blur-[120px] rounded-full -mr-64 -mt-64"></div>
+        <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-purple/10 blur-[120px] rounded-full -ml-64 -mb-64"></div>
+        
+        <div class="section-container grid md:grid-cols-2 gap-12 items-center">
+            <div class="fade-in">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan text-xs font-mono mb-6">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-cyan opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-cyan"></span>
+                    </span>
+                    APPLIED AI RESEARCH & AUTOMATION LAB
+                </div>
+                <h1 class="font-display text-5xl md:text-7xl font-bold text-white leading-[1.1] mb-6">
+                    Designing the <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-cyan to-brand-purple">Future of Work</span>
+                </h1>
+                <p class="text-xl text-slate-400 mb-4 font-medium">
+                    We design, test and deploy practical AI systems that solve real-world business problems.
+                </p>
+                <p class="text-slate-500 mb-10 max-w-lg leading-relaxed">
+                    sakthivelraja.ai is an independent applied AI lab focused on automation, accessibility and intelligent workflow systems for SMEs and growing companies in India.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="btn-primary">
+                        Explore Research <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <button class="btn-secondary">
+                        Book AI Strategy Call
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative hidden md:block fade-in" style="transition-delay: 200ms;">
+                <div class="animate-float">
+                    <svg viewBox="0 0 400 400" class="w-full h-auto opacity-80">
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color: #00f2ff; stop-opacity: 0.8" />
+                                <stop offset="100%" style="stop-color: #7000ff; stop-opacity: 0.8" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Neural network nodes and connections -->
+                        <g id="neural-net"></g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What This Lab Does -->
+    <section class="bg-white/2 py-24" id="research">
+        <div class="section-container">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="font-display text-4xl font-bold text-white mb-4">What This Lab Does</h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-brand-cyan to-brand-purple mx-auto"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 text-center fade-in" style="transition-delay: 100ms;">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-purple/20 flex items-center justify-center mx-auto mb-6 border border-white/10">
+                        <i data-lucide="beaker" class="w-8 h-8 text-brand-cyan"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Research</h3>
+                    <p class="text-slate-400 leading-relaxed">Structured AI experiments exploring the boundaries of language models and automation.</p>
+                </div>
+                <div class="glass-card p-8 text-center fade-in" style="transition-delay: 200ms;">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-purple/20 flex items-center justify-center mx-auto mb-6 border border-white/10">
+                        <i data-lucide="cpu" class="w-8 h-8 text-brand-cyan"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Prototype</h3>
+                    <p class="text-slate-400 leading-relaxed">Building functional, high-fidelity systems to test hypotheses in real-world scenarios.</p>
+                </div>
+                <div class="glass-card p-8 text-center fade-in" style="transition-delay: 300ms;">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-purple/20 flex items-center justify-center mx-auto mb-6 border border-white/10">
+                        <i data-lucide="rocket" class="w-8 h-8 text-brand-cyan"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Deploy</h3>
+                    <p class="text-slate-400 leading-relaxed">Implementing robust AI workflows into business operations for immediate impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active AI Experiments -->
+    <section class="py-24" id="projects">
+        <div class="section-container">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 fade-in">
+                <div>
+                    <h2 class="font-display text-4xl font-bold text-white mb-4">Active AI Experiments</h2>
+                    <p class="text-slate-400 max-w-xl">A glimpse into our current research focus and ongoing technical validations.</p>
+                </div>
+                <button class="text-brand-cyan flex items-center gap-2 hover:underline font-medium">
+                    View All Projects <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 flex flex-col h-full fade-in" style="transition-delay: 100ms;">
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mb-6 w-fit bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+                        Beta
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Voice Form Accessibility Engine</h3>
+                    <p class="text-slate-400 mb-8 flex-grow">AI-driven voice interface for complex web forms, designed for users with motor impairments.</p>
+                    <button class="btn-secondary w-full justify-center group">
+                        View Case Study <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+                <div class="glass-card p-8 flex flex-col h-full fade-in" style="transition-delay: 200ms;">
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mb-6 w-fit bg-amber-500/20 text-amber-400 border-amber-500/30">
+                        Prototype
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">SME AI Lead Scoring Engine</h3>
+                    <p class="text-slate-400 mb-8 flex-grow">Predictive model that analyzes customer interactions to prioritize high-intent leads for small businesses.</p>
+                    <button class="btn-secondary w-full justify-center group">
+                        View Case Study <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+                <div class="glass-card p-8 flex flex-col h-full fade-in" style="transition-delay: 300ms;">
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mb-6 w-fit bg-brand-purple/20 text-brand-purple border-brand-purple/30">
+                        Research Phase
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Tamil AI Business Chat Framework</h3>
+                    <p class="text-slate-400 mb-8 flex-grow">Specialized LLM fine-tuning for Tamil business context, enabling localized customer support.</p>
+                    <button class="btn-secondary w-full justify-center group">
+                        View Case Study <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Reports -->
+    <section class="bg-brand-blue-deep py-24" id="reports">
+        <div class="section-container">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="fade-in">
+                    <h2 class="font-display text-4xl font-bold text-white mb-6">Research Reports</h2>
+                    <p class="text-slate-400 mb-8 leading-relaxed">
+                        We publish our findings to help the ecosystem understand the practical implications of AI. Download our latest whitepapers and technical deep-dives.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/20 transition-all group">
+                            <span class="text-white font-medium">The State of AI Automation in Indian SMEs 2024</span>
+                            <button class="p-2 rounded-lg bg-brand-cyan/10 text-brand-cyan group-hover:bg-brand-cyan group-hover:text-brand-blue-dark transition-all">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/20 transition-all group">
+                            <span class="text-white font-medium">Accessibility in the Age of Generative AI</span>
+                            <button class="p-2 rounded-lg bg-brand-cyan/10 text-brand-cyan group-hover:bg-brand-cyan group-hover:text-brand-blue-dark transition-all">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/20 transition-all group">
+                            <span class="text-white font-medium">LLM Fine-tuning for Regional Languages: A Tamil Case Study</span>
+                            <button class="p-2 rounded-lg bg-brand-cyan/10 text-brand-cyan group-hover:bg-brand-cyan group-hover:text-brand-blue-dark transition-all">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative fade-in" style="transition-delay: 200ms;">
+                    <div class="aspect-square rounded-3xl bg-gradient-to-br from-brand-cyan/20 to-brand-purple/20 border border-white/10 flex items-center justify-center overflow-hidden">
+                        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                        <div id="rotating-circles" class="w-64 h-64 border-2 border-dashed border-brand-cyan/30 rounded-full flex items-center justify-center animate-[spin_20s_linear_infinite]">
+                            <div class="w-48 h-48 border-2 border-dashed border-brand-purple/30 rounded-full"></div>
+                        </div>
+                        <div class="absolute flex flex-col items-center text-center px-8">
+                            <i data-lucide="layers" class="w-12 h-12 text-brand-cyan mb-4"></i>
+                            <span class="text-2xl font-display font-bold text-white">Lab Insights</span>
+                            <span class="text-slate-400 text-sm">Updated Monthly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Experiment Logs -->
+    <section class="py-24" id="notes">
+        <div class="section-container">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="font-display text-4xl font-bold text-white mb-4">Live Experiment Logs</h2>
+                <p class="text-slate-400">Real-time updates from the lab bench.</p>
+            </div>
+
+            <div class="max-w-3xl mx-auto space-y-12 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-700 before:to-transparent">
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group fade-in">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-brand-blue-dark text-brand-cyan shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6">
+                        <div class="flex items-center justify-between space-x-2 mb-2">
+                            <div class="font-bold text-white">Voice Engine Latency Optimized</div>
+                            <time class="font-mono text-xs text-brand-cyan">Feb 28, 2024</time>
+                        </div>
+                        <div class="text-slate-400 text-sm leading-relaxed">Reduced response time by 40% using local inference for initial intent detection.</div>
+                    </div>
+                </div>
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group fade-in">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-brand-blue-dark text-brand-cyan shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6">
+                        <div class="flex items-center justify-between space-x-2 mb-2">
+                            <div class="font-bold text-white">Tamil LLM Fine-tuning Started</div>
+                            <time class="font-mono text-xs text-brand-cyan">Feb 21, 2024</time>
+                        </div>
+                        <div class="text-slate-400 text-sm leading-relaxed">Initiated training run on 50k curated business interaction pairs in Tamil.</div>
+                    </div>
+                </div>
+                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group fade-in">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 bg-brand-blue-dark text-brand-cyan shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    </div>
+                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] glass-card p-6">
+                        <div class="flex items-center justify-between space-x-2 mb-2">
+                            <div class="font-bold text-white">Lead Scoring Beta Launch</div>
+                            <time class="font-mono text-xs text-brand-cyan">Feb 14, 2024</time>
+                        </div>
+                        <div class="text-slate-400 text-sm leading-relaxed">Deployed the scoring engine to 5 pilot SMEs for real-world data collection.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work With Us -->
+    <section class="py-24 bg-gradient-to-b from-transparent to-brand-cyan/5" id="services">
+        <div class="section-container">
+            <div class="glass-card p-12 overflow-hidden relative fade-in">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-brand-cyan/10 blur-[80px] rounded-full -mr-32 -mt-32"></div>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <h2 class="font-display text-4xl font-bold text-white mb-6">Work With The Lab</h2>
+                        <p class="text-slate-400 mb-8 leading-relaxed">
+                            We partner with forward-thinking companies to implement intelligent systems that drive measurable growth.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+                            <div class="flex items-center gap-3 text-slate-300">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-brand-cyan"></i>
+                                <span class="font-medium">AI Readiness Audit</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-slate-300">
+                                <i data-lucide="zap" class="w-5 h-5 text-brand-cyan"></i>
+                                <span class="font-medium">Workflow Automation</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-slate-300">
+                                <i data-lucide="message-square" class="w-5 h-5 text-brand-cyan"></i>
+                                <span class="font-medium">Custom AI Systems</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-slate-300">
+                                <i data-lucide="layers" class="w-5 h-5 text-brand-cyan"></i>
+                                <span class="font-medium">Strategy Workshops</span>
+                            </div>
+                        </div>
+                        <button class="btn-primary px-8 py-4 text-lg">
+                            Schedule Consultation
+                        </button>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-xl">👨‍💻</div>
+                                <div>
+                                    <div class="text-white font-bold">Sakthivel Raja</div>
+                                    <div class="text-brand-cyan text-sm">Lead Researcher</div>
+                                </div>
+                            </div>
+                            <p class="text-slate-400 italic">
+                                "Our goal is to demystify AI and make it a practical utility for businesses that need it most. We don't just build models; we build solutions."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5">
+        <div class="section-container">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 bg-gradient-to-br from-brand-cyan to-brand-purple rounded flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">S</span>
+                    </div>
+                    <span class="font-display font-bold text-lg tracking-tight text-white">sakthivelraja.ai</span>
+                </div>
+                
+                <div class="flex items-center gap-8 text-sm text-slate-500">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Contact</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="https://x.com/jsvking" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-cyan hover:text-brand-blue-dark transition-all" target="_blank">
+                        <i data-lucide="twitter" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/jsvraja/" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-cyan hover:text-brand-blue-dark transition-all" target="_blank">
+                        <i data-lucide="linkedin" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-cyan hover:text-brand-blue-dark transition-all">
+                        <i data-lucide="github" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-brand-cyan hover:text-brand-blue-dark transition-all">
+                        <i data-lucide="mail" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-12 text-center text-slate-600 text-xs">
+                © <span id="year"></span> sakthivelraja.ai. All rights reserved. Applied AI Research Lab, India.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize Lucide Icons
+            lucide.createIcons();
+
+            // Set Current Year
+            $('#year').text(new Date().getFullYear());
+
+            // Neural Network Visualization
+            const $svg = $('#neural-net');
+            const nodes = [];
+            const nodeCount = 12;
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 150;
+
+            // Create Nodes
+            for (let i = 0; i < nodeCount; i++) {
+                const angle = (i * Math.PI * 2) / nodeCount;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                // Add connections to center
+                $svg.append(`<line x1="${centerX}" y1="${centerY}" x2="${x}" y2="${y}" stroke="url(#grad1)" stroke-width="1" stroke-opacity="0.3" />`);
+                
+                // Add connections between neighbors
+                const nextAngle = ((i + 1) * Math.PI * 2) / nodeCount;
+                const nextX = centerX + radius * Math.cos(nextAngle);
+                const nextY = centerY + radius * Math.sin(nextAngle);
+                $svg.append(`<line x1="${x}" y1="${y}" x2="${nextX}" y2="${nextY}" stroke="url(#grad1)" stroke-width="0.5" stroke-opacity="0.2" />`);
+
+                nodes.push({ x, y });
+            }
+
+            // Draw Nodes
+            nodes.forEach((node, i) => {
+                const $circle = $(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+                $circle.attr({
+                    cx: node.x,
+                    cy: node.y,
+                    r: 4,
+                    fill: "url(#grad1)"
+                });
+                $svg.append($circle);
+                
+                // Simple animation for nodes
+                setInterval(() => {
+                    const r = 3 + Math.random() * 2;
+                    $circle.attr('r', r);
+                }, 1000 + Math.random() * 2000);
+            });
+
+            // Center Node
+            const $centerCircle = $(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+            $centerCircle.attr({
+                cx: centerX,
+                cy: centerY,
+                r: 10,
+                fill: "url(#grad1)"
+            });
+            $svg.append($centerCircle);
+
+            // Intersection Observer for Fade-in Animations
+            const observerOptions = {
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        $(entry.target).addClass('visible');
+                    }
+                });
+            }, observerOptions);
+
+            $('.fade-in').each(function() {
+                observer.observe(this);
+            });
+
+            // Smooth Scrolling for Nav Links
+            $('a[href^="#"]').on('click', function(e) {
+                e.preventDefault();
+                const target = $(this.getAttribute('href'));
+                if (target.length) {
+                    $('html, body').animate({
+                        scrollTop: target.offset().top - 80
+                    }, 800);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
