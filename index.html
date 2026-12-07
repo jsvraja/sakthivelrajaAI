@@ -33,7 +33,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="theme-color" content="#020617" />
+  <meta name="theme-color" content="#F6F4EE" />
 	
   <!-- ── Open Graph ── -->
   <meta property="og:type"        content="website" />
@@ -63,6 +63,7 @@
         "url": "https://sakthivelraja.ai",
         "sameAs": ["https://www.sakthivelraja.com", "https://x.com/jsvraja", "https://www.linkedin.com/in/jsvraja", "https://github.com/jsvraja"],
         "jobTitle": "AI Researcher & Builder",
+        "image": "https://sakthivelraja.ai/assets/images/sakthivel-raja.jpg",
         "description": "Independent AI researcher and builder based in India. Focuses on applied AI systems for agri-tech, SEM automation, voice accessibility and AI governance.",
         "knowsAbout": ["Artificial Intelligence","Machine Learning","LLM","Agri-Tech AI","SEM Automation","Voice AI","AI Governance","Tamil NLP"]
       },
@@ -121,565 +122,465 @@
   }
 })();
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     :root{
-      --bg:#020b18;--bg2:#050f1f;
-      --cyan:#00f5ff;--purple:#9b5de5;--purple2:#c77dff;--blue:#0066ff;--green:#00e676;
-      --glass:rgba(0,245,255,0.04);--glass-border:rgba(0,245,255,0.12);
-      --text:#e2e8f0;--muted:#64748b;--card:#060f1e;
+      --paper:#F6F4EE;--paper2:#EDE9DF;--card:#FFFFFF;--line:#DDD8CC;--line2:#D3CDBF;
+      --ink:#1C1B19;--ink2:#3D3A34;--muted:#6B675E;
+      --accent:#0F5C4F;--accent-dark:#0A4038;--rust:#9A3412;
+      /* legacy names used inside the case study and article popups */
+      --cyan:#0F5C4F;--purple2:#9A3412;--green:#15803D;--text:#1C1B19;
+      --serif:'Newsreader',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
     }
     html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;overflow-x:hidden;line-height:1.6}
-    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#020b18}::-webkit-scrollbar-thumb{background:#00f5ff44;border-radius:2px}
-    h1,h2,h3,h4{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;line-height:1.2}
-    .gradient-text{background:linear-gradient(135deg,#00f5ff,#9b5de5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .gradient-text-warm{background:linear-gradient(135deg,#c77dff,#00f5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .gradient-text-green{background:linear-gradient(135deg,#00e676,#00f5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-
-    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 10% 20%,rgba(0,102,255,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 80%,rgba(155,93,229,0.06) 0%,transparent 50%),radial-gradient(ellipse 40% 30% at 50% 50%,rgba(0,245,255,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
-    body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(0,245,255,0.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
-    section,nav,footer{position:relative;z-index:1}
-
-    .glass{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:all .3s ease}
-    .glass:hover{border-color:rgba(0,245,255,0.25);background:rgba(0,245,255,0.06);transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,245,255,0.08)}
-
-    .btn-primary{background:linear-gradient(135deg,#00f5ff,#0066ff);color:#000;font-family:'Syne',sans-serif;font-weight:700;padding:11px 26px;border-radius:8px;border:none;cursor:pointer;font-size:14px;letter-spacing:0.02em;transition:all .25s;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
-    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,245,255,0.35);filter:brightness(1.1)}
-    .btn-outline{background:transparent;color:var(--cyan);border:1px solid rgba(0,245,255,0.35);padding:11px 26px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:all .25s;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
-    .btn-outline:hover{background:rgba(0,245,255,0.08);border-color:var(--cyan);box-shadow:0 0 20px rgba(0,245,255,0.15);transform:translateY(-2px)}
-    .btn-green{background:linear-gradient(135deg,#00c853,#00e676);color:#000;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;padding:11px 26px;border-radius:8px;border:none;cursor:pointer;font-size:14px;transition:all .25s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-    .btn-green:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,230,118,0.4)}
-    .btn-sm{padding:7px 16px;font-size:12px}
-    .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(100,116,139,0.3);padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;transition:all .25s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-    .btn-ghost:hover{color:var(--cyan);border-color:rgba(0,245,255,0.3)}
-
-    .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:0.04em}
-    .badge-beta{background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.25)}
-    .badge-proto{background:rgba(155,93,229,0.12);color:var(--purple2);border:1px solid rgba(155,93,229,0.25)}
-    .badge-research{background:rgba(255,162,0,0.1);color:#ffa200;border:1px solid rgba(255,162,0,0.25)}
-    .badge-live{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.25)}
-    .badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse-dot 2s infinite}
-    @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+    body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+    a{color:var(--accent)}a:hover{color:var(--accent-dark)}
+    img{max-width:100%;display:block}
+    .wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+    .mono{font-family:var(--mono)}
+    .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:var(--sans);transition:background .15s,color .15s}
+    .btn-solid{background:var(--accent);color:#fff}.btn-solid:hover{background:var(--accent-dark);color:#fff}
+    .btn-line{border-color:var(--ink);color:var(--ink);background:transparent}.btn-line:hover{background:var(--ink);color:#fff}
+    .link-btn{background:none;border:0;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+    .link-btn:hover{color:var(--accent-dark)}
 
     /* NAV */
-    nav{padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:68px;border-bottom:1px solid rgba(0,245,255,0.06);background:rgba(2,11,24,0.85);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100}
-    .nav-logo{font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.03em;text-decoration:none;background:linear-gradient(135deg,#00f5ff,#9b5de5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:flex;align-items:center;gap:8px}
-    .nav-logo::before{content:'⬡';font-size:18px;-webkit-text-fill-color:var(--cyan)}
-    .nav-links{display:flex;align-items:center;gap:32px}
-    .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;position:relative}
-    .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--cyan);transition:width .25s}
-    .nav-links a:hover{color:var(--text)}.nav-links a:hover::after{width:100%}
-    .nav-right{display:flex;align-items:center;gap:12px}
-    .hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px}
-    .hamburger span{display:block;width:22px;height:2px;background:var(--text);transition:.3s;border-radius:2px}
-    .mobile-menu{display:none;position:fixed;top:68px;left:0;right:0;background:rgba(2,11,24,0.97);border-bottom:1px solid var(--glass-border);padding:24px 5%;flex-direction:column;gap:20px;z-index:99;backdrop-filter:blur(20px)}
-    .mobile-menu.open{display:flex}
-    .mobile-menu a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
-    .mobile-menu a:hover{color:var(--cyan)}
+    .nav{position:sticky;top:0;z-index:50;background:rgba(246,244,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+    .brand{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap}
+    .brand span{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--muted)}
+    .nav-links{display:flex;gap:26px;align-items:center;font-size:15px}
+    .nav-links a{color:var(--ink2);text-decoration:none}.nav-links a:hover{color:var(--accent)}
+    .nav-links .nav-cta{color:var(--accent);font-weight:600}
+    .menu-btn{display:none;background:none;border:1px solid var(--line2);border-radius:6px;width:44px;height:44px;cursor:pointer;color:var(--ink);align-items:center;justify-content:center}
+    .mobile-menu{display:none;border-top:1px solid var(--line);padding:8px 24px 20px}
+    .mobile-menu.open{display:block}
+    .mobile-menu a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:17px}
 
     /* HERO */
-    .hero{min-height:calc(100vh - 68px);display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:80px 5%;max-width:1400px;margin:0 auto}
-    .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.15);border-radius:99px;padding:5px 14px;font-size:12px;color:var(--cyan);font-weight:600;letter-spacing:0.06em;margin-bottom:24px;text-transform:uppercase}
-    .hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse-dot 2s infinite}
-    .hero h1{font-size:clamp(2.4rem,4.5vw,3.8rem);font-weight:900;line-height:1.1;margin-bottom:22px}
-    .hero-desc{font-size:15px;color:var(--muted);line-height:1.8;max-width:500px;margin-bottom:10px}
-    .hero-sub{font-size:17px;color:#94a3b8;margin-bottom:20px;font-weight:500}
-    .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
-    .hero-stats{display:flex;gap:36px;margin-top:44px;padding-top:36px;border-top:1px solid rgba(255,255,255,0.06)}
-    .stat-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;display:block}
-    .stat-label{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
-    .neural-wrap{position:relative;display:flex;align-items:center;justify-content:center}
-    canvas#neural{border-radius:20px;max-width:100%}
-    .neural-glow{position:absolute;inset:-40px;background:radial-gradient(ellipse,rgba(0,245,255,0.06) 0%,transparent 70%);pointer-events:none;border-radius:50%}
+    .hero{padding:88px 0 72px}
+    .hero .wrap{display:flex;flex-wrap:wrap;gap:64px;align-items:center}
+    .hero-main{flex:999 1 560px;min-width:0}
+    .hero h1{font-size:clamp(2.5rem,5.2vw,4.25rem);line-height:1.05;letter-spacing:-.02em;margin:20px 0 0}
+    .hero-lede{margin-top:28px;font-size:19px;color:var(--ink2);max-width:600px}
+    .hero-ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+    .hero-side{flex:1 1 300px;max-width:400px}
+    .portrait{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--paper2)}
+    .hero-side figcaption{font-size:13px;color:var(--muted);margin-top:12px}
+    .bench{flex:1 1 100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:center}
+    .bench h2{font-size:13px;font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .stat-val{font-family:var(--serif);font-size:40px;line-height:1;color:var(--ink)}
+    .stat-label{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
+    .bench ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .bench li{display:flex;gap:10px;font-size:15px;color:var(--ink2);line-height:1.45}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;margin-top:7px}
 
-    /* SECTION */
-    .section{padding:100px 5%;max-width:1400px;margin:0 auto}
-    .section-full{padding:100px 5%}
-    .section-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
-    .section-label::before{content:'//';opacity:0.5}
-    .section-title{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:800;margin-bottom:14px}
-    .section-desc{font-size:15px;color:var(--muted);max-width:600px;line-height:1.8}
-    .glow-line{height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0.3}
+    /* SECTIONS */
+    .section{padding:80px 0}
+    .section-alt{background:var(--paper2)}
+    .sec-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;border-top:2px solid var(--ink);padding-top:18px;margin-bottom:32px}
+    .sec-head h2{font-size:clamp(1.9rem,3.2vw,2.4rem)}
+    .sec-desc{color:var(--ink2);font-size:17px;max-width:640px;margin:-12px 0 32px}
 
-    /* WHAT WE DO */
-    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
-    .pillar{padding:36px 32px;border-radius:16px;position:relative;overflow:hidden}
-    .pillar-num{font-size:64px;font-weight:900;opacity:0.04;position:absolute;top:16px;right:20px;font-family:monospace;line-height:1}
-    .pillar-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px}
-    .pillar h3{font-size:20px;font-weight:700;margin-bottom:10px}
-    .pillar p{font-size:14px;color:var(--muted);line-height:1.8}
-    .pillar-tag{display:inline-block;margin-top:16px;font-size:11px;font-weight:600;color:var(--cyan);letter-spacing:0.06em;text-transform:uppercase}
+    .process{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+    .process h3{font-size:26px;margin:8px 0 10px}
+    .process p{color:var(--ink2);font-size:16px}
 
-    /* EXPERIMENTS */
-    .exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
-    .exp-card{padding:28px;border-radius:16px;display:flex;flex-direction:column;gap:14px}
-    .exp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-    .exp-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;line-height:1.3}
-    .exp-desc{font-size:13px;color:var(--muted);line-height:1.7;flex:1}
-    .exp-footer{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)}
-    .exp-lang{display:flex;gap:6px;flex-wrap:wrap}
-    .exp-lang span{font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.05);color:var(--muted)}
-    .exp-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+    .exp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px}
+    .exp h3{font-size:26px;line-height:1.2}
+    .exp p{font-size:15px;color:var(--ink2)}
+    .exp .finding{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);color:var(--ink)}
+    .tags{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{font-family:var(--mono);font-size:12px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+    .exp .link-btn{align-self:flex-start;min-height:44px}
 
-    /* REPORTS */
-    .reports-bg{background:linear-gradient(180deg,transparent,rgba(0,102,255,0.04),transparent)}
-    .reports-list{display:flex;flex-direction:column;gap:16px;margin-top:48px;max-width:860px;margin-left:auto;margin-right:auto}
-    .report-row{padding:24px 28px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:20px;transition:all .3s}
-    .report-row:hover{transform:translateX(4px)}
-    .report-meta{display:flex;flex-direction:column;gap:6px}
-    .report-title{font-size:15px;font-weight:600}
-    .report-info{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted)}
-    .report-tag{padding:2px 8px;border-radius:4px;background:rgba(0,245,255,0.06);color:var(--cyan);font-size:10px;font-weight:700;text-transform:uppercase}
+    .notes-layout{display:flex;flex-wrap:wrap;gap:56px}
+    .notes-intro{flex:1 1 300px}
+    .notes-intro p{color:var(--ink2);font-size:16px}
+    .follow{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+    .notes{flex:999 1 560px;min-width:0}
+    .note{display:grid;grid-template-columns:130px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--line2)}
+    .note:first-child{padding-top:0}
+    .note-date{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:4px}
+    .note h3{font-size:23px;line-height:1.3;margin-bottom:8px}
+    .note p{color:var(--ink2);font-size:15.5px}
+    .note .tags{margin-top:12px}
 
-    /* TIMELINE */
-    .timeline{max-width:760px;margin:56px auto 0;display:flex;flex-direction:column;gap:0}
-    .tl-item{display:flex;gap:28px;padding-bottom:40px;position:relative}
-    .tl-item:last-child{padding-bottom:0}
-    .tl-left{display:flex;flex-direction:column;align-items:center;min-width:20px}
-    .tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);background:var(--bg);flex-shrink:0;position:relative;z-index:1;margin-top:4px}
-    .tl-dot.active{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-    .tl-line{flex:1;width:1px;background:linear-gradient(180deg,rgba(0,245,255,0.2),rgba(0,245,255,0.04));margin-top:4px}
-    .tl-content{flex:1;padding-bottom:8px}
-    .tl-date{font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
-    .tl-title{font-size:15px;font-weight:600;margin-bottom:6px}
-    .tl-body{font-size:13px;color:var(--muted);line-height:1.7}
-    .tl-chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-    .tl-chip{font-size:10px;padding:3px 10px;border-radius:4px;background:rgba(155,93,229,0.1);color:var(--purple2);border:1px solid rgba(155,93,229,0.2)}
+    .reports{display:flex;flex-direction:column}
+    .report{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-start;justify-content:space-between;padding:28px 0;border-bottom:1px solid var(--line)}
+    .report:first-child{padding-top:0}
+    .report-main{flex:1 1 560px;min-width:0}
+    .report h3{font-size:24px;line-height:1.3}
+    .report-meta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:8px 0 10px;text-transform:uppercase;letter-spacing:.04em}
+    .report p{color:var(--ink2);font-size:15.5px}
 
-    /* SERVICES */
-    .work-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:56px}
-    .services-list{display:flex;flex-direction:column;gap:16px}
-    .service-item{padding:22px 24px;border-radius:14px;display:flex;align-items:flex-start;gap:16px}
-    .service-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-    .service-title{font-size:15px;font-weight:600;margin-bottom:4px}
-    .service-desc{font-size:13px;color:var(--muted);line-height:1.6}
-    .work-cta{background:linear-gradient(135deg,rgba(0,245,255,0.06),rgba(155,93,229,0.06));border:1px solid rgba(0,245,255,0.1);border-radius:20px;padding:44px;text-align:center}
-    .work-cta h3{font-size:24px;font-weight:800;margin-bottom:12px}
-    .work-cta p{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.7}
-    .cta-features{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;text-align:left}
-    .cta-feat{display:flex;align-items:center;gap:10px;font-size:13px;color:#94a3b8}
-    .cta-feat::before{content:'✓';color:var(--cyan);font-weight:700;font-size:12px}
+    .article{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:32px}
+    .article-main{flex:1 1 520px;min-width:0}
+    .article h3{font-size:30px;line-height:1.2;margin:10px 0 12px}
+    .article p{color:var(--ink2)}
 
-    /* ARTICLES */
-    .article-card{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:all .3s}
-    .article-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,245,255,0.08)}
+    .work{display:flex;flex-wrap:wrap;gap:56px}
+    .work-intro{flex:1 1 320px}
+    .work-intro p{color:var(--ink2);font-size:16px}
+    .work-intro ul{list-style:none;margin:20px 0 28px;display:flex;flex-direction:column;gap:8px}
+    .work-intro li{display:flex;gap:10px;font-size:15px;color:var(--ink2)}
+    .services{flex:999 1 560px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+    .service{padding:22px 0;border-top:1px solid var(--line)}
+    .service h3{font-family:var(--sans);font-size:17px;font-weight:600;letter-spacing:0;margin-bottom:6px}
+    .service p{color:var(--ink2);font-size:15px}
 
-    /* FOOTER */
-    footer{border-top:1px solid rgba(0,245,255,0.06);padding:60px 5% 36px;background:rgba(2,11,24,0.9)}
-    .footer-inner{max-width:1400px;margin:0 auto}
-    .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
-    .footer-brand p{font-size:13px;color:var(--muted);line-height:1.8;margin-top:12px;max-width:260px}
-    .footer-col h4{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
-    .footer-col a{display:block;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color .2s}
-    .footer-col a:hover{color:var(--text)}
-    .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(255,255,255,0.04)}
-    .footer-bottom p{font-size:12px;color:var(--muted)}
-    .social-links{display:flex;gap:12px}
-    .social-btn{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;transition:all .2s;color:var(--muted)}
-    .social-btn:hover{background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.25);color:var(--cyan)}
-    .footer-divider{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+    footer{border-top:1px solid var(--line);padding:48px 0 40px}
+    .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px}
+    .foot-brand{max-width:380px}
+    .foot-brand p{color:var(--muted);font-size:14px;margin-top:10px}
+    .foot-cols{display:flex;flex-wrap:wrap;gap:56px}
+    .foot-col h4{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+    .foot-col a,.foot-col button{display:block;color:var(--ink2);text-decoration:none;font-size:15px;margin-bottom:8px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}
+    .foot-col a:hover,.foot-col button:hover{color:var(--accent)}
+    .foot-bottom{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 
-    /* CASE STUDY MODAL */
-    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:24px 16px;overflow-y:auto;align-items:flex-start;justify-content:center}
-    .modal-box{background:#040d1a;border:1px solid rgba(0,245,255,0.15);border-radius:20px;width:100%;max-width:840px;margin:auto;position:relative;overflow:hidden}
-    .modal-body{padding:36px 44px 48px;font-size:15px;line-height:1.85;color:#cbd5e1;max-height:70vh;overflow-y:auto}
-    .modal-body::-webkit-scrollbar{width:4px}.modal-body::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.2);border-radius:2px}
-    .modal-close-btn{position:absolute;top:16px;right:18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#64748b;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1}
-    .modal-close-btn:hover{background:rgba(255,80,80,0.12);color:#f87171}
+    /* CASE STUDY + ARTICLE POPUPS */
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:4px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+    .badge-beta,.badge-live,.badge-proto,.badge-research{background:#E3EFEC;color:var(--accent);border:1px solid #C6DDD7}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,27,25,.55);z-index:9999;padding:24px 16px;overflow-y:auto;align-items:flex-start;justify-content:center}
+    .modal-box{background:#FFFFFF;border:1px solid var(--line);border-radius:10px;width:100%;max-width:840px;margin:auto;position:relative;overflow:hidden;color:var(--ink)}
+    .modal-box h2,#articleModal h2{font-family:var(--serif);font-weight:500 !important}
+    .modal-body{padding:36px 44px 48px;font-size:16px;line-height:1.75;color:var(--ink2);max-height:70vh;overflow-y:auto}
+    .modal-close-btn{position:absolute;top:16px;right:18px;background:var(--paper);border:1px solid var(--line);color:var(--ink2);width:40px;height:40px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+    .modal-close-btn:hover{background:var(--ink);color:#fff}
     .cs-section{margin-bottom:36px}
-    .cs-section h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#e2e8f0;margin-bottom:14px;display:flex;align-items:center;gap:10px}
-    .cs-num{width:28px;height:28px;border-radius:6px;background:rgba(0,245,255,0.12);border:1px solid rgba(0,245,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0}
-    .cs-box{background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.1);border-radius:12px;padding:20px 24px;margin:14px 0}
-    .cs-box-purple{background:rgba(155,93,229,0.06);border:1px solid rgba(155,93,229,0.18);border-radius:12px;padding:20px 24px;margin:14px 0}
-    .cs-box-green{background:rgba(0,230,118,0.04);border:1px solid rgba(0,230,118,0.15);border-radius:12px;padding:20px 24px;margin:14px 0}
+    .cs-section h3{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+    .cs-num{width:30px;height:30px;border-radius:4px;background:var(--paper2);display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--ink);flex-shrink:0}
+    .cs-box,.cs-box-purple,.cs-box-green{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin:14px 0}
     .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-    .cs-pill{display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8}
-    .cs-pill::before{content:'▸';color:var(--cyan)}
-    .metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
-    .metric{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:18px;text-align:center}
-    .metric-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;background:linear-gradient(135deg,#00f5ff,#9b5de5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .metric-label{font-size:12px;color:var(--muted);margin-top:4px}
-    .shimmer-bar{height:4px;background:linear-gradient(90deg,#00f5ff,#9b5de5,#00f5ff);background-size:200%;animation:shimmer 3s linear infinite}
-    @keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-    .float{animation:float 6s ease-in-out infinite}
+    .cs-pill{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:var(--ink2)}
+    .cs-pill::before{content:'—';color:var(--accent)}
+    .metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 32px}
+    .metric{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px;text-align:center}
+    .metric-val{font-family:var(--serif);font-size:34px;color:var(--ink)}
+    .metric-label{font-size:13px;color:var(--muted);margin-top:4px}
+    .shimmer-bar{height:4px;background:var(--accent)}
 
-    /* RESPONSIVE */
-    @media(max-width:1024px){.hero{grid-template-columns:1fr;gap:40px;padding:60px 5%}.neural-wrap{display:none}.pillars{grid-template-columns:1fr 1fr}.exp-grid{grid-template-columns:1fr 1fr}.footer-top{grid-template-columns:1fr 1fr;gap:32px}.work-grid{grid-template-columns:1fr}}
-    @media(max-width:768px){.nav-links,.nav-right .btn-primary{display:none}.hamburger{display:flex}.pillars,.exp-grid{grid-template-columns:1fr}.hero-stats{gap:24px}.footer-top{grid-template-columns:1fr 1fr}.footer-bottom{flex-direction:column;gap:16px;text-align:center}.report-row{flex-direction:column;align-items:flex-start}.modal-body{padding:24px 24px 36px}.cs-grid{grid-template-columns:1fr}.metric-row{grid-template-columns:1fr 1fr}}
-    @media(max-width:480px){.footer-top{grid-template-columns:1fr}.metric-row{grid-template-columns:1fr}}
+    @media(max-width:980px){
+      .exp-grid,.process{grid-template-columns:1fr}
+      .process{gap:28px}
+    }
+    @media(max-width:860px){
+      .nav-links{display:none}.menu-btn{display:inline-flex}
+      .wrap{padding:0 22px}
+      .hero{padding:56px 0 48px}.hero .wrap{gap:40px}
+      .section{padding:56px 0}
+      .note{grid-template-columns:1fr;gap:6px}
+      .bench{grid-template-columns:1fr;padding:24px}
+      .hero-side{max-width:none}
+      .services{grid-template-columns:1fr}
+      .modal-body{padding:28px 22px 36px}
+      .modal-box > div[style*="padding:36px 44px"],#articleModal > div[style*="padding:36px 44px"]{padding:28px 22px 22px !important}
+      #articleBody{padding:28px 22px 36px !important}
+    }
+    @media(max-width:520px){.cs-grid,.metric-row{grid-template-columns:1fr}.stats{gap:8px}.stat-val{font-size:30px}}
   </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
-<nav id="navbar">
-  <a href="#" class="nav-logo">sakthivelraja.ai</a>
-  <div class="nav-links">
-    <a href="#research">Research</a>
-    <a href="#projects">Projects</a>
-    <a href="#reports">Reports</a>
-    <a href="#services">Services</a>
-    <a href="#logs">Lab Notes</a>
-    <a href="#articles">Articles</a>
+<a href="#main" style="position:absolute;left:-9999px;top:0" onfocus="this.style.left='12px'" onblur="this.style.left='-9999px'">Skip to content</a>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="wrap">
+    <a href="/" class="brand">Sakthivel Raja <span>/ applied AI lab</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#experiments">Experiments</a>
+      <a href="#notes">Lab notes</a>
+      <a href="#reports">Reports</a>
+      <a href="#writing">Writing</a>
+      <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
+      <a href="#work" class="nav-cta">Work with me</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMenu()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
-  <div class="nav-right">
-    <a href="https://www.sakthivelraja.com" target="_blank" class="btn-primary btn-sm">About me</a>
-    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
-  </div>
-</nav>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="#research" onclick="toggleMenu()">Research</a>
-  <a href="#projects" onclick="toggleMenu()">Projects</a>
-  <a href="#reports" onclick="toggleMenu()">Reports</a>
-  <a href="#services" onclick="toggleMenu()">Services</a>
-  <a href="#logs" onclick="toggleMenu()">Lab Notes</a>
-  <a href="#articles" onclick="toggleMenu()">Articles</a>
-  <a href="https://www.sakthivelraja.com" class="btn-primary" style="margin-top:8px" onclick="toggleMenu()" target="_blank">About me →</a>
-</div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <a href="#experiments" onclick="toggleMenu()">Experiments</a>
+    <a href="#notes" onclick="toggleMenu()">Lab notes</a>
+    <a href="#reports" onclick="toggleMenu()">Reports</a>
+    <a href="#writing" onclick="toggleMenu()">Writing</a>
+    <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
+    <a href="#work" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">Work with me</a>
+  </nav>
+</header>
+
+<main id="main">
 
 <!-- HERO -->
-<section style="padding:0">
-  <div class="hero">
-    <div class="hero-left">
-      <div class="hero-eyebrow">Personal R&D Lab · Sakthivel Raja</div>
-      <h1>Where I Build,<br/>Break &amp; Ship<br/><span class="gradient-text">Real AI Systems</span></h1>
-      <p class="hero-sub">Independent AI R&D — from raw research to working prototypes.</p>
-      <p class="hero-desc">This is my personal applied AI lab. I document experiments, failures, breakthroughs and deployed systems across automation, agri-tech, accessibility, and intelligent workflows — all built for real-world India.</p>
-      <div class="hero-btns">
-        <a href="#projects" class="btn-primary">See My Experiments <span>→</span></a>
-        <a href="#logs" class="btn-outline">Read Lab Notes</a>
-      </div>
-      <div class="hero-stats">
-        <div><span class="stat-num gradient-text">3</span><div class="stat-label">Live Beta Systems</div></div>
-        <div><span class="stat-num gradient-text">4</span><div class="stat-label">Research Papers</div></div>
-        <div><span class="stat-num gradient-text">India</span><div class="stat-label">Focus Market</div></div>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-main">
+      <p class="kicker">Independent AI R&amp;D lab · India</p>
+      <h1>I build AI systems for real-world India, and write down everything I learn.</h1>
+      <p class="hero-lede">Voice tools for low-literacy users, a Tamil farming assistant, ad automation. Experiments, failures and results, published openly from raw research to working prototypes.</p>
+      <div class="hero-ctas">
+        <a href="#notes" class="btn btn-solid">Read the lab notes</a>
+        <a href="#work" class="btn btn-line">Work with me</a>
       </div>
     </div>
-    <div class="neural-wrap float">
-      <div class="neural-glow"></div>
-      <canvas id="neural" width="480" height="460"></canvas>
+    <figure class="hero-side">
+      <img src="/assets/images/sakthivel-raja.jpg" width="680" height="850" alt="Portrait of Sakthivel Raja" class="portrait">
+      <figcaption class="mono">Sakthivel Raja, AI researcher</figcaption>
+    </figure>
+  </div>
+  <div class="wrap" style="margin-top:56px">
+    <div class="bench" aria-label="Lab at a glance">
+      <div class="stats">
+        <div><div class="stat-val">3</div><div class="stat-label">Live beta systems</div></div>
+        <div><div class="stat-val">4</div><div class="stat-label">Research papers</div></div>
+        <div><div class="stat-val">India</div><div class="stat-label">Focus market</div></div>
+      </div>
+      <div>
+        <h2>On the bench</h2>
+        <ul>
+          <li><span class="dot" aria-hidden="true"></span>Uzhavan AI: Tamil voice field test with 22 farmers, Thanjavur</li>
+          <li><span class="dot" aria-hidden="true"></span>SEM platform: LLM bid optimizer on 3 live Google Ads accounts</li>
+          <li><span class="dot" aria-hidden="true"></span>Voice forms: fixing accuracy in loud outdoor noise</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="glow-line"></div>
-
-<!-- WHAT THIS LAB DOES -->
-<section class="section" id="research">
-  <div class="section-label">How I Work</div>
-  <h2 class="section-title">My R&D Process</h2>
-  <p class="section-desc">Every experiment I run follows a structured loop — hypothesis to production — with everything documented openly along the way.</p>
-  <div class="pillars">
-    <div class="glass pillar" style="border-radius:16px">
-      <div class="pillar-num">01</div>
-      <div class="pillar-icon" style="background:rgba(0,245,255,0.1)">🔬</div>
-      <h3>Research</h3>
-      <p>I start with a real problem, form a hypothesis, and design structured experiments with clear success metrics. Every failure is documented — it's often more valuable than success.</p>
-      <span class="pillar-tag">// Hypothesis-Driven</span>
-    </div>
-    <div class="glass pillar" style="border-radius:16px">
-      <div class="pillar-num">02</div>
-      <div class="pillar-icon" style="background:rgba(155,93,229,0.1)">⚙️</div>
-      <h3>Prototype</h3>
-      <p>Build working, testable systems — not mockups. Every prototype is stress-tested against real data, real users, and real edge cases before I move forward.</p>
-      <span class="pillar-tag" style="color:var(--purple2)">// Working Systems</span>
-    </div>
-    <div class="glass pillar" style="border-radius:16px">
-      <div class="pillar-num">03</div>
-      <div class="pillar-icon" style="background:rgba(0,102,255,0.1)">🚀</div>
-      <h3>Deploy</h3>
-      <p>Validated systems go into real workflows. I document the integration, monitor performance in production, and publish findings so others can build on them.</p>
-      <span class="pillar-tag" style="color:#60a5fa">// Production-Ready</span>
+<!-- HOW I WORK -->
+<section class="section" id="research" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head"><h2>How I work</h2><span class="kicker">Research → Prototype → Deploy</span></div>
+    <div class="process">
+      <div>
+        <p class="kicker">01</p>
+        <h3>Research</h3>
+        <p>I start with a real problem, form a hypothesis, and design experiments with clear success metrics. Every failure is documented. It is often more valuable than success.</p>
+      </div>
+      <div>
+        <p class="kicker">02</p>
+        <h3>Prototype</h3>
+        <p>Working, testable systems, not mockups. Each prototype is tested against real data, real users and real edge cases before I move forward.</p>
+      </div>
+      <div>
+        <p class="kicker">03</p>
+        <h3>Deploy</h3>
+        <p>Validated systems go into real workflows. I monitor them in production and publish the findings so others can build on them.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ACTIVE EXPERIMENTS -->
-<section class="section-full" id="projects" style="background:linear-gradient(180deg,transparent,rgba(0,102,255,0.03),transparent)">
-  <div class="section" style="padding-top:0;padding-bottom:0">
-    <div class="section-label">Live Work</div>
-    <h2 class="section-title">Active AI Experiments</h2>
-    <p class="section-desc">Three core experiments currently running — across voice accessibility, agri-tech AI, and SEM automation. Click any card to read the full case study.</p>
+<!-- EXPERIMENTS -->
+<section class="section" id="experiments" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head"><h2>Experiments on the bench</h2><span class="kicker">3 running · all in beta</span></div>
     <div class="exp-grid">
-
-      <!-- EXP 1: Voice Form -->
-      <div class="glass exp-card" style="border-radius:16px;cursor:pointer" onclick="openCS('voice')">
-        <div class="exp-header">
-          <div class="exp-card-icon" style="background:rgba(0,245,255,0.1)">🎙️</div>
-          <span class="badge badge-beta">Beta</span>
-        </div>
-        <div class="exp-title">Voice Form Accessibility Engine</div>
-        <div class="exp-desc">An AI-powered voice interface that converts spoken input into structured form data — enabling digital access for users with low literacy or physical limitations across government and banking forms in India.</div>
-        <div class="exp-lang"><span>Python</span><span>Whisper</span><span>FastAPI</span><span>React</span></div>
-        <div class="exp-footer">
-          <div style="font-size:12px;color:var(--muted)">Last updated: 3 days ago</div>
-          <button type="button" class="btn-ghost btn-sm" onclick="event.stopPropagation();openCS('voice')">View Case Study →</button>
-        </div>
-      </div>
-
-      <!-- EXP 2: Uzhavan AI -->
-      <div class="glass exp-card" style="border-radius:16px;cursor:pointer" onclick="openCS('uzhavan')">
-        <div class="exp-header">
-          <div class="exp-card-icon" style="background:rgba(0,230,118,0.1)">🌾</div>
-          <span class="badge badge-beta">Beta</span>
-        </div>
-        <div class="exp-title">Uzhavan AI – Smart Farmer Assistant</div>
-        <div class="exp-desc">A multilingual AI farming assistant (Tamil + English) with voice input, location-based crop recommendations, disease detection from leaf images, and a real-time market price dashboard — built for rural India.</div>
-        <div class="exp-lang"><span>Next.js</span><span>Python</span><span>LLM</span><span>Google Maps</span><span>PWA</span></div>
-        <div class="exp-footer">
-          <div style="font-size:12px;color:var(--muted)">Last updated: 1 week ago</div>
-          <button type="button" class="btn-ghost btn-sm" onclick="event.stopPropagation();openCS('uzhavan')">View Case Study →</button>
-        </div>
-      </div>
-
-      <!-- EXP 3: SEM Automation -->
-      <div class="glass exp-card" style="border-radius:16px;cursor:pointer" onclick="openCS('sem')">
-        <div class="exp-header">
-          <div class="exp-card-icon" style="background:rgba(155,93,229,0.1)">📈</div>
-          <span class="badge badge-beta">Beta</span>
-        </div>
-        <div class="exp-title">AI-Powered SEM Automation Platform</div>
-        <div class="exp-desc">An end-to-end platform that automates Google Ads campaign creation, keyword research, ad copy generation, bid optimization, and performance reporting — powered by LLMs and real-time search intelligence.</div>
-        <div class="exp-lang"><span>Next.js</span><span>Claude API</span><span>Google Ads API</span><span>Node.js</span></div>
-        <div class="exp-footer">
-          <div style="font-size:12px;color:var(--muted)">Last updated: 2 weeks ago</div>
-          <button type="button" class="btn-ghost btn-sm" onclick="event.stopPropagation();openCS('sem')">View Case Study →</button>
-        </div>
-      </div>
-
+      <article class="exp">
+        <p class="kicker">Exp 01 · Beta · Agri-tech</p>
+        <h3>Uzhavan AI, a smart farmer assistant</h3>
+        <p>A Tamil + English farming assistant with voice input, location-based crop advice, leaf disease detection from photos and a live market price dashboard, built for rural India.</p>
+        <div class="tags"><span class="tag">Next.js</span><span class="tag">Python</span><span class="tag">LLM</span><span class="tag">PWA</span></div>
+        <p class="finding"><strong>Latest finding:</strong> 87% Tamil speech accuracy outdoors with 22 farmers in Thanjavur.</p>
+        <button type="button" class="link-btn" onclick="openCS('uzhavan')">Read the case study</button>
+      </article>
+      <article class="exp">
+        <p class="kicker">Exp 02 · Beta · Accessibility</p>
+        <h3>Voice Form Accessibility Engine</h3>
+        <p>Speak your answers, get a filled form. Built for people with low literacy or physical limitations facing government and banking forms in India.</p>
+        <div class="tags"><span class="tag">Python</span><span class="tag">Whisper</span><span class="tag">FastAPI</span><span class="tag">React</span></div>
+        <p class="finding"><strong>Latest finding:</strong> accuracy falls from 94% to 67% in loud outdoor noise.</p>
+        <button type="button" class="link-btn" onclick="openCS('voice')">Read the case study</button>
+      </article>
+      <article class="exp">
+        <p class="kicker">Exp 03 · Beta · Ad tech</p>
+        <h3>AI-powered SEM automation</h3>
+        <p>Google Ads campaign setup, keyword research, ad copy, bid optimisation and reporting, run by LLMs and live search data.</p>
+        <div class="tags"><span class="tag">Next.js</span><span class="tag">Claude API</span><span class="tag">Google Ads API</span></div>
+        <p class="finding"><strong>Latest finding:</strong> 18% better CPC efficiency on 3 live accounts, early data.</p>
+        <button type="button" class="link-btn" onclick="openCS('sem')">Read the case study</button>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- RESEARCH REPORTS -->
-<section class="section reports-bg" id="reports">
-  <div class="section-label">Published Work</div>
-  <h2 class="section-title">Research Reports</h2>
-  <p class="section-desc">Four original research ideas — concept papers exploring novel AI applications with patent potential. Download the full PDF for each.</p>
-  <div class="reports-list">
-
-    <div class="glass report-row" style="border-radius:14px">
-      <div class="report-meta">
-        <div class="report-title">AI Friend Platform — Conversational AI as an Emotional Support Companion</div>
-        <div class="report-info">
-          <span class="report-tag">PDF · Concept Paper</span>
-          <span>Published Apr 2026</span>
-          <div class="footer-divider"></div>
-          <span>AI · UX · Mental Wellness</span>
+<!-- LAB NOTES -->
+<section class="section section-alt" id="notes">
+  <div class="wrap notes-layout">
+    <div class="notes-intro">
+      <h2 style="font-size:clamp(1.9rem,3.2vw,2.4rem);margin-bottom:14px" id="logs">Lab notes</h2>
+      <p>Short entries from ongoing experiments, written like a research diary: raw findings, blockers and breakthroughs.</p>
+      <p style="margin-top:12px">New notes are shared first on X and LinkedIn.</p>
+      <div class="follow">
+        <a href="https://x.com/jsvraja" class="btn btn-line" target="_blank" rel="noopener me">Follow on X</a>
+        <a href="https://www.linkedin.com/in/jsvraja" class="btn btn-line" target="_blank" rel="noopener me">LinkedIn</a>
+      </div>
+    </div>
+    <div class="notes">
+      <article class="note">
+        <p class="note-date">Mar 2026<br>Week 5</p>
+        <div>
+          <h3>SEM platform: automated bid optimizer live in test</h3>
+          <p>The first LLM-powered bid optimizer is running against 3 live Google Ads accounts, comparing AI-suggested bids with manual bids. Early data shows an 18% improvement in CPC efficiency. Watching conversion lag before drawing conclusions.</p>
+          <div class="tags"><span class="tag">SEM AI</span><span class="tag">Google Ads</span></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">What if a website could respond like a close friend? This paper explores an AI-native web experience that detects emotional context — job loss, heartbreak, disappointment — and responds with empathy, actionable guidance, and visual storytelling.</div>
-      </div>
-      <a href="report-ai-friend.pdf" download class="btn-outline btn-sm" style="flex-shrink:0">⬇ Download</a>
-    </div>
-
-    <div class="glass report-row" style="border-radius:14px">
-      <div class="report-meta">
-        <div class="report-title">AI-Based Political Performance Analyzer — Trust Scoring &amp; Fraud Detection for Governance</div>
-        <div class="report-info">
-          <span class="report-tag">PDF · Concept Paper</span>
-          <span>Published Apr 2026</span>
-          <div class="footer-divider"></div>
-          <span>GovTech · AI · Patent Potential</span>
+      </article>
+      <article class="note">
+        <p class="note-date">Feb 2026<br>Week 4</p>
+        <div>
+          <h3>Uzhavan AI: voice input tested with 22 farmers in Thanjavur</h3>
+          <p>Tamil speech recognition was 87% accurate in open-air conditions. Key blocker: strong dialect variation among delta region farmers. Collecting more dialect-specific samples.</p>
+          <div class="tags"><span class="tag">Uzhavan AI</span><span class="tag">Voice</span><span class="tag">Tamil</span></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">A system that collects public data (news, schemes, complaints), generates real-time MLA performance scores, and detects fake support / bot voting using AI trust scoring and sentiment analysis. Includes patent concept: "AI-driven governance evaluation system."</div>
-      </div>
-      <a href="report-political-analyzer.pdf" download class="btn-outline btn-sm" style="flex-shrink:0">⬇ Download</a>
-    </div>
-
-    <div class="glass report-row" style="border-radius:14px">
-      <div class="report-meta">
-        <div class="report-title">AI Memory Layer for Websites — Context-Aware Personalisation Without Login</div>
-        <div class="report-info">
-          <span class="report-tag">PDF · Concept Paper</span>
-          <span>Published Apr 2026</span>
-          <div class="footer-divider"></div>
-          <span>Web AI · Privacy · Patent Potential</span>
+      </article>
+      <article class="note">
+        <p class="note-date">Feb 2026<br>Week 2</p>
+        <div>
+          <h3>Voice engine: where background noise breaks Whisper</h3>
+          <p>Tested Whisper medium across 8 noise profiles (market, traffic, office, household). Accuracy drops from 94% to 67% outdoors in high noise. Trying spectral subtraction as a preprocessing layer.</p>
+          <div class="tags"><span class="tag">Voice AI</span><span class="tag">Whisper</span></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">A system where websites remember users intelligently — not with cookies but with an AI memory graph that predicts user intent, preloads relevant UI, and works across devices without requiring login. Patent concept: "Adaptive AI memory system for web interaction."</div>
-      </div>
-      <a href="report-ai-memory-layer.pdf" download class="btn-outline btn-sm" style="flex-shrink:0">⬇ Download</a>
-    </div>
-
-    <div class="glass report-row" style="border-radius:14px">
-      <div class="report-meta">
-        <div class="report-title">AI-Based Truth Verification Engine — Multi-Source Claim Validation with Confidence Scoring</div>
-        <div class="report-info">
-          <span class="report-tag">PDF · Concept Paper</span>
-          <span>Published Apr 2026</span>
-          <div class="footer-divider"></div>
-          <span>AI · Fact-Check · Patent Potential</span>
+      </article>
+      <article class="note">
+        <p class="note-date">Feb 2026<br>Week 1</p>
+        <div>
+          <h3>Uzhavan AI: crop recommendations benchmarked against TNAU data</h3>
+          <p>LLM crop recommendations matched expert advice 79% of the time for rabi season crops, compared with 5 years of TNAU district data. Biggest gap: micro-climate differences that pincode-level weather data misses.</p>
+          <div class="tags"><span class="tag">Uzhavan AI</span><span class="tag">Benchmark</span></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">A system that verifies claims using multiple independent sources and returns an authenticity percentage with confidence level. Example: "MLA built 10 schools" → AI cross-checks public records → returns 73% verified. Patent concept: "AI-powered claim verification with confidence scoring."</div>
-      </div>
-      <a href="report-truth-engine.pdf" download class="btn-outline btn-sm" style="flex-shrink:0">⬇ Download</a>
-    </div>
-
-  </div>
-</section>
-
-<!-- WORK WITH THE LAB -->
-<section class="section" id="services">
-  <div class="section-label">Engagements</div>
-  <h2 class="section-title">Work With Me</h2>
-  <p class="section-desc">I take on a limited number of projects each quarter — structured engagements for companies ready to move from AI curiosity to operational systems.</p>
-  <div class="work-grid">
-    <div class="services-list">
-      <div class="glass service-item" style="border-radius:14px">
-        <div class="service-icon" style="background:rgba(0,245,255,0.08)">🔍</div>
-        <div><div class="service-title">AI Readiness Audit</div><div class="service-desc">Assess your data, processes and team capabilities. Receive a prioritised AI implementation roadmap specific to your business model and constraints.</div></div>
-      </div>
-      <div class="glass service-item" style="border-radius:14px">
-        <div class="service-icon" style="background:rgba(155,93,229,0.08)">⚡</div>
-        <div><div class="service-title">Workflow Automation</div><div class="service-desc">Identify and eliminate repetitive manual processes using AI and automation tooling. Delivered as an actionable implementation plan with ROI projections.</div></div>
-      </div>
-      <div class="glass service-item" style="border-radius:14px">
-        <div class="service-icon" style="background:rgba(0,102,255,0.1)">🛠️</div>
-        <div><div class="service-title">Custom AI System Build</div><div class="service-desc">End-to-end design and build of AI-powered tools tailored to your industry. Research-backed, production-ready and built to hand off cleanly.</div></div>
-      </div>
-      <div class="glass service-item" style="border-radius:14px">
-        <div class="service-icon" style="background:rgba(0,245,255,0.06)">🎓</div>
-        <div><div class="service-title">AI Strategy Workshops</div><div class="service-desc">Half-day and full-day workshops for leadership and product teams. Build internal AI literacy and develop a shared strategic direction.</div></div>
-      </div>
-    </div>
-    <div class="work-cta">
-      <div style="font-size:40px;margin-bottom:16px">🧠</div>
-      <h3 class="gradient-text-warm">Ready to Build Something Real?</h3>
-      <p>Start with a 30-minute strategy call. No pitch — just a structured conversation about your business, your data, and where AI can actually move the needle.</p>
-      <div class="cta-features">
-        <div class="cta-feat">Free initial assessment call</div>
-        <div class="cta-feat">Independent — no vendor bias</div>
-        <div class="cta-feat">India market expertise</div>
-        <div class="cta-feat">Research-backed recommendations</div>
-        <div class="cta-feat">Clear scope and fixed pricing</div>
-      </div>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- EXPERIMENT LOGS -->
-<section class="section-full" id="logs" style="background:linear-gradient(180deg,transparent,rgba(155,93,229,0.03),transparent)">
-  <div class="section" style="padding-top:0;padding-bottom:0">
-    <div class="section-label">Lab Notes</div>
-    <h2 class="section-title">Live Experiment Logs</h2>
-    <p class="section-desc">Weekly updates from ongoing experiments — raw findings, blockers and breakthroughs as they happen.</p>
-    <div class="timeline">
-
-      <div class="tl-item">
-        <div class="tl-left"><div class="tl-dot active"></div><div class="tl-line"></div></div>
-        <div class="tl-content glass" style="padding:20px 24px;border-radius:14px">
-          <div class="tl-date">Week 5 · Mar 2026 — Active</div>
-          <div class="tl-title">SEM Platform: Automated bid strategy optimizer live in test</div>
-          <div class="tl-body">First version of the LLM-powered bid optimizer is running against 3 live Google Ads accounts. Comparing AI-suggested bids vs manual bids — early data shows 18% improvement in CPC efficiency. Monitoring conversion lag before drawing conclusions.</div>
-          <div class="tl-chips"><span class="tl-chip">SEM AI</span><span class="tl-chip">Google Ads</span><span class="tl-chip">Production</span></div>
+<!-- REPORTS -->
+<section class="section" id="reports">
+  <div class="wrap">
+    <div class="sec-head"><h2>Research reports</h2><span class="kicker">4 concept papers · PDF</span></div>
+    <p class="sec-desc">Original research ideas exploring new AI applications, several with patent potential.</p>
+    <div class="reports">
+      <article class="report">
+        <div class="report-main">
+          <h3>AI Friend Platform: conversational AI as an emotional support companion</h3>
+          <p class="report-meta">Apr 2026 · AI · UX · Mental wellness</p>
+          <p>What if a website could respond like a close friend? An AI-native web experience that notices emotional context, such as job loss or heartbreak, and responds with empathy, practical guidance and visual storytelling.</p>
         </div>
-      </div>
-
-      <div class="tl-item">
-        <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
-        <div class="tl-content glass" style="padding:20px 24px;border-radius:14px">
-          <div class="tl-date">Week 4 · Feb 2026</div>
-          <div class="tl-title">Uzhavan AI: Voice input tested with 22 farmers in Thanjavur</div>
-          <div class="tl-body">Ran voice assistant field test with 22 farmers in Thanjavur district. Tamil speech recognition accuracy was 87% in open-air conditions. Key blocker: strong dialect variation in delta region farmers. Collecting more dialect-specific training samples.</div>
-          <div class="tl-chips"><span class="tl-chip">Uzhavan AI</span><span class="tl-chip">Voice</span><span class="tl-chip">Tamil</span></div>
+        <a href="report-ai-friend.pdf" download class="btn btn-line">Download PDF</a>
+      </article>
+      <article class="report">
+        <div class="report-main">
+          <h3>AI-based Political Performance Analyzer: trust scoring and fraud detection for governance</h3>
+          <p class="report-meta">Apr 2026 · GovTech · Patent potential</p>
+          <p>Collects public data (news, schemes, complaints), produces real-time MLA performance scores, and detects fake support and bot voting with AI trust scoring and sentiment analysis.</p>
         </div>
-      </div>
-
-      <div class="tl-item">
-        <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
-        <div class="tl-content glass" style="padding:20px 24px;border-radius:14px">
-          <div class="tl-date">Week 2 · Feb 2026</div>
-          <div class="tl-title">Voice Engine: Background noise rejection threshold found</div>
-          <div class="tl-body">Tested Whisper medium model across 8 noise profiles (market, traffic, office, household). Accuracy drops from 94% to 67% in high-noise outdoor settings. Exploring spectral subtraction preprocessing as mitigation layer.</div>
-          <div class="tl-chips"><span class="tl-chip">Voice AI</span><span class="tl-chip">Whisper</span><span class="tl-chip">Accessibility</span></div>
+        <a href="report-political-analyzer.pdf" download class="btn btn-line">Download PDF</a>
+      </article>
+      <article class="report">
+        <div class="report-main">
+          <h3>AI Memory Layer for websites: personalisation without login</h3>
+          <p class="report-meta">Apr 2026 · Web AI · Privacy · Patent potential</p>
+          <p>Websites that remember visitors through an AI memory graph instead of cookies: predicting intent, preloading the right UI and working across devices with no login.</p>
         </div>
-      </div>
-
-      <div class="tl-item">
-        <div class="tl-left"><div class="tl-dot"></div></div>
-        <div class="tl-content glass" style="padding:20px 24px;border-radius:14px">
-          <div class="tl-date">Week 1 · Feb 2026</div>
-          <div class="tl-title">Uzhavan AI: Crop recommendation engine v1 accuracy benchmarked</div>
-          <div class="tl-body">Compared LLM-based crop recommendations against 5-year TNAU district crop data. Model achieved 79% alignment with expert recommendations for rabi season crops. Biggest gap: micro-climate variations not captured by pincode-level weather data.</div>
-          <div class="tl-chips"><span class="tl-chip">Uzhavan AI</span><span class="tl-chip">Crop ML</span><span class="tl-chip">Benchmark</span></div>
+        <a href="report-ai-memory-layer.pdf" download class="btn btn-line">Download PDF</a>
+      </article>
+      <article class="report">
+        <div class="report-main">
+          <h3>AI-based Truth Verification Engine: multi-source claim checks with confidence scores</h3>
+          <p class="report-meta">Apr 2026 · Fact-check · Patent potential</p>
+          <p>Checks a claim against several independent sources and returns an authenticity percentage with a confidence level. Example: "MLA built 10 schools" is cross-checked with public records and returns 73% verified.</p>
         </div>
-      </div>
-
+        <a href="report-truth-engine.pdf" download class="btn btn-line">Download PDF</a>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ARTICLES -->
-<section class="section" id="articles">
-  <div class="section-label">Knowledge Base</div>
-  <h2 class="section-title">Articles</h2>
-  <p class="section-desc">Perspectives on AI, technology strategy and the systems shaping the world — from the lab desk.</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;margin-top:48px">
-    <div class="glass article-card">
-      <div style="height:5px;background:linear-gradient(90deg,#00f5ff,#9b5de5)"></div>
-      <div style="padding:28px 28px 24px;display:flex;flex-direction:column;gap:14px;flex:1">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(0,245,255,0.08);color:var(--cyan);border:1px solid rgba(0,245,255,0.15)">AI &amp; Society</span>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(155,93,229,0.08);color:var(--purple2);border:1px solid rgba(155,93,229,0.15)">Defense Tech</span>
-        </div>
-        <h3 style="font-size:17px;font-weight:700;line-height:1.4;color:var(--text)">AI in Modern Warfare: What the Iran–Israel Conflict Teaches the Tech World</h3>
-        <p style="font-size:13px;color:var(--muted);line-height:1.75;flex:1">How AI-assisted intelligence systems, decision compression, and information warfare are reshaping global conflict — and what technologists must learn from it.</p>
-        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(255,255,255,0.05)">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#9b5de5);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#000">S</div>
-            <div><div style="font-size:12px;font-weight:600;color:#94a3b8">sakthivelraja.ai</div><div style="font-size:11px;color:var(--muted)">8 min read · Mar 2026</div></div>
-          </div>
-          <button onclick="openArticle()" class="btn-outline btn-sm" style="font-size:12px">Read →</button>
-        </div>
+<!-- WRITING -->
+<section class="section" id="writing" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head" id="articles"><h2>Writing</h2><span class="kicker">From the lab desk</span></div>
+    <article class="article">
+      <div class="article-main">
+        <p class="kicker">AI &amp; society · Defense tech · 8 min read · Mar 2026</p>
+        <h3>AI in Modern Warfare: what the Iran–Israel conflict teaches the tech world</h3>
+        <p>How AI-assisted intelligence, decision compression and information warfare are reshaping conflict, and what technologists should learn from it.</p>
       </div>
+      <button type="button" class="btn btn-line" onclick="openArticle()">Read the article</button>
+    </article>
+  </div>
+</section>
+
+<!-- WORK WITH ME -->
+<section class="section section-alt" id="work">
+  <div class="wrap work" id="services">
+    <div class="work-intro">
+      <h2 style="font-size:clamp(1.9rem,3.2vw,2.4rem);margin-bottom:14px">Work with me</h2>
+      <p>I take on a few projects each quarter, for companies ready to move from AI curiosity to systems that actually run.</p>
+      <ul>
+        <li><span class="dot" aria-hidden="true"></span>Free 30-minute first call, no pitch</li>
+        <li><span class="dot" aria-hidden="true"></span>Independent, no vendor bias</li>
+        <li><span class="dot" aria-hidden="true"></span>India market experience</li>
+        <li><span class="dot" aria-hidden="true"></span>Clear scope and fixed pricing</li>
+      </ul>
+      <!-- Replace this mailto with a Calendly / Cal.com link when ready -->
+      <a href="mailto:hello@sakthivelraja.ai?subject=30-minute%20call" class="btn btn-solid">Book a 30-min call</a>
+    </div>
+    <div class="services">
+      <div class="service"><h3>AI readiness audit</h3><p>A look at your data, processes and team, ending in a prioritised AI roadmap that fits your business.</p></div>
+      <div class="service"><h3>Workflow automation</h3><p>Find and remove repetitive manual work with AI and automation, delivered as a plan with ROI estimates.</p></div>
+      <div class="service"><h3>Custom AI system build</h3><p>End-to-end design and build of AI tools for your industry, research-backed and handed off cleanly.</p></div>
+      <div class="service"><h3>AI strategy workshops</h3><p>Half-day and full-day sessions for leadership and product teams to build AI literacy and a shared direction.</p></div>
     </div>
   </div>
 </section>
 
-<div class="glow-line"></div>
+</main>
 
-<!-- FOOTER -->
 <footer>
-  <div class="footer-inner">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <a href="#" class="nav-logo" style="font-size:16px">sakthivelraja.ai</a>
-        <p>Personal applied AI R&D lab — building and documenting real AI systems for automation, agri-tech, accessibility and intelligent workflows across India.</p>
-        <div class="social-links" style="margin-top:20px">
-          <a href="https://x.com/jsvraja" class="social-btn" title="X" aria-label="Sakthivel Raja on X" target="_blank" rel="noopener me">𝕏</a>
-          <a href="https://www.linkedin.com/in/jsvraja" class="social-btn" title="LinkedIn" aria-label="Sakthivel Raja on LinkedIn" target="_blank" rel="noopener me">in</a>
-          <a href="https://github.com/jsvraja" class="social-btn" title="GitHub" aria-label="Sakthivel Raja on GitHub" target="_blank" rel="noopener me">⌥</a>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <a href="/" class="brand">Sakthivel Raja <span>/ applied AI lab</span></a>
+        <p>Personal applied AI R&amp;D lab, building and documenting real AI systems for automation, agri-tech, accessibility and intelligent workflows across India.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Lab</h4>
+          <a href="#research">How I work</a>
+          <a href="#experiments">Experiments</a>
+          <a href="#notes">Lab notes</a>
+          <a href="#reports">Reports</a>
+        </div>
+        <div class="foot-col">
+          <h4>Projects</h4>
+          <button type="button" onclick="openCS('uzhavan')">Uzhavan AI</button>
+          <button type="button" onclick="openCS('voice')">Voice accessibility</button>
+          <button type="button" onclick="openCS('sem')">SEM platform</button>
+        </div>
+        <div class="foot-col">
+          <h4>Connect</h4>
+          <a href="mailto:hello@sakthivelraja.ai">hello@sakthivelraja.ai</a>
+          <a href="https://x.com/jsvraja" target="_blank" rel="noopener me">X</a>
+          <a href="https://www.linkedin.com/in/jsvraja" target="_blank" rel="noopener me">LinkedIn</a>
+          <a href="https://github.com/jsvraja" target="_blank" rel="noopener me">GitHub</a>
+        </div>
+        <div class="foot-col">
+          <h4>Legal</h4>
+          <a href="/privacy-policy.html">Privacy policy</a>
+          <a href="/terms.html">Terms</a>
         </div>
       </div>
-      <div class="footer-col">
-        <h4>Lab</h4>
-        <a href="#research">How I Work</a>
-        <a href="#projects">Experiments</a>
-        <a href="#reports">Reports</a>
-        <a href="#logs">Lab Notes</a>
-      </div>
-      <div class="footer-col">
-        <h4>Projects</h4>
-        <a href="#" onclick="openCS('voice');return false">Voice Accessibility</a>
-        <a href="#" onclick="openCS('uzhavan');return false">Uzhavan AI</a>
-        <a href="#" onclick="openCS('sem');return false">SEM Platform</a>
-      </div>
-      <div class="footer-col">
-        <h4>Connect</h4>
-        <a href="mailto:hello@sakthivelraja.ai">hello@sakthivelraja.ai</a>
-        <a href="#">Newsletter</a>
-        <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>
-        <a href="/terms.html" target="_blank">Terms</a>
-      </div>
     </div>
-    <div class="footer-bottom">
-      <p>© 2026 sakthivelraja.ai · All rights reserved · Built in India 🇮🇳</p>
-      <p style="font-size:11px;color:#334155">Research · Prototype · Deploy</p>
-    </div>
+    <p class="foot-bottom">© 2026 Sakthivel Raja · sakthivelraja.ai · Built in India</p>
   </div>
 </footer>
 
@@ -689,7 +590,7 @@
 <div id="cs-voice" class="modal-overlay" onclick="closeCS('voice',event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="shimmer-bar"></div>
-    <div style="padding:36px 44px 28px;border-bottom:1px solid rgba(255,255,255,0.05)">
+    <div style="padding:36px 44px 28px;border-bottom:1px solid #E4DFD2">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
         <span class="badge badge-beta">Beta</span>
         <span style="font-size:10px;color:var(--muted)">· Case Study · Voice AI · Accessibility</span>
@@ -698,7 +599,7 @@
       <p style="font-size:14px;color:var(--muted)">AI-powered voice interface converting spoken input to structured form data for low-literacy and differently-abled users</p>
     </div>
     <div class="modal-body">
-      <p style="font-size:16px;color:#e2e8f0;line-height:1.8;border-left:3px solid var(--cyan);padding-left:20px;margin-bottom:32px">India has over 300 million people with low digital literacy. Banking, government, and healthcare forms remain inaccessible to them. This experiment explores whether voice AI can bridge that gap — without requiring any typing.</p>
+      <p style="font-size:16px;color:#1C1B19;line-height:1.8;border-left:3px solid var(--cyan);padding-left:20px;margin-bottom:32px">India has over 300 million people with low digital literacy. Banking, government, and healthcare forms remain inaccessible to them. This experiment explores whether voice AI can bridge that gap — without requiring any typing.</p>
 
       <div class="metric-row">
         <div class="metric"><div class="metric-val">94%</div><div class="metric-label">Transcription accuracy (quiet)</div></div>
@@ -725,11 +626,11 @@
         <p style="margin-bottom:14px">The system uses a pipeline: voice → ASR → NLP extraction → form field mapping → validation feedback (voice).</p>
         <div class="cs-box-purple">
           <p style="font-size:13px;font-weight:700;color:var(--purple2);margin-bottom:12px">TECHNICAL PIPELINE</p>
-          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94a3b8">
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Step 1:</strong> OpenAI Whisper (medium) — multilingual ASR with noise preprocessing</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Step 2:</strong> LLM-based entity extraction — maps speech to form field schema</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Step 3:</strong> Validation layer — checks field type constraints, prompts user on error</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Step 4:</strong> TTS feedback — confirms filled values back to user in their language</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#3D3A34">
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Step 1:</strong> OpenAI Whisper (medium) — multilingual ASR with noise preprocessing</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Step 2:</strong> LLM-based entity extraction — maps speech to form field schema</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Step 3:</strong> Validation layer — checks field type constraints, prompts user on error</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Step 4:</strong> TTS feedback — confirms filled values back to user in their language</div>
           </div>
         </div>
       </div>
@@ -740,11 +641,11 @@
         <div class="cs-box">
           <p style="font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:12px">WHISPER BENCHMARK — 8 NOISE PROFILES</p>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Quiet indoor</span><span style="color:#00e676;font-weight:700">94%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Office background</span><span style="color:#00e676;font-weight:700">88%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Household noise</span><span style="color:#ffa200;font-weight:700">82%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Road traffic</span><span style="color:#ffa200;font-weight:700">74%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8"><span>Outdoor market / high noise</span><span style="color:#f87171;font-weight:700">67%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Quiet indoor</span><span style="color:#15803D;font-weight:700">94%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Office background</span><span style="color:#15803D;font-weight:700">88%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Household noise</span><span style="color:#B45309;font-weight:700">82%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Road traffic</span><span style="color:#B45309;font-weight:700">74%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34"><span>Outdoor market / high noise</span><span style="color:#B91C1C;font-weight:700">67%</span></div>
           </div>
         </div>
       </div>
@@ -754,20 +655,20 @@
         <div class="cs-box-green">
           <p style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px">WHAT'S WORKING</p>
           <div class="cs-grid">
-            <div class="cs-pill" style="color:#94a3b8">Quiet/indoor form fill — stable in testing</div>
-            <div class="cs-pill" style="color:#94a3b8">Tamil + Hindi + English trilingual support</div>
-            <div class="cs-pill" style="color:#94a3b8">Form field schema auto-mapping via LLM</div>
-            <div class="cs-pill" style="color:#94a3b8">Voice confirmation loop for accessibility</div>
+            <div class="cs-pill" style="color:#3D3A34">Quiet/indoor form fill — stable in testing</div>
+            <div class="cs-pill" style="color:#3D3A34">Tamil + Hindi + English trilingual support</div>
+            <div class="cs-pill" style="color:#3D3A34">Form field schema auto-mapping via LLM</div>
+            <div class="cs-pill" style="color:#3D3A34">Voice confirmation loop for accessibility</div>
           </div>
         </div>
-        <p style="margin-top:14px;color:var(--muted);font-size:14px"><strong style="color:#e2e8f0">Next focus:</strong> Spectral subtraction preprocessing for outdoor noise, and pilot deployment with a Tamil Nadu CSC (Common Service Centre) operator.</p>
+        <p style="margin-top:14px;color:var(--muted);font-size:14px"><strong style="color:#1C1B19">Next focus:</strong> Spectral subtraction preprocessing for outdoor noise, and pilot deployment with a Tamil Nadu CSC (Common Service Centre) operator.</p>
       </div>
     </div>
-    <div style="padding:20px 44px 28px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="padding:20px 44px 28px;border-top:1px solid #E4DFD2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div style="font-size:12px;color:var(--muted)">sakthivelraja.ai · Voice Accessibility Engine</div>
-      <button onclick="closeCSBtn('voice')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(0,245,255,0.08)';this.style.color='var(--cyan)'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#94a3b8'">Close ✕</button>
+      <button onclick="closeCSBtn('voice')" style="background:#E4DFD2;border:1px solid #E4DFD2;color:#3D3A34;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(15,92,79,0.08)';this.style.color='#1C1B19'" onmouseout="this.style.background='#E4DFD2';this.style.color='#3D3A34'">Close ×</button>
     </div>
-    <button class="modal-close-btn" onclick="closeCSBtn('voice')">✕</button>
+    <button class="modal-close-btn" onclick="closeCSBtn('voice')">×</button>
   </div>
 </div>
 
@@ -776,8 +677,8 @@
 ═══════════════════════════════════════════ -->
 <div id="cs-uzhavan" class="modal-overlay" onclick="closeCS('uzhavan',event)">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="height:4px;background:linear-gradient(90deg,#00c853,#00f5ff,#00c853);background-size:200%;animation:shimmer 3s linear infinite"></div>
-    <div style="padding:36px 44px 28px;border-bottom:1px solid rgba(255,255,255,0.05)">
+    <div style="height:4px;background:#0F5C4F;background-size:200%;"></div>
+    <div style="padding:36px 44px 28px;border-bottom:1px solid #E4DFD2">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
         <span class="badge badge-beta">Beta</span>
         <span style="font-size:10px;color:var(--muted)">· Case Study · Agri-Tech · Tamil Nadu</span>
@@ -786,96 +687,96 @@
       <p style="font-size:14px;color:var(--muted)">Multilingual AI farming assistant with voice, location-based crop intelligence, disease detection and market prices — for rural India</p>
     </div>
     <div class="modal-body">
-      <p style="font-size:16px;color:#e2e8f0;line-height:1.8;border-left:3px solid #00e676;padding-left:20px;margin-bottom:32px">Tamil Nadu's 37 lakh farming households make decisions on crops, timing and inputs with limited access to accurate, personalised, real-time guidance. Uzhavan AI is my attempt to put an AI agronomist in every farmer's pocket — in Tamil.</p>
+      <p style="font-size:16px;color:#1C1B19;line-height:1.8;border-left:3px solid #15803D;padding-left:20px;margin-bottom:32px">Tamil Nadu's 37 lakh farming households make decisions on crops, timing and inputs with limited access to accurate, personalised, real-time guidance. Uzhavan AI is my attempt to put an AI agronomist in every farmer's pocket — in Tamil.</p>
 
       <div class="metric-row">
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#00e676,#00f5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">79%</div><div class="metric-label">Crop rec. alignment with TNAU data</div></div>
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#00e676,#00f5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">87%</div><div class="metric-label">Tamil voice accuracy (field test)</div></div>
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#00e676,#00f5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">22</div><div class="metric-label">Farmers in Thanjavur pilot</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">79%</div><div class="metric-label">Crop rec. alignment with TNAU data</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">87%</div><div class="metric-label">Tamil voice accuracy (field test)</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">22</div><div class="metric-label">Farmers in Thanjavur pilot</div></div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)">1</span> Why I Built This</h3>
+        <h3><span class="cs-num" style="background:rgba(21,128,61,0.1);border-color:rgba(21,128,61,0.2);color:var(--green)">1</span> Why I Built This</h3>
         <p style="margin-bottom:14px">Existing agri-apps in India are built for English-speaking, tech-savvy users. Real farmers in Tamil Nadu speak Tamil, use voice, and need answers — not dashboards. I built Uzhavan AI to test whether a mobile-first, Tamil-native AI assistant could genuinely help farmers make better decisions.</p>
         <div class="cs-box-green">
           <p style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px">CORE DESIGN PRINCIPLES</p>
           <div class="cs-grid">
-            <div class="cs-pill" style="color:#94a3b8">Voice-first, text-second</div>
-            <div class="cs-pill" style="color:#94a3b8">Tamil as primary language</div>
-            <div class="cs-pill" style="color:#94a3b8">Works on 2G / low bandwidth</div>
-            <div class="cs-pill" style="color:#94a3b8">No jargon — farmer-friendly</div>
-            <div class="cs-pill" style="color:#94a3b8">Large buttons, minimal steps</div>
-            <div class="cs-pill" style="color:#94a3b8">PWA — offline core features</div>
+            <div class="cs-pill" style="color:#3D3A34">Voice-first, text-second</div>
+            <div class="cs-pill" style="color:#3D3A34">Tamil as primary language</div>
+            <div class="cs-pill" style="color:#3D3A34">Works on 2G / low bandwidth</div>
+            <div class="cs-pill" style="color:#3D3A34">No jargon — farmer-friendly</div>
+            <div class="cs-pill" style="color:#3D3A34">Large buttons, minimal steps</div>
+            <div class="cs-pill" style="color:#3D3A34">PWA — offline core features</div>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)">2</span> Feature Set Built</h3>
+        <h3><span class="cs-num" style="background:rgba(21,128,61,0.1);border-color:rgba(21,128,61,0.2);color:var(--green)">2</span> Feature Set Built</h3>
         <div style="display:grid;gap:12px;margin-top:14px">
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">🌾 Location-Based Crop Recommendations</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Uses device GPS + Google Maps API to detect taluk-level location. Cross-references season, rainfall data, soil type averages for that district, and recommends the top 3 crops with confidence scores.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid #E4DFD2">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Location-Based Crop Recommendations</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Uses device GPS + Google Maps API to detect taluk-level location. Cross-references season, rainfall data, soil type averages for that district, and recommends the top 3 crops with confidence scores.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">🎤 Tamil Voice Assistant</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Farmer asks: <em style="color:#00e676">"இந்த மாதம் என்ன பயிர் போடலாம்?"</em> — system responds in Tamil with crop suggestions, planting tips, and current weather context. Handles Tanglish code-switching.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid #E4DFD2">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Tamil Voice Assistant</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Farmer asks: <em style="color:#15803D">"இந்த மாதம் என்ன பயிர் போடலாம்?"</em> — system responds in Tamil with crop suggestions, planting tips, and current weather context. Handles Tanglish code-switching.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">🍃 Crop Disease Detection</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Farmer uploads a photo of a sick leaf. Vision model identifies disease with confidence score, provides treatment in Tamil — pesticide name, dosage, application method.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid #E4DFD2">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Crop Disease Detection</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Farmer uploads a photo of a sick leaf. Vision model identifies disease with confidence score, provides treatment in Tamil — pesticide name, dosage, application method.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">💰 Market Price Dashboard</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Shows real-time mandi prices for nearby markets. Paddy, groundnut, maize, banana — displayed in ₹/quintal with 7-day trend. Sourced from Agmarknet API.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid #E4DFD2">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Market Price Dashboard</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Shows real-time mandi prices for nearby markets. Paddy, groundnut, maize, banana — displayed in ₹/quintal with 7-day trend. Sourced from Agmarknet API.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">📚 Crop Knowledge Library</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Offline-accessible library covering 40+ crops with: best season, soil type, water requirement, fertilizer schedule, common pests, and harvest window — all in Tamil.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid #E4DFD2">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Crop Knowledge Library</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Offline-accessible library covering 40+ crops with: best season, soil type, water requirement, fertilizer schedule, common pests, and harvest window — all in Tamil.</p>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)">3</span> Tech Stack</h3>
+        <h3><span class="cs-num" style="background:rgba(21,128,61,0.1);border-color:rgba(21,128,61,0.2);color:var(--green)">3</span> Tech Stack</h3>
         <div class="cs-box">
           <div class="cs-grid">
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Frontend:</strong> Next.js PWA</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">AI Backend:</strong> Python + FastAPI</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">LLM:</strong> Claude API (crop Q&A)</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Voice:</strong> Whisper + Google TTS Tamil</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Maps:</strong> Google Maps + Places API</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">DB:</strong> Firebase Firestore</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Weather:</strong> OpenWeatherMap API</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Market Data:</strong> Agmarknet API</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Frontend:</strong> Next.js PWA</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">AI Backend:</strong> Python + FastAPI</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">LLM:</strong> Claude API (crop Q&A)</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Voice:</strong> Whisper + Google TTS Tamil</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Maps:</strong> Google Maps + Places API</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">DB:</strong> Firebase Firestore</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Weather:</strong> OpenWeatherMap API</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Market Data:</strong> Agmarknet API</div>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)">4</span> Field Pilot: Thanjavur, Feb 2026</h3>
+        <h3><span class="cs-num" style="background:rgba(21,128,61,0.1);border-color:rgba(21,128,61,0.2);color:var(--green)">4</span> Field Pilot: Thanjavur, Feb 2026</h3>
         <p style="margin-bottom:14px">Ran a 2-week pilot with 22 farmers across 4 villages in Thanjavur district. Key findings:</p>
         <div class="cs-box-green">
-          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#94a3b8">
-            <div class="cs-pill" style="color:#94a3b8">All 22 farmers preferred voice over text input</div>
-            <div class="cs-pill" style="color:#94a3b8">87% Tamil ASR accuracy in outdoor farm conditions</div>
-            <div class="cs-pill" style="color:#94a3b8">Disease detection used most frequently (67% of sessions)</div>
-            <div class="cs-pill" style="color:#94a3b8">Market prices checked daily by 18 of 22 farmers</div>
-            <div class="cs-pill" style="color:#94a3b8">Main gap: strong regional dialect variation in voice model</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#3D3A34">
+            <div class="cs-pill" style="color:#3D3A34">All 22 farmers preferred voice over text input</div>
+            <div class="cs-pill" style="color:#3D3A34">87% Tamil ASR accuracy in outdoor farm conditions</div>
+            <div class="cs-pill" style="color:#3D3A34">Disease detection used most frequently (67% of sessions)</div>
+            <div class="cs-pill" style="color:#3D3A34">Market prices checked daily by 18 of 22 farmers</div>
+            <div class="cs-pill" style="color:#3D3A34">Main gap: strong regional dialect variation in voice model</div>
           </div>
         </div>
       </div>
 
       <div class="cs-section" style="margin-bottom:0">
-        <h3><span class="cs-num" style="background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)">5</span> Roadmap</h3>
-        <p style="color:var(--muted);font-size:14px;line-height:1.8"><strong style="color:#e2e8f0">v0.3 (Apr 2026):</strong> Dialect-tuned voice model, soil sensor integration, and WhatsApp bot channel for feature-phone access. Targeting 200-farmer pilot across Tiruvarur and Nagapattinam districts.</p>
+        <h3><span class="cs-num" style="background:rgba(21,128,61,0.1);border-color:rgba(21,128,61,0.2);color:var(--green)">5</span> Roadmap</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8"><strong style="color:#1C1B19">v0.3 (Apr 2026):</strong> Dialect-tuned voice model, soil sensor integration, and WhatsApp bot channel for feature-phone access. Targeting 200-farmer pilot across Tiruvarur and Nagapattinam districts.</p>
       </div>
     </div>
-    <div style="padding:20px 44px 28px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="padding:20px 44px 28px;border-top:1px solid #E4DFD2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div style="font-size:12px;color:var(--muted)">sakthivelraja.ai · Uzhavan AI – Smart Farmer Assistant</div>
-      <button onclick="closeCSBtn('uzhavan')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(0,230,118,0.08)';this.style.color='var(--green)'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#94a3b8'">Close ✕</button>
+      <button onclick="closeCSBtn('uzhavan')" style="background:#E4DFD2;border:1px solid #E4DFD2;color:#3D3A34;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(21,128,61,0.08)';this.style.color='var(--green)'" onmouseout="this.style.background='#E4DFD2';this.style.color='#3D3A34'">Close ×</button>
     </div>
-    <button class="modal-close-btn" onclick="closeCSBtn('uzhavan')">✕</button>
+    <button class="modal-close-btn" onclick="closeCSBtn('uzhavan')">×</button>
   </div>
 </div>
 
@@ -884,8 +785,8 @@
 ═══════════════════════════════════════════ -->
 <div id="cs-sem" class="modal-overlay" onclick="closeCS('sem',event)">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="height:4px;background:linear-gradient(90deg,#9b5de5,#c77dff,#9b5de5);background-size:200%;animation:shimmer 3s linear infinite"></div>
-    <div style="padding:36px 44px 28px;border-bottom:1px solid rgba(255,255,255,0.05)">
+    <div style="height:4px;background:#0F5C4F;background-size:200%;"></div>
+    <div style="padding:36px 44px 28px;border-bottom:1px solid #E4DFD2">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
         <span class="badge badge-beta">Beta</span>
         <span style="font-size:10px;color:var(--muted)">· Case Study · AI Automation · SEM</span>
@@ -894,510 +795,172 @@
       <p style="font-size:14px;color:var(--muted)">Beta — Live Google Ads automation: campaign creation, keyword research, AI ad copy, bid optimization and plain-English reporting</p>
     </div>
     <div class="modal-body">
-      <p style="font-size:16px;color:#e2e8f0;line-height:1.8;border-left:3px solid var(--purple2);padding-left:20px;margin-bottom:32px">Managing Google Ads manually drains hours and budget. This platform — now in live beta across 3 ad accounts — automates the entire SEM workflow end-to-end using LLMs and the Google Ads API, cutting campaign setup from 4 hours to 35 minutes.</p>
+      <p style="font-size:16px;color:#1C1B19;line-height:1.8;border-left:3px solid var(--purple2);padding-left:20px;margin-bottom:32px">Managing Google Ads manually drains hours and budget. This platform — now in live beta across 3 ad accounts — automates the entire SEM workflow end-to-end using LLMs and the Google Ads API, cutting campaign setup from 4 hours to 35 minutes.</p>
 
       <div class="metric-row">
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#9b5de5,#c77dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">-18%</div><div class="metric-label">CPC vs. manual bidding</div></div>
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#9b5de5,#c77dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">+23%</div><div class="metric-label">Ad copy CTR lift</div></div>
-        <div class="metric"><div class="metric-val" style="background:linear-gradient(135deg,#9b5de5,#c77dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">35min</div><div class="metric-label">Campaign setup (was 4h)</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">-18%</div><div class="metric-label">CPC vs. manual bidding</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">+23%</div><div class="metric-label">Ad copy CTR lift</div></div>
+        <div class="metric"><div class="metric-val" style="background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">35min</div><div class="metric-label">Campaign setup (was 4h)</div></div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2)">1</span> Why I Built This</h3>
+        <h3><span class="cs-num" style="background:rgba(154,52,18,0.12);border-color:rgba(154,52,18,0.25);color:var(--purple2)">1</span> Why I Built This</h3>
         <p style="margin-bottom:14px">Most SMEs running Google Ads waste 40–60% of their budget — not because they're spending wrong, but because keyword selection, ad copy, and bid tuning require constant attention that small teams can't give. Agencies are expensive. DIY tools are complex. I built this to automate the intelligence layer.</p>
         <div class="cs-box-purple">
           <p style="font-size:13px;font-weight:700;color:var(--purple2);margin-bottom:10px">CORE PROBLEMS SOLVED</p>
           <div class="cs-grid">
-            <div class="cs-pill" style="color:#94a3b8">Slow manual keyword research</div>
-            <div class="cs-pill" style="color:#94a3b8">Generic ad copy with low CTR</div>
-            <div class="cs-pill" style="color:#94a3b8">Set-and-forget bid strategies</div>
-            <div class="cs-pill" style="color:#94a3b8">No real-time competitor tracking</div>
-            <div class="cs-pill" style="color:#94a3b8">Reports that take hours to compile</div>
-            <div class="cs-pill" style="color:#94a3b8">High agency cost for small budgets</div>
+            <div class="cs-pill" style="color:#3D3A34">Slow manual keyword research</div>
+            <div class="cs-pill" style="color:#3D3A34">Generic ad copy with low CTR</div>
+            <div class="cs-pill" style="color:#3D3A34">Set-and-forget bid strategies</div>
+            <div class="cs-pill" style="color:#3D3A34">No real-time competitor tracking</div>
+            <div class="cs-pill" style="color:#3D3A34">Reports that take hours to compile</div>
+            <div class="cs-pill" style="color:#3D3A34">High agency cost for small budgets</div>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2)">2</span> What's Live in Beta</h3>
+        <h3><span class="cs-num" style="background:rgba(154,52,18,0.12);border-color:rgba(154,52,18,0.25);color:var(--purple2)">2</span> What's Live in Beta</h3>
         <div style="display:grid;gap:12px;margin-top:14px">
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(155,93,229,0.15)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">🔍 Intelligent Keyword Engine</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Takes a business brief, generates seed keywords via LLM, pulls volume + CPC from Google Keyword Planner, then clusters by intent (informational / commercial / transactional) and auto-removes low-ROI terms.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid rgba(154,52,18,0.15)">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Intelligent Keyword Engine</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Takes a business brief, generates seed keywords via LLM, pulls volume + CPC from Google Keyword Planner, then clusters by intent (informational / commercial / transactional) and auto-removes low-ROI terms.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(155,93,229,0.15)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">✍️ AI Ad Copy Generator</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Generates 5 headline + 3 description variants per ad group within Google Ads character limits. Scores each for CTA strength, keyword inclusion, and emotional tone. A/B variants auto-staged for testing.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid rgba(154,52,18,0.15)">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">AI Ad Copy Generator</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Generates 5 headline + 3 description variants per ad group within Google Ads character limits. Scores each for CTA strength, keyword inclusion, and emotional tone. A/B variants auto-staged for testing.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(155,93,229,0.15)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">⚡ Automated Bid Optimizer</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Monitors CTR, conversion rate, impression share, and quality score hourly. LLM recommends bid adjustments with reasoning. Live beta shows 18% CPC improvement across 3 accounts over 3 weeks.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid rgba(154,52,18,0.15)">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Automated Bid Optimizer</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Monitors CTR, conversion rate, impression share, and quality score hourly. LLM recommends bid adjustments with reasoning. Live beta shows 18% CPC improvement across 3 accounts over 3 weeks.</p>
           </div>
-          <div style="padding:16px 18px;background:rgba(0,0,0,0.3);border-radius:10px;border:1px solid rgba(155,93,229,0.15)">
-            <p style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:6px">📊 Plain-English Reporting</p>
-            <p style="font-size:13px;color:#94a3b8;line-height:1.6">Weekly AI reports in plain language — no data literacy needed. Includes spend anomaly detection, CTR drop alerts, and auto-generated action recommendations ranked by estimated ROI impact.</p>
+          <div style="padding:16px 18px;background:#F6F4EE;border-radius:10px;border:1px solid rgba(154,52,18,0.15)">
+            <p style="font-size:14px;font-weight:700;color:#1C1B19;margin-bottom:6px">Plain-English Reporting</p>
+            <p style="font-size:13px;color:#3D3A34;line-height:1.6">Weekly AI reports in plain language — no data literacy needed. Includes spend anomaly detection, CTR drop alerts, and auto-generated action recommendations ranked by estimated ROI impact.</p>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2)">3</span> Tech Stack</h3>
+        <h3><span class="cs-num" style="background:rgba(154,52,18,0.12);border-color:rgba(154,52,18,0.25);color:var(--purple2)">3</span> Tech Stack</h3>
         <div class="cs-box-purple">
           <div class="cs-grid">
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Frontend:</strong> Next.js dashboard</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Backend:</strong> Node.js + Express</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">LLM:</strong> Claude API (Sonnet)</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Ads API:</strong> Google Ads API v17</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Search Intel:</strong> SEMrush API</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">DB:</strong> PostgreSQL + Prisma</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Queue:</strong> BullMQ (async bid jobs)</div>
-            <div class="cs-pill" style="color:#94a3b8"><strong style="color:#e2e8f0">Deploy:</strong> Railway + Vercel</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Frontend:</strong> Next.js dashboard</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Backend:</strong> Node.js + Express</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">LLM:</strong> Claude API (Sonnet)</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Ads API:</strong> Google Ads API v17</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Search Intel:</strong> SEMrush API</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">DB:</strong> PostgreSQL + Prisma</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Queue:</strong> BullMQ (async bid jobs)</div>
+            <div class="cs-pill" style="color:#3D3A34"><strong style="color:#1C1B19">Deploy:</strong> Railway + Vercel</div>
           </div>
         </div>
       </div>
 
       <div class="cs-section">
-        <h3><span class="cs-num" style="background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2)">4</span> Beta Results — 3 Live Accounts</h3>
+        <h3><span class="cs-num" style="background:rgba(154,52,18,0.12);border-color:rgba(154,52,18,0.25);color:var(--purple2)">4</span> Beta Results — 3 Live Accounts</h3>
         <p style="margin-bottom:14px">Running across e-commerce, SaaS, and a local service business since March 2026. Results after 3 weeks:</p>
         <div class="cs-box">
           <p style="font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:12px">LIVE BETA SNAPSHOT — WEEK 3</p>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>CPC reduction vs. manual bidding</span><span style="color:#00e676;font-weight:700">-18%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Ad copy CTR improvement</span><span style="color:#00e676;font-weight:700">+23%</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)"><span>Campaign setup time</span><span style="color:#00e676;font-weight:700">4h → 35 min</span></div>
-            <div style="display:flex;justify-content:space-between;color:#94a3b8"><span>Wasted spend on irrelevant keywords</span><span style="color:#00e676;font-weight:700">-31%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>CPC reduction vs. manual bidding</span><span style="color:#15803D;font-weight:700">-18%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Ad copy CTR improvement</span><span style="color:#15803D;font-weight:700">+23%</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34;padding-bottom:6px;border-bottom:1px solid #E4DFD2"><span>Campaign setup time</span><span style="color:#15803D;font-weight:700">4h → 35 min</span></div>
+            <div style="display:flex;justify-content:space-between;color:#3D3A34"><span>Wasted spend on irrelevant keywords</span><span style="color:#15803D;font-weight:700">-31%</span></div>
           </div>
         </div>
-        <p style="margin-top:12px;color:var(--muted);font-size:13px">⚠️ 3-week sample — monitoring conversion attribution lag before publishing final benchmarks.</p>
+        <p style="margin-top:12px;color:var(--muted);font-size:13px">3-week sample — monitoring conversion attribution lag before publishing final benchmarks.</p>
       </div>
 
       <div class="cs-section" style="margin-bottom:0">
-        <h3><span class="cs-num" style="background:rgba(155,93,229,0.12);border-color:rgba(155,93,229,0.25);color:var(--purple2)">5</span> What's Next</h3>
-        <p style="color:var(--muted);font-size:14px;line-height:1.8"><strong style="color:#e2e8f0">Roadmap:</strong> Meta Ads integration, natural language campaign builder ("Run a Diwali sale campaign, ₹5,000 budget"), and automated negative keyword harvesting from search term reports. Public release target: Jun 2026.</p>
+        <h3><span class="cs-num" style="background:rgba(154,52,18,0.12);border-color:rgba(154,52,18,0.25);color:var(--purple2)">5</span> What's Next</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8"><strong style="color:#1C1B19">Roadmap:</strong> Meta Ads integration, natural language campaign builder ("Run a Diwali sale campaign, ₹5,000 budget"), and automated negative keyword harvesting from search term reports. Public release target: Jun 2026.</p>
       </div>
     </div>
-    <div style="padding:20px 44px 28px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="padding:20px 44px 28px;border-top:1px solid #E4DFD2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div style="font-size:12px;color:var(--muted)">sakthivelraja.ai · AI-Powered SEM Automation Platform</div>
-      <button onclick="closeCSBtn('sem')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(155,93,229,0.08)';this.style.color='var(--purple2)'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#94a3b8'">Close ✕</button>
+      <button onclick="closeCSBtn('sem')" style="background:#E4DFD2;border:1px solid #E4DFD2;color:#3D3A34;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(154,52,18,0.08)';this.style.color='var(--purple2)'" onmouseout="this.style.background='#E4DFD2';this.style.color='#3D3A34'">Close ×</button>
     </div>
-    <button class="modal-close-btn" onclick="closeCSBtn('sem')">✕</button>
+    <button class="modal-close-btn" onclick="closeCSBtn('sem')">×</button>
   </div>
 </div>
 
 <!-- ARTICLE MODAL (kept from original) -->
-<div id="articleOverlay" onclick="closeArticle(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:24px 16px;overflow-y:auto;align-items:flex-start;justify-content:center">
-  <div id="articleModal" style="background:#040d1a;border:1px solid rgba(0,245,255,0.15);border-radius:20px;width:100%;max-width:780px;margin:auto;position:relative;overflow:hidden" onclick="event.stopPropagation()">
-    <div style="height:4px;background:linear-gradient(90deg,#00f5ff,#9b5de5,#00f5ff);background-size:200%;animation:shimmer 3s linear infinite"></div>
-    <div style="padding:36px 44px 28px;border-bottom:1px solid rgba(255,255,255,0.05)">
+<div id="articleOverlay" onclick="closeArticle(event)" style="display:none;position:fixed;inset:0;background:rgba(28,27,25,.55);z-index:9999;padding:24px 16px;overflow-y:auto;align-items:flex-start;justify-content:center">
+  <div id="articleModal" style="background:#FFFFFF;border:1px solid rgba(15,92,79,0.15);border-radius:20px;width:100%;max-width:780px;margin:auto;position:relative;overflow:hidden" onclick="event.stopPropagation()">
+    <div style="height:4px;background:#0F5C4F;background-size:200%;"></div>
+    <div style="padding:36px 44px 28px;border-bottom:1px solid #E4DFD2">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
-        <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(0,245,255,0.08);color:var(--cyan);border:1px solid rgba(0,245,255,0.15)">AI &amp; Society</span>
-        <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(155,93,229,0.08);color:var(--purple2);border:1px solid rgba(155,93,229,0.15)">Defense Tech</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(15,92,79,0.08);color:var(--cyan);border:1px solid rgba(15,92,79,0.15)">AI &amp; Society</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(154,52,18,0.08);color:var(--purple2);border:1px solid rgba(154,52,18,0.15)">Defense Tech</span>
         <span style="font-size:10px;color:var(--muted);margin-left:4px">· 8 min read · Mar 2026</span>
       </div>
       <h2 style="font-size:clamp(1.4rem,3vw,2rem);font-weight:900;line-height:1.25;letter-spacing:-.02em;margin-bottom:16px">AI in Modern Warfare:<br/>What the Iran–Israel Conflict Teaches the Tech World</h2>
       <div style="display:flex;align-items:center;gap:10px">
-        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#9b5de5);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#000">S</div>
-        <div><div style="font-size:13px;font-weight:600;color:#94a3b8">sakthivelraja.ai</div><div style="font-size:11px;color:var(--muted)">Independent AI Research Lab</div></div>
+        <div style="width:32px;height:32px;border-radius:50%;background:#0F5C4F;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#FFFFFF">S</div>
+        <div><div style="font-size:13px;font-weight:600;color:#3D3A34">sakthivelraja.ai</div><div style="font-size:11px;color:var(--muted)">Independent AI Research Lab</div></div>
       </div>
     </div>
-    <div id="articleBody" style="padding:36px 44px 48px;font-size:15px;line-height:1.85;color:#cbd5e1;max-height:68vh;overflow-y:auto">
-      <p style="font-size:17px;color:#e2e8f0;line-height:1.8;font-weight:400;border-left:3px solid var(--cyan);padding-left:20px;margin-bottom:36px">In recent years, Artificial Intelligence has moved from labs into healthcare, finance, transportation — and now, military strategy. The Iran–Israel conflict has provided one of the clearest windows into how AI is reshaping modern warfare.</p>
+    <div id="articleBody" style="padding:36px 44px 48px;font-size:15px;line-height:1.85;color:#3D3A34;max-height:68vh;overflow-y:auto">
+      <p style="font-size:17px;color:#1C1B19;line-height:1.8;font-weight:400;border-left:3px solid var(--cyan);padding-left:20px;margin-bottom:36px">In recent years, Artificial Intelligence has moved from labs into healthcare, finance, transportation — and now, military strategy. The Iran–Israel conflict has provided one of the clearest windows into how AI is reshaping modern warfare.</p>
       <p style="margin-bottom:20px">Reports about military operations involving Iran, Israel, and the United States suggest that AI technologies are being used across intelligence systems, targeting analysis, and information warfare. This raises a critical question for technologists:</p>
-      <p style="text-align:center;font-size:18px;font-weight:700;color:#e2e8f0;padding:24px 0;margin:8px 0 28px;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)">How is AI changing the nature of decision-making in global conflicts?</p>
+      <p style="text-align:center;font-size:18px;font-weight:700;color:#1C1B19;padding:24px 0;margin:8px 0 28px;border-top:1px solid #E4DFD2;border-bottom:1px solid #E4DFD2">How is AI changing the nature of decision-making in global conflicts?</p>
       <div style="margin-bottom:40px">
-        <h3 style="font-size:19px;font-weight:800;color:#e2e8f0;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(0,245,255,0.12);border:1px solid rgba(0,245,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">1</span>AI-Assisted Military Intelligence</h3>
+        <h3 style="font-size:19px;font-weight:800;color:#1C1B19;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(15,92,79,0.12);border:1px solid rgba(15,92,79,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">1</span>AI-Assisted Military Intelligence</h3>
         <p style="margin-bottom:16px">Modern wars generate enormous data volumes that human analysts alone cannot process quickly enough. AI systems analyze satellite images, drone footage, intercepted communications, radar signals, and social media activity — identifying patterns faster than any human team.</p>
-        <p>Intelligence systems powered by machine learning can detect missile launch preparations, identify unusual vehicle movement, and prioritize targets for human review. The key point: <strong style="color:#e2e8f0">AI usually assists analysts rather than replacing them.</strong></p>
+        <p>Intelligence systems powered by machine learning can detect missile launch preparations, identify unusual vehicle movement, and prioritize targets for human review. The key point: <strong style="color:#1C1B19">AI usually assists analysts rather than replacing them.</strong></p>
       </div>
       <div style="margin-bottom:40px">
-        <h3 style="font-size:19px;font-weight:800;color:#e2e8f0;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(0,245,255,0.12);border:1px solid rgba(0,245,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">2</span>AI Target Analysis: "The Gospel" &amp; "Lavender"</h3>
+        <h3 style="font-size:19px;font-weight:800;color:#1C1B19;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(15,92,79,0.12);border:1px solid rgba(15,92,79,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">2</span>AI Target Analysis: "The Gospel" &amp; "Lavender"</h3>
         <div style="display:grid;gap:16px;margin-bottom:20px">
-          <div style="background:rgba(155,93,229,0.06);border:1px solid rgba(155,93,229,0.18);border-radius:12px;padding:20px 24px"><p style="font-size:13px;font-weight:800;color:var(--purple2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">"The Gospel" (Habsora)</p><p style="font-size:14px;color:#94a3b8;line-height:1.7">Analyzes intelligence data to suggest infrastructure targets — command centers, weapon storage locations. Processes surveillance data and generates possible targets reviewed by human analysts before any action is taken.</p></div>
-          <div style="background:rgba(155,93,229,0.06);border:1px solid rgba(155,93,229,0.18);border-radius:12px;padding:20px 24px"><p style="font-size:13px;font-weight:800;color:var(--purple2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">"Lavender"</p><p style="font-size:14px;color:#94a3b8;line-height:1.7">Identifies individuals linked to militant networks based on communication patterns, location history, and behavior analysis. Has sparked significant ethical debate among AI researchers and policymakers.</p></div>
+          <div style="background:rgba(154,52,18,0.06);border:1px solid rgba(154,52,18,0.18);border-radius:12px;padding:20px 24px"><p style="font-size:13px;font-weight:800;color:var(--purple2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">"The Gospel" (Habsora)</p><p style="font-size:14px;color:#3D3A34;line-height:1.7">Analyzes intelligence data to suggest infrastructure targets — command centers, weapon storage locations. Processes surveillance data and generates possible targets reviewed by human analysts before any action is taken.</p></div>
+          <div style="background:rgba(154,52,18,0.06);border:1px solid rgba(154,52,18,0.18);border-radius:12px;padding:20px 24px"><p style="font-size:13px;font-weight:800;color:var(--purple2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">"Lavender"</p><p style="font-size:14px;color:#3D3A34;line-height:1.7">Identifies individuals linked to militant networks based on communication patterns, location history, and behavior analysis. Has sparked significant ethical debate among AI researchers and policymakers.</p></div>
         </div>
       </div>
       <div style="margin-bottom:40px">
-        <h3 style="font-size:19px;font-weight:800;color:#e2e8f0;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(0,245,255,0.12);border:1px solid rgba(0,245,255,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">3</span>Decision Compression &amp; What It Means</h3>
-        <p style="margin-bottom:16px">AI reduces the time required for military decisions from days to minutes — what experts call <strong style="color:#e2e8f0">"decision compression."</strong> This has direct parallels in tech: algorithmic trading, real-time fraud detection, automated cybersecurity response. In each case, speed is both the advantage and the risk.</p>
+        <h3 style="font-size:19px;font-weight:800;color:#1C1B19;margin-bottom:14px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:rgba(15,92,79,0.12);border:1px solid rgba(15,92,79,0.2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);flex-shrink:0">3</span>Decision Compression &amp; What It Means</h3>
+        <p style="margin-bottom:16px">AI reduces the time required for military decisions from days to minutes — what experts call <strong style="color:#1C1B19">"decision compression."</strong> This has direct parallels in tech: algorithmic trading, real-time fraud detection, automated cybersecurity response. In each case, speed is both the advantage and the risk.</p>
       </div>
-      <div style="background:linear-gradient(135deg,rgba(0,245,255,0.06),rgba(155,93,229,0.06));border:1px solid rgba(0,245,255,0.15);border-radius:16px;padding:28px 32px;margin-top:8px">
+      <div style="background:#F6F4EE;border:1px solid rgba(15,92,79,0.15);border-radius:16px;padding:28px 32px;margin-top:8px">
         <p style="font-size:13px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Final Thought</p>
-        <p style="font-size:18px;font-weight:800;background:linear-gradient(135deg,#00f5ff,#9b5de5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px">"Technology amplifies human decisions — for better or worse."</p>
-        <p style="font-size:14px;color:#94a3b8;line-height:1.7">The responsibility for using AI wisely remains ours. The real challenge lies not in the technology — but in how humans design, regulate, and govern these systems.</p>
+        <p style="font-size:18px;font-weight:800;background:#0F5C4F;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px">"Technology amplifies human decisions — for better or worse."</p>
+        <p style="font-size:14px;color:#3D3A34;line-height:1.7">The responsibility for using AI wisely remains ours. The real challenge lies not in the technology — but in how humans design, regulate, and govern these systems.</p>
       </div>
     </div>
-    <div style="padding:20px 44px 28px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="padding:20px 44px 28px;border-top:1px solid #E4DFD2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div style="font-size:12px;color:var(--muted)">sakthivelraja.ai · Mar 2026 · 8 min read</div>
-      <button onclick="closeArticleBtn()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(0,245,255,0.08)';this.style.color='var(--cyan)'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#94a3b8'">Close ✕</button>
+      <button onclick="closeArticleBtn()" style="background:#E4DFD2;border:1px solid #E4DFD2;color:#3D3A34;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s" onmouseover="this.style.background='rgba(15,92,79,0.08)';this.style.color='#1C1B19'" onmouseout="this.style.background='#E4DFD2';this.style.color='#3D3A34'">Close ×</button>
     </div>
-    <button onclick="closeArticleBtn()" style="position:absolute;top:16px;right:18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#64748b;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1" onmouseover="this.style.background='rgba(255,80,80,0.12)';this.style.color='#f87171'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='#64748b'">✕</button>
+    <button onclick="closeArticleBtn()" style="position:absolute;top:16px;right:18px;background:#E4DFD2;border:1px solid #E4DFD2;color:#6B675E;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1" onmouseover="this.style.background='#FDECEC';this.style.color='#B91C1C'" onmouseout="this.style.background='#E4DFD2';this.style.color='#6B675E'">×</button>
   </div>
 </div>
 
-<style>
-  #articleBody::-webkit-scrollbar{width:4px}
-  #articleBody::-webkit-scrollbar-track{background:transparent}
-  #articleBody::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.2);border-radius:2px}
-</style>
-
 <script>
-// MOBILE MENU
-function toggleMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
-document.addEventListener('click',e=>{const m=document.getElementById('mobileMenu');if(m.classList.contains('open')&&!e.target.closest('#mobileMenu')&&!e.target.closest('.hamburger'))m.classList.remove('open')});
-
-// CASE STUDIES
+function toggleMenu(){
+  var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');
+  var open=m.classList.toggle('open');
+  if(b)b.setAttribute('aria-expanded',open?'true':'false');
+}
 function openCS(id){
   var el=document.getElementById('cs-'+id);
-  if(!el){console.error('Modal not found: cs-'+id);return;}
-  // Force all glass children visible (scroll-reveal may have hidden them)
-  el.querySelectorAll('.glass,[style*="opacity"]').forEach(function(g){
-    g.style.opacity='1';g.style.transform='none';
-  });
+  if(!el)return;
   el.style.display='flex';
   document.body.style.overflow='hidden';
-  var b=el.querySelector('.modal-body');
-  if(b) b.scrollTop=0;
+  var b=el.querySelector('.modal-body');if(b)b.scrollTop=0;
 }
 function closeCSBtn(id){
   var el=document.getElementById('cs-'+id);
-  if(el) el.style.display='none';
+  if(el)el.style.display='none';
   document.body.style.overflow='';
 }
 function closeCS(id,e){if(e.target===document.getElementById('cs-'+id))closeCSBtn(id);}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){['voice','uzhavan','sem'].forEach(function(id){var el=document.getElementById('cs-'+id);if(el&&el.style.display==='flex')closeCSBtn(id);});closeArticleBtn();}});
-
-// ARTICLE
-function openArticle(){const o=document.getElementById('articleOverlay');o.style.display='flex';document.body.style.overflow='hidden';document.getElementById('articleBody').scrollTop=0}
+function openArticle(){var o=document.getElementById('articleOverlay');o.style.display='flex';document.body.style.overflow='hidden';document.getElementById('articleBody').scrollTop=0}
 function closeArticleBtn(){document.getElementById('articleOverlay').style.display='none';document.body.style.overflow=''}
 function closeArticle(e){if(e.target===document.getElementById('articleOverlay'))closeArticleBtn()}
-
-// ── AI INNOVATION BANNER ANIMATION ──────────────────────────────
-(function(){
-const canvas = document.getElementById('neural');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
-let t = 0;
-
-// ── Palette ──
-const C = {
-  cyan:   '#00f5ff', cyanA:  (a)=>`rgba(0,245,255,${a})`,
-  purple: '#9b5de5', purpA:  (a)=>`rgba(155,93,229,${a})`,
-  blue:   '#0066ff', blueA:  (a)=>`rgba(0,102,255,${a})`,
-  green:  '#00e676', greenA: (a)=>`rgba(0,230,118,${a})`,
-  white:  (a)=>`rgba(255,255,255,${a})`,
-  bg:     (a)=>`rgba(2,11,24,${a})`,
-};
-
-// ── Central brain hub ──
-const CX = W/2, CY = H/2 - 10;
-const BRAIN_R = 62;
-
-// ── Orbit rings config ──
-const ORBITS = [
-  { r:105, speed:0.006,  count:5, color:C.cyanA,   icons:['⚡','🔬','🧠','🤖','📊'], size:13 },
-  { r:158, speed:-0.004, count:6, color:C.purpA,   icons:['💡','🌐','📡','🔍','⚙️','🚀'], size:12 },
-  { r:208, speed:0.0025, count:4, color:C.blueA,   icons:['🛰️','📱','🔐','🌱'], size:11 },
-];
-
-// Orbital bodies state
-const orbitBodies = ORBITS.map(o => {
-  return Array.from({length: o.count}, (_, i) => ({
-    angle: (i / o.count) * Math.PI * 2,
-    pulse: Math.random() * Math.PI * 2,
-    glowPhase: Math.random() * Math.PI * 2,
-  }));
-});
-
-// ── Floating data packets on ring traces ──
-const packets = Array.from({length: 18}, (_, i) => ({
-  orbit: Math.floor(Math.random() * 3),
-  angle: Math.random() * Math.PI * 2,
-  speed: (Math.random() * 0.012 + 0.006) * (Math.random() > 0.5 ? 1 : -1),
-  size: Math.random() * 1.8 + 1,
-  alpha: Math.random() * 0.5 + 0.3,
-  color: [C.cyanA, C.purpA, C.blueA][Math.floor(Math.random()*3)],
-}));
-
-// ── Neural tendrils from brain ──
-const TENDRIL_COUNT = 12;
-const tendrils = Array.from({length: TENDRIL_COUNT}, (_, i) => ({
-  baseAngle: (i / TENDRIL_COUNT) * Math.PI * 2,
-  len: 55 + Math.random() * 30,
-  wobble: Math.random() * Math.PI * 2,
-  wobbleSpeed: 0.02 + Math.random() * 0.015,
-  color: Math.random() > 0.5 ? C.cyanA : C.purpA,
-}));
-
-// ── Floating binary/hex particles ──
-const BITS = ['0','1','AI','01','10','11','LLM','GPU','API','ML'];
-const floatingBits = Array.from({length: 22}, () => ({
-  x: Math.random() * W, y: Math.random() * H,
-  vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-  text: BITS[Math.floor(Math.random() * BITS.length)],
-  alpha: Math.random() * 0.18 + 0.06,
-  size: Math.floor(Math.random() * 3) + 7,
-  phase: Math.random() * Math.PI * 2,
-}));
-
-// ── Circuit node grid (background) ──
-const circuitNodes = [];
-const GRID = 7;
-for(let gx = 0; gx < GRID; gx++) {
-  for(let gy = 0; gy < GRID; gy++) {
-    const jx = (Math.random()-0.5)*18, jy = (Math.random()-0.5)*18;
-    circuitNodes.push({
-      x: (gx/(GRID-1)) * (W-60) + 30 + jx,
-      y: (gy/(GRID-1)) * (H-60) + 30 + jy,
-      phase: Math.random() * Math.PI * 2,
-      active: Math.random() > 0.55,
-    });
-  }
-}
-
-// ── Pulse waves from center ──
-const pulseWaves = [
-  { r: 0, maxR: 220, speed: 1.1, alpha: 0.5, phase: 0 },
-  { r: 70, maxR: 220, speed: 1.1, alpha: 0.5, phase: 0 },
-  { r: 140, maxR: 220, speed: 1.1, alpha: 0.5, phase: 0 },
-];
-
-function drawBg() {
-  ctx.clearRect(0, 0, W, H);
-  // Deep space bg
-  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, W * 0.72);
-  bg.addColorStop(0,  'rgba(0,18,44,0.97)');
-  bg.addColorStop(0.5,'rgba(3,10,28,0.98)');
-  bg.addColorStop(1,  'rgba(2,7,18,0.99)');
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(0,0,W,H,20); ctx.fill();
-}
-
-function drawCircuitGrid() {
-  // Draw faint grid lines
-  ctx.lineWidth = 0.4;
-  for(let i = 0; i < circuitNodes.length; i++) {
-    const a = circuitNodes[i];
-    for(let j = i+1; j < circuitNodes.length; j++) {
-      const b = circuitNodes[j];
-      const dx = a.x-b.x, dy = a.y-b.y;
-      const d = Math.sqrt(dx*dx+dy*dy);
-      if(d < 85) {
-        const aVal = (1-d/85)*0.07;
-        ctx.strokeStyle = C.cyanA(aVal);
-        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-      }
-    }
-  }
-  // Grid node dots
-  circuitNodes.forEach(n => {
-    const glow = (Math.sin(t*0.04 + n.phase) * 0.5 + 0.5);
-    if(n.active) {
-      ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, Math.PI*2);
-      ctx.fillStyle = C.cyanA(0.12 + glow*0.1);
-      ctx.fill();
-    }
-  });
-}
-
-function drawPulseWaves() {
-  pulseWaves.forEach(w => {
-    w.r += w.speed;
-    if(w.r > w.maxR) w.r = 0;
-    const prog = w.r / w.maxR;
-    const a = (1 - prog) * 0.18;
-    ctx.beginPath(); ctx.arc(CX, CY, w.r, 0, Math.PI*2);
-    ctx.strokeStyle = C.cyanA(a);
-    ctx.lineWidth = 1.2 - prog;
-    ctx.stroke();
-  });
-}
-
-function drawOrbitRings() {
-  ORBITS.forEach((o, oi) => {
-    // Ring itself
-    ctx.beginPath(); ctx.arc(CX, CY, o.r, 0, Math.PI*2);
-    ctx.strokeStyle = o.color(0.08);
-    ctx.lineWidth = 0.8;
-    ctx.setLineDash([4,8]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  });
-}
-
-function drawDataPackets() {
-  packets.forEach(p => {
-    p.angle += p.speed;
-    const orb = ORBITS[p.orbit];
-    const px = CX + Math.cos(p.angle) * orb.r;
-    const py = CY + Math.sin(p.angle) * orb.r;
-    // Trail
-    for(let i = 1; i <= 5; i++) {
-      const ta = p.angle - p.speed * i * 2.5;
-      const tx = CX + Math.cos(ta) * orb.r;
-      const ty = CY + Math.sin(ta) * orb.r;
-      ctx.beginPath(); ctx.arc(tx, ty, p.size*(1-i/6), 0, Math.PI*2);
-      ctx.fillStyle = p.color(p.alpha*(1-i/6)*0.5);
-      ctx.fill();
-    }
-    ctx.beginPath(); ctx.arc(px, py, p.size, 0, Math.PI*2);
-    ctx.fillStyle = p.color(p.alpha);
-    ctx.fill();
-  });
-}
-
-function drawTendrils() {
-  tendrils.forEach(td => {
-    td.wobble += td.wobbleSpeed;
-    const ang = td.baseAngle + Math.sin(td.wobble) * 0.22;
-    const ex = CX + Math.cos(ang) * (BRAIN_R + td.len);
-    const ey = CY + Math.sin(ang) * (BRAIN_R + td.len);
-    const mx = CX + Math.cos(ang + 0.3) * (BRAIN_R + td.len*0.5);
-    const my = CY + Math.sin(ang + 0.3) * (BRAIN_R + td.len*0.5);
-    const sx = CX + Math.cos(ang) * (BRAIN_R - 2);
-    const sy = CY + Math.sin(ang) * (BRAIN_R - 2);
-    const glow = Math.sin(td.wobble * 0.7) * 0.5 + 0.5;
-    const grad = ctx.createLinearGradient(sx, sy, ex, ey);
-    grad.addColorStop(0, td.color(0.4 + glow*0.2));
-    grad.addColorStop(1, td.color(0));
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, ex, ey);
-    ctx.strokeStyle = grad; ctx.lineWidth = 0.8 + glow*0.5; ctx.stroke();
-    // tip dot
-    ctx.beginPath(); ctx.arc(ex, ey, 1.5 + glow, 0, Math.PI*2);
-    ctx.fillStyle = td.color(0.5 + glow*0.3); ctx.fill();
-  });
-}
-
-function drawBrainHub() {
-  const pulse = Math.sin(t * 0.03) * 0.5 + 0.5;
-  // Outer glow rings
-  [1.8, 1.4, 1.1].forEach((scale, i) => {
-    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, BRAIN_R*scale);
-    g.addColorStop(0, C.cyanA(0));
-    g.addColorStop(0.6, C.cyanA(0));
-    g.addColorStop(1, C.cyanA((0.12 - i*0.035) * (0.7 + pulse*0.3)));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, BRAIN_R*scale, 0, Math.PI*2); ctx.fill();
-  });
-  // Core sphere
-  const coreGrad = ctx.createRadialGradient(CX-18, CY-18, 4, CX, CY, BRAIN_R);
-  coreGrad.addColorStop(0,   'rgba(0,80,120,0.92)');
-  coreGrad.addColorStop(0.35,'rgba(0,40,80,0.95)');
-  coreGrad.addColorStop(0.7, 'rgba(0,20,50,0.97)');
-  coreGrad.addColorStop(1,   'rgba(0,10,30,0.99)');
-  ctx.beginPath(); ctx.arc(CX, CY, BRAIN_R, 0, Math.PI*2);
-  ctx.fillStyle = coreGrad; ctx.fill();
-  // Ring around brain
-  ctx.beginPath(); ctx.arc(CX, CY, BRAIN_R, 0, Math.PI*2);
-  ctx.strokeStyle = C.cyanA(0.35 + pulse*0.2); ctx.lineWidth = 1.2; ctx.stroke();
-  // Inner circuit lines on brain
-  ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, BRAIN_R, 0, Math.PI*2); ctx.clip();
-  const lineCount = 8;
-  for(let i = 0; i < lineCount; i++) {
-    const a = (i/lineCount)*Math.PI*2 + t*0.008;
-    const x1 = CX + Math.cos(a)*10, y1 = CY + Math.sin(a)*10;
-    const x2 = CX + Math.cos(a)*BRAIN_R, y2 = CY + Math.sin(a)*BRAIN_R;
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
-    ctx.strokeStyle = C.cyanA(0.06 + Math.sin(a+t*0.04)*0.03);
-    ctx.lineWidth = 0.6; ctx.stroke();
-  }
-  ctx.restore();
-  // Brain emoji / AI text
-  ctx.font = 'bold 32px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = C.cyanA(0.9 + pulse*0.1);
-  ctx.shadowColor = '#00f5ff'; ctx.shadowBlur = 12 + pulse*8;
-  ctx.fillText('🤖', CX, CY);
-  ctx.shadowBlur = 0;
-  // "AI" label below icon
-  ctx.font = 'bold 9px "Plus Jakarta Sans", sans-serif';
-  ctx.fillStyle = C.cyanA(0.55 + pulse*0.2);
-  ctx.fillText('SAKTHIVELRAJA.AI', CX, CY + 36);
-}
-
-function drawOrbitalBodies() {
-  ORBITS.forEach((o, oi) => {
-    orbitBodies[oi].forEach((body, bi) => {
-      body.angle += o.speed;
-      body.pulse += 0.025;
-      const bx = CX + Math.cos(body.angle) * o.r;
-      const by = CY + Math.sin(body.angle) * o.r;
-      const glow = Math.sin(body.pulse) * 0.5 + 0.5;
-
-      // Connection line to brain
-      const lineGrad = ctx.createLinearGradient(CX, CY, bx, by);
-      lineGrad.addColorStop(0, o.color(0));
-      lineGrad.addColorStop(0.7, o.color(0));
-      lineGrad.addColorStop(1, o.color(0.15 + glow*0.1));
-      ctx.beginPath(); ctx.moveTo(CX,CY); ctx.lineTo(bx,by);
-      ctx.strokeStyle = lineGrad; ctx.lineWidth = 0.5; ctx.stroke();
-
-      // Glow halo
-      const halo = ctx.createRadialGradient(bx, by, 0, bx, by, 22);
-      halo.addColorStop(0, o.color(0.18 + glow*0.1));
-      halo.addColorStop(1, o.color(0));
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(bx, by, 22, 0, Math.PI*2); ctx.fill();
-
-      // Icon background circle
-      ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(2,11,24,0.88)`; ctx.fill();
-      ctx.strokeStyle = o.color(0.4 + glow*0.3); ctx.lineWidth = 1; ctx.stroke();
-
-      // Icon
-      ctx.font = `${o.size}px Arial`; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(o.icons[bi], bx, by);
-    });
-  });
-}
-
-function drawFloatingBits() {
-  floatingBits.forEach(b => {
-    b.x += b.vx; b.y += b.vy; b.phase += 0.018;
-    if(b.x < -20) b.x = W+10; if(b.x > W+20) b.x = -10;
-    if(b.y < -20) b.y = H+10; if(b.y > H+20) b.y = -10;
-    const a = b.alpha * (0.7 + Math.sin(b.phase) * 0.3);
-    ctx.font = `${b.size}px "IBM Plex Mono", monospace`;
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = Math.random() > 0.5 ? C.cyanA(a) : C.purpA(a);
-    ctx.fillText(b.text, b.x, b.y);
-  });
-}
-
-function drawScanLine() {
-  const sy = ((t * 0.4) % H);
-  const sg = ctx.createLinearGradient(0, sy-10, 0, sy+10);
-  sg.addColorStop(0,'transparent');
-  sg.addColorStop(0.5, C.cyanA(0.05));
-  sg.addColorStop(1,'transparent');
-  ctx.fillStyle = sg; ctx.fillRect(0, sy-10, W, 20);
-}
-
-function loop() {
-  t++;
-  drawBg();
-  drawCircuitGrid();
-  drawPulseWaves();
-  drawFloatingBits();
-  drawOrbitRings();
-  drawTendrils();
-  drawDataPackets();
-  drawOrbitalBodies();
-  drawBrainHub();
-  drawScanLine();
-  requestAnimationFrame(loop);
-}
-loop();
-})();
-
-// SCROLL REVEAL — exclude anything inside a modal overlay
-const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:.1});
-document.querySelectorAll('.glass,.section-title,.section-desc,.hero-left').forEach(el=>{
-  if(el.closest('.modal-overlay')) return; // skip modal content
-  el.style.opacity='0';el.style.transform='translateY(24px)';el.style.transition='opacity .6s ease, transform .6s ease';observer.observe(el)
-});
-
-// NAVBAR
-window.addEventListener('scroll', function() {
-  var n = document.getElementById('navbar');
-  n.style.background = window.scrollY > 60 ? 'rgba(2,11,24,0.96)' : 'rgba(2,11,24,0.85)';
-  n.style.boxShadow = window.scrollY > 60 ? '0 1px 0 rgba(0,245,255,0.08)' : 'none';
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  ['voice','uzhavan','sem'].forEach(function(id){var el=document.getElementById('cs-'+id);if(el&&el.style.display==='flex')closeCSBtn(id)});
+  var a=document.getElementById('articleOverlay');if(a&&a.style.display==='flex')closeArticleBtn();
 });
 </script>
 </body>
