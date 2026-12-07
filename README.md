@@ -10,6 +10,7 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `privacy-policy.html`, `terms.html` | Legal pages |
 | `report-*.pdf` | Research report downloads (kept at the root so existing links keep working) |
 | `assets/icons/` | Favicons and app icons |
+| `assets/images/` | Photos used on the site (portrait) |
 | `site.webmanifest` | Web app manifest |
 | `robots.txt`, `sitemap.xml` | Search engine files |
 
