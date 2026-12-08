@@ -1,0 +1,21 @@
+# Sakthivel Raja — Applied AI R&D Lab
+
+> Personal applied AI research lab of Sakthivel Raja, an independent AI researcher and builder in Tamil Nadu, India. Builds and documents real AI systems for agri-tech, Google Ads (SEM) automation, voice accessibility and AI governance. Offers AI consulting in Tamil and English.
+
+## Case studies
+- [Uzhavan AI – smart farmer assistant](https://sakthivelraja.ai/projects/uzhavan-ai/): Tamil and English voice farming assistant with crop advice, disease detection and mandi prices; pilot with 22 farmers in Thanjavur (Feb 2026).
+- [Voice Form Accessibility Engine](https://sakthivelraja.ai/projects/voice-form-accessibility/): AI voice interface that fills forms from speech for low-literacy and differently-abled users.
+- [AI-powered SEM automation platform](https://sakthivelraja.ai/projects/sem-automation/): automates Google Ads campaign creation, keyword research, ad copy, bidding and reporting; live beta on 3 accounts.
+
+## Writing
+- [AI in modern warfare](https://sakthivelraja.ai/articles/ai-in-modern-warfare/): AI-assisted intelligence, decision compression and information warfare, and lessons for technologists.
+
+## Research reports (PDF)
+- [AI Friend Platform](https://sakthivelraja.ai/report-ai-friend.pdf)
+- [AI-based political performance analyzer](https://sakthivelraja.ai/report-political-analyzer.pdf)
+- [AI memory layer for websites](https://sakthivelraja.ai/report-ai-memory-layer.pdf)
+- [AI-based truth verification engine](https://sakthivelraja.ai/report-truth-engine.pdf)
+
+## Work with Sakthivel
+- [Services and free 30-minute strategy call](https://sakthivelraja.ai/#work) · [Book a call](https://cal.com/jsvking/30min) · hello@sakthivelraja.ai
+- [தமிழ் பக்கம் (Tamil page)](https://sakthivelraja.ai/ta/)
