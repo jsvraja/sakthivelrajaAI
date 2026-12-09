@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thedal | AI SEO Doctor &amp; Ad Campaign Studio</title>
+  <meta name="description" content="Scan any website for SEO problems and get AI fixes, then turn it into ready-to-upload Google Ads and Meta ads campaigns. English, Tamil and Tanglish." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#F5F3EE" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1512'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23C6F16B' font-family='Georgia' font-style='italic'%3Eத%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="Thedal home"><span class="brand-mark">த</span>Thedal <small>SEO + Ads Studio</small></a>
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-view="seo" aria-selected="true">🩺 SEO Doctor</button>
+        <button role="tab" class="tab" data-view="sem" aria-selected="false">🚀 Ad Studio</button>
+        <button role="tab" class="tab" data-view="saved" aria-selected="false">📁 Saved</button>
+      </nav>
+      <div class="lang" role="group" aria-label="Explanation language">
+        <button data-lang="en" class="active">EN</button>
+        <button data-lang="tanglish" title="Tamil in English letters">Tanglish</button>
+        <button data-lang="ta">தமிழ்</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ───────────── SEO DOCTOR ───────────── -->
+    <section id="view-seo" class="view active">
+      <div class="hero">
+        <p class="kicker">SEO Doctor</p>
+        <h1>Paste a link. Get a <em>diagnosis</em> and the cure.</h1>
+        <p class="sub">55+ checks across crawl, content, speed, schema and AI-search readiness, then Claude writes the exact fixes, ready to copy-paste.</p>
+        <form id="seo-form" class="bigform">
+          <input id="seo-url" type="text" inputmode="url" placeholder="yourwebsite.com" required autocomplete="url" />
+          <input id="seo-kw" type="text" placeholder="Focus keyword (optional)" />
+          <button class="btn btn-solid" type="submit">Scan site</button>
+        </form>
+        <label class="tiny"><input type="checkbox" id="seo-ps" checked /> Include Google PageSpeed (Core Web Vitals, adds ~30s)</label>
+      </div>
+
+      <div id="seo-progress" class="progress hidden"></div>
+
+      <div id="seo-result" class="hidden">
+        <div class="grid-top">
+          <div class="card score-card">
+            <div class="ring" id="score-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="ring-fg"/></svg><div class="ring-num"><b id="score-num">0</b><span id="score-grade"></span></div></div>
+            <div>
+              <h2 id="score-title">Your SEO health</h2>
+              <p id="score-sub" class="muted"></p>
+              <div class="pills" id="score-counts"></div>
+              <div class="row gap">
+                <button class="btn btn-lime" id="btn-ai-fix">✨ Get AI fix plan</button>
+                <button class="btn btn-line" id="btn-to-ads">Make ads for this site →</button>
+                <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Report</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Category scores <span class="muted small">click to filter</span></h3>
+            <div id="cat-bars" class="cat-bars"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>How you look on Google</h3><div class="seg" id="serp-mode"><button class="active" data-m="mobile">Mobile</button><button data-m="desktop">Desktop</button></div></div>
+            <div id="serp" class="serp mobile"></div>
+            <p class="small muted" id="serp-note"></p>
+          </div>
+          <div class="card">
+            <h3>How you look on WhatsApp / Facebook</h3>
+            <div id="share-preview" class="share"></div>
+          </div>
+        </div>
+
+        <div id="ai-fix" class="hidden"></div>
+
+        <div class="card">
+          <div class="card-head"><h3>All findings</h3><div class="seg" id="filter-status"><button class="active" data-s="issues">Issues</button><button data-s="all">All</button><button data-s="pass">Passed</button></div></div>
+          <div id="checks"></div>
+        </div>
+
+        <div class="grid-2" id="speed-wrap"></div>
+        <div class="grid-2">
+          <div class="card"><h3>What your page is about <span class="muted small">top phrases Google sees</span></h3><div id="terms" class="chips"></div></div>
+          <div class="card"><h3>Heading outline</h3><ol id="outline" class="outline"></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── AD STUDIO ───────────── -->
+    <section id="view-sem" class="view">
+      <div class="hero">
+        <p class="kicker">Ad Studio</p>
+        <h1>From website to <em>launch-ready</em> ads in 3 steps.</h1>
+        <p class="sub">Keywords, Google Search ads, Performance Max assets, Meta audiences and creatives, budget forecast, and files you can upload straight into Google Ads Editor and Meta Ads Manager. Everything starts <b>paused</b>, so nothing spends until you say so.</p>
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li class="on" data-step="1"><span>1</span>Your business</li>
+        <li data-step="2"><span>2</span>AI brief</li>
+        <li data-step="3"><span>3</span>Campaigns</li>
+      </ol>
+
+      <form id="sem-form" class="card step" data-step="1">
+        <div class="form-grid">
+          <label class="span2">Landing page URL<input id="sem-url" type="text" inputmode="url" placeholder="yourwebsite.com/offer" required /></label>
+          <label>Monthly ad budget
+            <div class="money"><select id="sem-cur"><option>INR</option><option>USD</option><option>AED</option><option>GBP</option><option>EUR</option><option>SGD</option><option>MYR</option><option>LKR</option></select><input id="sem-budget" type="number" min="1" value="30000" /></div>
+          </label>
+          <label>Target country / cities<input id="sem-country" type="text" value="India" /></label>
+          <fieldset class="span2"><legend>Channels</legend>
+            <label class="check"><input type="checkbox" name="ch" value="google" checked /> Google Ads</label>
+            <label class="check"><input type="checkbox" name="ch" value="meta" checked /> Facebook + Instagram</label>
+          </fieldset>
+          <fieldset class="span2"><legend>Ad copy language</legend>
+            <label class="check"><input type="radio" name="adlang" value="en" checked /> English</label>
+            <label class="check"><input type="radio" name="adlang" value="ta" /> தமிழ்</label>
+            <label class="check"><input type="radio" name="adlang" value="tanglish" /> Tanglish</label>
+            <label class="check"><input type="radio" name="adlang" value="bilingual" /> English + Tamil (A/B)</label>
+          </fieldset>
+          <label class="span2">Anything the AI should know? <span class="muted small">(offers, who you sell to, what to avoid)</span><textarea id="sem-notes" rows="3" placeholder="e.g. 20% off this month, we only deliver in Chennai, avoid mentioning price"></textarea></label>
+        </div>
+        <button class="btn btn-solid" type="submit">Read my website →</button>
+      </form>
+
+      <div id="sem-progress" class="progress hidden"></div>
+
+      <div id="brief-step" class="card step hidden" data-step="2"></div>
+      <div id="plan" class="hidden"></div>
+    </section>
+
+    <!-- ───────────── SAVED ───────────── -->
+    <section id="view-saved" class="view">
+      <div class="hero"><p class="kicker">Saved</p><h1>Your <em>work</em>, on this device.</h1><p class="sub">Audits and campaign plans are kept in this browser only.</p></div>
+      <div id="saved-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="rewrite-dlg"><form method="dialog" class="dlg">
+    <h3>✨ Rewrite with AI</h3>
+    <p class="muted small" id="rw-orig"></p>
+    <input id="rw-instr" placeholder="Optional: e.g. mention free delivery, sound more premium" />
+    <div class="row gap"><button class="btn btn-solid" id="rw-go" value="go" type="button">Give me 5 options</button><button class="btn btn-line" value="cancel">Close</button></div>
+    <div id="rw-out"></div>
+  </form></dialog>
+
+  <footer class="foot">Thedal (தேடல் = "search") · Phase 1 · AI by Claude · <span id="foot-status"></span></footer>
+</body>
+</html>
