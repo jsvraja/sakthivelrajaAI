@@ -1,0 +1,9 @@
+# One address for the whole site: https://sakthivelraja.ai (no www).
+# Visitors and Google landing on www.sakthivelraja.ai get a permanent (301)
+# redirect to the same page on sakthivelraja.ai, so the canonical tags,
+# og:url and sitemap all match the address that actually serves the page.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.sakthivelraja\.ai$ [NC]
+  RewriteRule ^ https://sakthivelraja.ai%{REQUEST_URI} [R=301,L]
+</IfModule>
