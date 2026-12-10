@@ -18,6 +18,7 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `assets/images/` | Photos used on the site (portrait) |
 | `site.webmanifest` | Web app manifest |
 | `robots.txt`, `sitemap.xml` | Search engine files |
+| `sem/` | Thedal, the AI SEO + ad campaign tool (PHP, runs on the same hosting at `/sem/`; see `sem/README.md`) |
 
 ## How publishing works
 

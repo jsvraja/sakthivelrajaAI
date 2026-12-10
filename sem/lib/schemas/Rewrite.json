@@ -1,0 +1,1 @@
+{"$defs":{"__schema0":{"type":"string"}},"type":"object","properties":{"variants":{"type":"array","description":"5 distinct alternatives","items":{"$ref":"#/$defs/__schema0"}}},"additionalProperties":false,"required":["variants"]}

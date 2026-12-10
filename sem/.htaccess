@@ -1,0 +1,23 @@
+# Thedal runs on plain Apache + PHP (no Node needed).
+# /sem/            -> index.html (the app)
+# /sem/api/<route> -> api.php
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/(.*)$ api.php?r=$1 [QSA,L]
+  # Source folders and private files are never served.
+  RewriteRule ^(lib|vendor|tests|integrations)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(config\.php|config\.sample\.php|composer\.(json|lock)|.*\.md)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>

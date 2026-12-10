@@ -1,0 +1,10 @@
+{
+  "name": "jsvraja/thedal",
+  "description": "Thedal: AI SEO audit and SEM campaign planner (PHP, runs on shared hosting)",
+  "require": {
+    "php": ">=8.1",
+    "anthropic-ai/sdk": "^1.0",
+    "guzzlehttp/guzzle": "^7"
+  },
+  "config": { "optimize-autoloader": true }
+}
