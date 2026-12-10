@@ -146,7 +146,7 @@ $("#seo-form").addEventListener("submit", async (e) => {
     "Schema markup is how you get stars, prices and FAQs in Google results.",
   ]);
   try {
-    state.audit = await api("/api/seo/audit", { url, keyword, pagespeed: $("#seo-ps").checked });
+    state.audit = await api("api/seo/audit", { url, keyword, pagespeed: $("#seo-ps").checked });
     state.advice = null;
     state.serpOverride = {};
     renderAudit();
@@ -296,7 +296,7 @@ $("#btn-ai-fix").addEventListener("click", async (e) => {
   btn.textContent = isAI() ? "✨ Thinking…" : "⚙️ Building…";
   const p = progress($("#seo-progress"), ["Reading your audit", "Prioritising by impact vs effort", "Writing titles, descriptions and schema", "Finding keyword and content opportunities"]);
   try {
-    state.advice = await api("/api/seo/advice", { audit: state.audit, lang: state.lang });
+    state.advice = await api("api/seo/advice", { audit: state.audit, lang: state.lang });
     renderAdvice();
     save("audit", state.audit.page.host + new URL(state.audit.finalUrl).pathname, { audit: state.audit, advice: state.advice });
     $("#ai-fix").scrollIntoView({ behavior: "smooth" });
@@ -380,7 +380,7 @@ $("#sem-form").addEventListener("submit", async (e) => {
   btn.disabled = true;
   const p = progress($("#sem-progress"), ["Visiting your landing page", "Understanding what you sell and to whom", "Finding your selling points and seed keywords"]);
   try {
-    const r = await api("/api/sem/brief", { url: s.url, notes: s.notes, country: s.country });
+    const r = await api("api/sem/brief", { url: s.url, notes: s.notes, country: s.country });
     state.brief = r.brief;
     state.snapshot = r.snapshot;
     renderBrief();
@@ -465,7 +465,7 @@ async function buildPlan(e) {
     "On Meta, give each ad set 3–5 days before judging. Early numbers are noisy.",
   ]);
   try {
-    state.plan = await api("/api/sem/plan", { brief: state.brief, settings: s, snapshot: state.snapshot });
+    state.plan = await api("api/sem/plan", { brief: state.brief, settings: s, snapshot: state.snapshot });
     state.plan.done = {};
     save("plan", `${state.brief.businessName} · ${new Date().toLocaleDateString()}`, { plan: state.plan });
     $("#brief-step").classList.add("hidden");
@@ -620,7 +620,7 @@ function planLaunch(body, P) {
 
 async function download(kind) {
   try {
-    const res = await api(`/api/sem/export/${kind}`, { plan: state.plan }, { raw: true });
+    const res = await api(`api/sem/export/${kind}`, { plan: state.plan }, { raw: true });
     const blob = await res.blob();
     const name = (res.headers.get("content-disposition") || "").match(/filename="(.+?)"/)?.[1] || kind + ".csv";
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
@@ -676,7 +676,7 @@ $("#rw-go").addEventListener("click", async (e) => {
   btn.textContent = "Writing…";
   try {
     const adLang = state.plan.settings.adLang === "bilingual" ? "en" : state.plan.settings.adLang;
-    const r = await api("/api/ai/rewrite", { text: rw.text, kind: rw.kind, lang: adLang, instruction: $("#rw-instr").value, context: `${state.plan.brief.businessName}: ${state.plan.brief.offering}. USPs: ${state.plan.brief.usps.join("; ")}` });
+    const r = await api("api/ai/rewrite", { text: rw.text, kind: rw.kind, lang: adLang, instruction: $("#rw-instr").value, context: `${state.plan.brief.businessName}: ${state.plan.brief.offering}. USPs: ${state.plan.brief.usps.join("; ")}` });
     $("#rw-out").innerHTML = r.variants.map((v, i) => `<div class="txt${v.ok ? "" : " bad"}"><span class="t">${esc(v.text)}</span><span class="cnt">${v.len}/${v.limit}</span><button type="button" class="btn btn-solid btn-sm" data-use="${i}" ${v.ok ? "" : "disabled"}>Use</button></div>`).join("");
     $$("[data-use]", $("#rw-out")).forEach((u) => u.addEventListener("click", () => {
       const v = r.variants[+u.dataset.use];
@@ -721,7 +721,7 @@ function applyMode() {
 
 /* ───────── boot ───────── */
 setLang(state.lang);
-fetch("/api/health").then((r) => r.json()).then((h) => {
+fetch("api/health").then((r) => r.json()).then((h) => {
   state.health = h;
   applyMode();
 }).catch(() => {});

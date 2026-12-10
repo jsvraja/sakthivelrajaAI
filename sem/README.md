@@ -68,6 +68,10 @@ gcloud run services update thedal --region asia-south1 \
 `asia-south1` is Mumbai. To serve it at `sem.sakthivelraja.ai`, add a Cloud Run domain mapping
 (or a Cloudflare CNAME) and point a link from the main site to it.
 
+To run it under a sub-folder such as `sakthivelraja.com/sem/` (behind a reverse proxy or a
+host's "Node.js app" feature), set `BASE_PATH=/sem`. The UI uses relative URLs, so it works at
+any path.
+
 The main site's host pulls this whole repo into `public_html`, so `sem/.htaccess` blocks web
 access to this folder there. The tool itself only runs from Cloud Run.
 

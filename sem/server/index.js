@@ -10,9 +10,12 @@ import { aiEnabled, aiMode, MODEL } from "./ai/claude.js";
 import { UserError } from "./lib/safeFetch.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const app = express();
-app.disable("x-powered-by");
-app.set("trust proxy", true);
+const root = express();
+root.disable("x-powered-by");
+// BASE_PATH lets the app live under a sub-folder, e.g. BASE_PATH=/sem for sakthivelraja.com/sem/.
+const BASE_PATH = (process.env.BASE_PATH || "").replace(/\/$/, "");
+const app = express.Router();
+root.set("trust proxy", true);
 app.use(express.json({ limit: "2mb" }));
 
 app.use((req, res, next) => {
@@ -108,5 +111,8 @@ app.post("/api/ai/rewrite", requireKey, limit(AI_PER_HOUR * 3), wrap(async (req)
 app.use(express.static(path.join(__dirname, "..", "public"), { extensions: ["html"], maxAge: "1h" }));
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 
+if (BASE_PATH) root.use((req, res, next) => (req.path === BASE_PATH ? res.redirect(301, BASE_PATH + "/") : next()));
+root.use(BASE_PATH || "/", app);
+
 const port = Number(process.env.PORT || 8080);
-app.listen(port, () => console.log(`Thedal listening on :${port} (mode: ${aiMode()}${aiMode() === "ai" ? ", " + MODEL : ""})`));
+root.listen(port, () => console.log(`Thedal listening on :${port} (mode: ${aiMode()}${aiMode() === "ai" ? ", " + MODEL : ""})`));
