@@ -83,6 +83,7 @@ function setLang(l) {
 }
 $$(".lang button").forEach((b) => b.addEventListener("click", () => {
   setLang(b.dataset.lang);
+  if (state.health?.mode === "rules" && b.dataset.lang !== "en") return toast("Tanglish/Tamil explanations need AI mode. Smart templates mode explains in English.");
   toast(b.dataset.lang === "en" ? "AI will explain in English" : b.dataset.lang === "ta" ? "AI இனி தமிழில் விளக்கும்" : "AI ippo Tanglish la explain pannum");
 }));
 
@@ -290,10 +291,9 @@ $("#btn-to-ads").addEventListener("click", () => {
 });
 
 $("#btn-ai-fix").addEventListener("click", async (e) => {
-  if (!state.health?.ai) return toast("AI isn't configured on this server yet (ANTHROPIC_API_KEY).", true);
   const btn = e.currentTarget;
   btn.disabled = true;
-  btn.textContent = "✨ Thinking…";
+  btn.textContent = isAI() ? "✨ Thinking…" : "⚙️ Building…";
   const p = progress($("#seo-progress"), ["Reading your audit", "Prioritising by impact vs effort", "Writing titles, descriptions and schema", "Finding keyword and content opportunities"]);
   try {
     state.advice = await api("/api/seo/advice", { audit: state.audit, lang: state.lang });
@@ -305,7 +305,7 @@ $("#btn-ai-fix").addEventListener("click", async (e) => {
   } finally {
     p.done();
     btn.disabled = false;
-    btn.textContent = "✨ Regenerate AI fix plan";
+    btn.textContent = isAI() ? "✨ Regenerate fix plan" : "⚙️ Rebuild fix plan";
   }
 });
 
@@ -319,7 +319,7 @@ function renderAdvice() {
   el.classList.remove("hidden");
   const opt = (list, kind, limit) => list.map((t) => `<div class="opt"><span class="t">${esc(t)}</span><span class="n">${glen(t)}/${limit}</span><button type="button" class="copy" data-preview="${kind}" data-text="${esc(t)}">Preview</button><button type="button" class="copy" data-copy="${esc(t)}">Copy</button></div>`).join("");
   el.innerHTML = `<div class="card ai-card">
-    <div class="card-head"><h3>✨ Your AI fix plan</h3><span class="muted small">by Claude · check before publishing</span></div>
+    <div class="card-head"><h3>${v.source === "rules" ? "⚙️ Your fix plan" : "✨ Your AI fix plan"}</h3><span class="muted small">${v.source === "rules" ? "smart templates (no AI key) · edit the wording to sound like you" : v.source === "demo" ? "demo data" : "by Claude · check before publishing"}</span></div>
     <p class="ai-summary">${esc(v.summary)}</p>
     <div class="actions">${v.priorityActions.map((a, i) => `<div class="action"><h4>${i + 1}. ${esc(a.title)} <span class="badge ${a.impact}">${a.impact} impact</span><span class="badge">${a.effort}</span></h4><p><b>Why:</b> ${esc(a.why)}</p><p><b>How:</b> ${esc(a.how)}</p>${a.code ? `<pre class="code"><button type="button" class="copy" data-copy="${esc(a.code)}">Copy</button><code>${esc(a.code)}</code></pre>` : ""}</div>`).join("")}</div>
   </div>
@@ -374,7 +374,6 @@ function semSettings() {
 
 $("#sem-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!state.health?.ai) return toast("AI isn't configured on this server yet (ANTHROPIC_API_KEY).", true);
   const s = semSettings();
   if (!s.channels.length) return toast("Pick at least one channel.", true);
   const btn = e.submitter || $("#sem-form button[type=submit]");
@@ -489,7 +488,8 @@ function renderPlan() {
   const el = $("#plan");
   el.classList.remove("hidden");
   const tabs = [["overview", "📊 Overview"], P.google && ["google", "🔍 Google Search"], P.google && ["pmax", "🎯 Performance Max"], P.meta && ["meta", "📱 Facebook + Instagram"], ["landing", "🧭 Landing page"], ["launch", "✅ Launch checklist"], ["export", "⬇ Export & upload"]].filter(Boolean);
-  el.innerHTML = `<div class="plan-tabs">${tabs.map(([k, l]) => `<button data-pt="${k}" class="${k === planTab ? "active" : ""}">${l}</button>`).join("")}</div><div id="plan-body"></div>`;
+  const banner = P.source === "rules" ? `<div class="note">⚙️ <b>Smart templates mode.</b> This plan was built with rules and templates because no AI key is set yet. Keywords, ads and budgets follow best practice but are generic and in English only. Read every line before uploading. Add an AI key and rebuild for tailored copy in English, Tamil or Tanglish.</div>` : P.source === "demo" ? `<div class="note">🧪 Demo data: a sample business, not your website.</div>` : "";
+  el.innerHTML = `${banner}<div class="plan-tabs">${tabs.map(([k, l]) => `<button data-pt="${k}" class="${k === planTab ? "active" : ""}">${l}</button>`).join("")}</div><div id="plan-body"></div>`;
   $$(".plan-tabs button", el).forEach((b) => b.addEventListener("click", () => {
     planTab = b.dataset.pt;
     renderPlan();
@@ -663,7 +663,6 @@ function setPath(obj, path, val) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-rw]");
   if (!b || !b.dataset.rw) return;
-  if (!state.health?.ai) return toast("AI isn't configured on this server yet.", true);
   const cur = getPath(state.plan, b.dataset.rw);
   rw = { path: b.dataset.rw, kind: b.dataset.kind, text: typeof cur === "string" ? cur : cur.text };
   $("#rw-orig").textContent = "Original: " + rw.text;
@@ -697,11 +696,34 @@ $("#rw-go").addEventListener("click", async (e) => {
   }
 });
 
+/* ───────── mode (AI vs smart templates) ───────── */
+const isAI = () => state.health?.mode === "ai";
+const MODE_INFO = {
+  ai: ["✨ AI mode", "Claude writes the fix plans, briefs and ads, in English, Tanglish or Tamil."],
+  rules: ["⚙️ Smart templates mode", "No AI key on the server yet. Everything still works using built-in rules and templates (English only). Add ANTHROPIC_API_KEY and it switches to AI mode by itself."],
+  demo: ["🧪 Demo mode", "Showing sample data (SEM_MOCK_AI=1), not real analysis."],
+};
+function applyMode() {
+  const m = state.health?.mode || "rules";
+  const [label, tip] = MODE_INFO[m];
+  const b = $("#mode-badge");
+  b.textContent = label;
+  b.title = tip;
+  b.className = "mode " + m;
+  b.onclick = () => toast(tip);
+  $("#foot-status").textContent = m === "ai" ? `AI ready (${state.health.model})` : tip;
+  if (m === "rules") {
+    $("#rules-hint").classList.remove("hidden");
+    $("#rules-hint").textContent = "⚙️ Smart templates mode: ads will be written in English from your website's content. Tamil, Tanglish and tailored copy switch on once an AI key is added.";
+    $("#btn-ai-fix").textContent = "⚡ Get fix plan";
+  }
+}
+
 /* ───────── boot ───────── */
 setLang(state.lang);
 fetch("/api/health").then((r) => r.json()).then((h) => {
   state.health = h;
-  $("#foot-status").textContent = h.ai ? `AI ready (${h.model})` : "AI not configured: SEO scan works, AI features are off";
+  applyMode();
 }).catch(() => {});
 const startView = location.hash.slice(1);
 if (["seo", "sem", "saved"].includes(startView)) showView(startView);

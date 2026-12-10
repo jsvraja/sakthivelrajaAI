@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { safeFetch, normalizeUrl, UserError } from "../lib/safeFetch.js";
-import { askJson, LANG_NOTE } from "../ai/claude.js";
+import { askJson, LANG_NOTE, aiMode } from "../ai/claude.js";
+import * as rules from "../rules/engine.js";
 import { Brief, GooglePlan, MetaPlan, Strategy } from "../ai/schemas.js";
 import { annotateGoogle, annotateMeta } from "./limits.js";
 
@@ -18,6 +19,7 @@ export async function snapshot(url) {
   const $ = cheerio.load(page.body);
   const meta = {
     url: page.finalUrl,
+    siteName: $('meta[property="og:site_name"]').attr("content") || "",
     title: $("title").first().text().trim(),
     description: $('meta[name="description"]').attr("content") || "",
     h1: $("h1").map((_, e) => $(e).text().trim()).get().slice(0, 3),
@@ -39,6 +41,7 @@ Only state what the page supports; when you infer (audience, competitors), keep 
 
 export async function makeBrief({ url, notes = "", country = "India" }) {
   const snap = await snapshot(url);
+  if (aiMode() === "rules") return { brief: rules.brief(snap, { notes, country }), snapshot: { ...snap, text: undefined }, source: "rules" };
   const brief = await askJson({
     system: BRIEF_SYSTEM,
     schema: Brief,
@@ -55,7 +58,7 @@ Forms: ${snap.forms} · Phone link: ${snap.phone} · WhatsApp: ${snap.whatsapp}
 Page text:
 """${snap.text}"""`,
   });
-  return { brief, snapshot: { ...snap, text: undefined } };
+  return { brief, snapshot: { ...snap, text: undefined }, source: aiMode() };
 }
 
 function briefBlock(brief, s) {
@@ -117,15 +120,18 @@ Buttons: ${(snap.ctas || []).join(" · ")}
 Forms: ${snap.forms} · Phone: ${snap.phone} · WhatsApp: ${snap.whatsapp}`
     : "";
 
-  const jobs = {
-    google: s.channels.includes("google")
-      ? askJson({ system: GOOGLE_SYSTEM, schema: GooglePlan, prompt: `${base}\n\n${lang}\n\nBuild the Google Ads Search campaign plus Performance Max asset ideas.` })
-      : null,
-    meta: s.channels.includes("meta")
-      ? askJson({ system: META_SYSTEM, schema: MetaPlan, prompt: `${base}\n\n${lang}\n\nBuild the Meta campaign.` })
-      : null,
-    strategy: askJson({ system: STRATEGY_SYSTEM, schema: Strategy, prompt: `${base}\n\n${lpBlock}\n\n${lang}\n\nPlan the budget split across: ${s.channels.join(", ")}. Review the landing page for message match and conversion.` }),
-  };
+  const useRules = aiMode() === "rules";
+  const jobs = useRules
+    ? { google: s.channels.includes("google") ? rules.google(brief, s) : null, meta: s.channels.includes("meta") ? rules.meta(brief, s) : null, strategy: rules.strategy(brief, s, snap) }
+    : {
+        google: s.channels.includes("google")
+          ? askJson({ system: GOOGLE_SYSTEM, schema: GooglePlan, prompt: `${base}\n\n${lang}\n\nBuild the Google Ads Search campaign plus Performance Max asset ideas.` })
+          : null,
+        meta: s.channels.includes("meta")
+          ? askJson({ system: META_SYSTEM, schema: MetaPlan, prompt: `${base}\n\n${lang}\n\nBuild the Meta campaign.` })
+          : null,
+        strategy: askJson({ system: STRATEGY_SYSTEM, schema: Strategy, prompt: `${base}\n\n${lpBlock}\n\n${lang}\n\nPlan the budget split across: ${s.channels.join(", ")}. Review the landing page for message match and conversion.` }),
+      };
   const [google, meta, strategy] = await Promise.all([jobs.google, jobs.meta, jobs.strategy]);
 
   const est = strategy.estimates;
@@ -146,6 +152,7 @@ Forms: ${snap.forms} · Phone: ${snap.phone} · WhatsApp: ${snap.whatsapp}`
   if (forecast.conversionsLow) forecast.costPerConvHigh = Math.round(s.monthlyBudget / forecast.conversionsLow);
 
   return {
+    source: aiMode(),
     createdAt: new Date().toISOString(),
     settings: s,
     brief,

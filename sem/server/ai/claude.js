@@ -11,6 +11,11 @@ export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.CLAUDE_EFFORT || "medium";
 
 let client = null;
+/** "ai" = Claude key set, "rules" = no key (smart templates), "demo" = SEM_MOCK_AI sample data. */
+export function aiMode() {
+  if (MOCK) return "demo";
+  return process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN ? "ai" : "rules";
+}
 export function aiEnabled() {
   return MOCK || Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 }

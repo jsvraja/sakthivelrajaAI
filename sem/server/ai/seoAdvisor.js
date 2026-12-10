@@ -1,4 +1,5 @@
-import { askJson, LANG_NOTE } from "./claude.js";
+import { askJson, LANG_NOTE, aiMode } from "./claude.js";
+import * as rules from "../rules/engine.js";
 import { SeoFixes } from "./schemas.js";
 
 const SYSTEM = `You are a senior technical SEO consultant who explains things to busy small-business owners in India.
@@ -10,6 +11,7 @@ Rules:
 - Be specific: name the exact element, text, or file to change.`;
 
 export async function seoAdvice(audit, { lang = "en" } = {}) {
+  if (aiMode() === "rules") return { ...rules.seoAdvice(audit), source: "rules" };
   const issues = audit.checks
     .filter((c) => c.status === "fail" || c.status === "warn")
     .map((c) => `- [${c.status.toUpperCase()} · ${c.impact}] ${c.title}: ${c.detail}`)
@@ -40,5 +42,5 @@ ${p.textSample}
 """
 
 ${LANG_NOTE[lang] || LANG_NOTE.en} Titles, descriptions, H1, JSON-LD and FAQ must be in the page's own language.`;
-  return askJson({ system: SYSTEM, prompt, schema: SeoFixes });
+  return { ...(await askJson({ system: SYSTEM, prompt, schema: SeoFixes })), source: aiMode() };
 }

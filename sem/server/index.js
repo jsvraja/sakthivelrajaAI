@@ -6,7 +6,7 @@ import { seoAdvice } from "./ai/seoAdvisor.js";
 import { makeBrief, makePlan } from "./sem/planner.js";
 import { EXPORTS } from "./sem/export.js";
 import { rewrite } from "./ai/rewrite.js";
-import { aiEnabled, MODEL } from "./ai/claude.js";
+import { aiEnabled, aiMode, MODEL } from "./ai/claude.js";
 import { UserError } from "./lib/safeFetch.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -59,7 +59,7 @@ const wrap = (fn) => async (req, res) => {
 const AI_PER_HOUR = Number(process.env.AI_REQUESTS_PER_HOUR || 40);
 
 app.get("/api/health", (req, res) =>
-  res.json({ ok: true, ai: aiEnabled(), model: MODEL, pagespeedKey: Boolean(process.env.PAGESPEED_API_KEY), accessKey: Boolean(process.env.ACCESS_KEY) })
+  res.json({ ok: true, ai: aiEnabled(), mode: aiMode(), model: aiMode() === "ai" ? MODEL : null, pagespeedKey: Boolean(process.env.PAGESPEED_API_KEY), accessKey: Boolean(process.env.ACCESS_KEY) })
 );
 
 app.post("/api/seo/audit", requireKey, limit(60), wrap(async (req) => {
@@ -109,4 +109,4 @@ app.use(express.static(path.join(__dirname, "..", "public"), { extensions: ["htm
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 
 const port = Number(process.env.PORT || 8080);
-app.listen(port, () => console.log(`SEM Studio listening on :${port} (AI ${aiEnabled() ? "on, " + MODEL : "off"})`));
+app.listen(port, () => console.log(`Thedal listening on :${port} (mode: ${aiMode()}${aiMode() === "ai" ? ", " + MODEL : ""})`));

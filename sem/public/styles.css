@@ -35,6 +35,10 @@ em{font-family:var(--serif);font-style:italic;font-weight:400}
 .tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
 .tab{border:0;background:none;padding:8px 16px;border-radius:999px;font:600 14px var(--sans);cursor:pointer;color:var(--ink2)}
 .tab.active{background:var(--ink);color:#fff}
+.mode{font:600 12px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;white-space:nowrap;cursor:help}
+.mode.ai{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.mode.rules{background:#FFF7E6;color:#8A4B0B;border-color:#FDE7B0}
+.mode.demo{background:#EEF2FF;color:#3730A3;border-color:#C7D2FE}
 .lang{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:#fff}
 .lang button{border:0;background:none;padding:6px 12px;font:600 12.5px var(--sans);cursor:pointer;color:var(--ink2)}
 .lang button.active{background:var(--lime);color:var(--ink)}

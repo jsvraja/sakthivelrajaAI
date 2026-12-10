@@ -415,7 +415,7 @@ export async function runAudit(rawUrl, { withPageSpeed = true, keyword = "" } = 
     }
     if (psMobile.scores.accessibility != null && psMobile.scores.accessibility < 80) C.warn("onpage", "a11y", "Accessibility issues", "low", `Lighthouse accessibility ${psMobile.scores.accessibility}/100.`, "Fix contrast, labels and alt text; accessible sites tend to rank and convert better.");
   } else if (withPageSpeed) {
-    C.info("performance", "ps-mobile", "PageSpeed data unavailable", /quota/i.test(psMobile?.error || "") ? "Google's free PageSpeed quota is used up. Add a free PAGESPEED_API_KEY on the server for reliable speed data." : psMobile?.error || "Skipped.");
+    C.info("performance", "ps-mobile", "PageSpeed data unavailable", psMobile?.error || "Skipped.");
   }
 
   const checks = C.list;
@@ -434,6 +434,7 @@ export async function runAudit(rawUrl, { withPageSpeed = true, keyword = "" } = 
     checks,
     page: {
       title,
+      siteName: $('meta[property="og:site_name"]').attr("content") || null,
       description: desc,
       h1: h1s,
       headings: headings.slice(0, 60),

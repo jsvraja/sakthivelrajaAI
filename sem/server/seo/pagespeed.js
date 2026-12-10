@@ -2,7 +2,27 @@
 // Works without a key at low volume; set PAGESPEED_API_KEY for reliable use.
 const ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 
+// Results are cached for 30 minutes so re-scans don't eat the (small) no-key quota.
+const cache = new Map();
+const TTL = 30 * 60 * 1000;
+
 export async function pageSpeed(url, strategy = "mobile") {
+  const ck = `${strategy}:${url}`;
+  const hit = cache.get(ck);
+  if (hit && Date.now() - hit.at < TTL) return hit.value;
+  let value = await pageSpeedOnce(url, strategy);
+  if (!value.ok && value.status === 429) {
+    await new Promise((r) => setTimeout(r, 2500));
+    value = await pageSpeedOnce(url, strategy);
+  }
+  if (value.ok) {
+    cache.set(ck, { at: Date.now(), value });
+    if (cache.size > 200) cache.delete(cache.keys().next().value);
+  }
+  return value;
+}
+
+async function pageSpeedOnce(url, strategy) {
   const qs = new URLSearchParams({ url, strategy });
   for (const c of ["performance", "accessibility", "best-practices", "seo"]) qs.append("category", c);
   if (process.env.PAGESPEED_API_KEY) qs.set("key", process.env.PAGESPEED_API_KEY);
@@ -12,7 +32,15 @@ export async function pageSpeed(url, strategy = "mobile") {
     const res = await fetch(`${ENDPOINT}?${qs}`, { signal: ctrl.signal });
     if (!res.ok) {
       const msg = (await res.json().catch(() => ({})))?.error?.message;
-      return { ok: false, strategy, error: msg || `PageSpeed returned ${res.status}` };
+      const quota = res.status === 429 || /quota/i.test(msg || "");
+      return {
+        ok: false,
+        strategy,
+        status: res.status,
+        error: quota
+          ? "Google's free PageSpeed limit is used up for now. Try again in a few minutes, or add a free PAGESPEED_API_KEY for reliable speed data. All other checks still ran."
+          : msg || `PageSpeed returned ${res.status}`,
+      };
     }
     const data = await res.json();
     const lh = data.lighthouseResult || {};

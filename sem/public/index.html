@@ -23,10 +23,13 @@
         <button role="tab" class="tab" data-view="sem" aria-selected="false">🚀 Ad Studio</button>
         <button role="tab" class="tab" data-view="saved" aria-selected="false">📁 Saved</button>
       </nav>
+      <div class="row gap">
+      <span id="mode-badge" class="mode hidden" tabindex="0"></span>
       <div class="lang" role="group" aria-label="Explanation language">
         <button data-lang="en" class="active">EN</button>
         <button data-lang="tanglish" title="Tamil in English letters">Tanglish</button>
         <button data-lang="ta">தமிழ்</button>
+      </div>
       </div>
     </div>
   </header>
@@ -57,7 +60,7 @@
               <p id="score-sub" class="muted"></p>
               <div class="pills" id="score-counts"></div>
               <div class="row gap">
-                <button class="btn btn-lime" id="btn-ai-fix">✨ Get AI fix plan</button>
+                <button class="btn btn-lime" id="btn-ai-fix">✨ Get fix plan</button>
                 <button class="btn btn-line" id="btn-to-ads">Make ads for this site →</button>
                 <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Report</button>
               </div>
@@ -106,7 +109,7 @@
 
       <ol class="stepper" id="stepper">
         <li class="on" data-step="1"><span>1</span>Your business</li>
-        <li data-step="2"><span>2</span>AI brief</li>
+        <li data-step="2"><span>2</span>Business brief</li>
         <li data-step="3"><span>3</span>Campaigns</li>
       </ol>
 
@@ -129,6 +132,7 @@
           </fieldset>
           <label class="span2">Anything the AI should know? <span class="muted small">(offers, who you sell to, what to avoid)</span><textarea id="sem-notes" rows="3" placeholder="e.g. 20% off this month, we only deliver in Chennai, avoid mentioning price"></textarea></label>
         </div>
+        <p id="rules-hint" class="note hidden"></p>
         <button class="btn btn-solid" type="submit">Read my website →</button>
       </form>
 

@@ -1,4 +1,5 @@
-import { askJson } from "./claude.js";
+import { askJson, aiMode } from "./claude.js";
+import * as rules from "../rules/engine.js";
 import { Rewrite } from "./schemas.js";
 import { LIMITS, annotate } from "../sem/limits.js";
 
@@ -14,6 +15,7 @@ const LANG = { en: "English", ta: "Tamil script", tanglish: "Tanglish (Tamil in 
 
 export async function rewrite({ text, kind = "headline", lang = "en", instruction = "", context = "" }) {
   const [label, limit] = KINDS[kind] || KINDS.headline;
+  if (aiMode() === "rules") return { variants: annotate(rules.rewrite(text, limit, context), limit), limit, source: "rules" };
   const out = await askJson({
     system: `You are an expert ad and SEO copywriter. Write ${label}s. Each variant MUST be at most ${limit} characters including spaces. Count carefully.`,
     effort: "low",
@@ -25,5 +27,5 @@ Language: ${LANG[lang] || LANG.en}
 Owner's instruction: ${instruction || "Make it more compelling and specific."}
 Give 5 distinct variants (different angles: benefit, urgency, proof, question, offer).`,
   });
-  return { variants: annotate(out.variants, limit), limit };
+  return { variants: annotate(out.variants, limit), limit, source: aiMode() };
 }
