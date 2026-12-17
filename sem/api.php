@@ -2,7 +2,7 @@
 // Thedal API router. Apache rewrites /sem/api/<route> to api.php?r=<route> (see .htaccess).
 declare(strict_types=1);
 
-foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'Geo', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
 
 @set_time_limit(180);
 ini_set('display_errors', '0');

@@ -18,6 +18,14 @@ same DirectAdmin hosting as the main site at `https://sakthivelraja.com/sem/` an
   `target=_blank` without `noopener`), an **image audit** and **links table** with a one-click
   status check, X / LinkedIn / WhatsApp / Facebook share previews, a **bulk URL status checker**,
   and **CSV / JSON export** of every scan. All of it works without any API key.
+- **AI search analyzer (GEO / AEO)**: a separate 0–100 score for how well ChatGPT, Claude,
+  Perplexity, Gemini / AI Overviews and Copilot can find, quote and cite a page, in five pillars:
+  AI crawler access (16 AI bots checked one by one in robots.txt, snippet limits, content that
+  needs JavaScript), answer-ready (direct opening answer, question → short answer blocks, FAQ
+  schema, lists and tables), worth citing (specific facts, sources, reviews, authorship, last
+  updated), clear entity, and discoverable (llms.txt, Bing Webmaster verification, sitemap).
+  Plus an **AI referral traffic** tool: drop in a GA4 Traffic acquisition CSV and see visits
+  from each AI assistant (read in the browser, nothing uploaded), with a GA4 regex to copy.
 - **Ad Studio**: paste a landing page → AI writes an editable business brief → one click builds
   Google Search campaigns (keywords by intent and match type, 15 headlines / 4 descriptions per
   ad group with live character counters, sitelinks, callouts, snippets, negatives),

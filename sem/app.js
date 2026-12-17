@@ -201,6 +201,7 @@ function renderAudit() {
   renderSpeed();
   $("#terms").innerHTML = [...a.page.topTerms.phrases, ...a.page.topTerms.single].slice(0, 24).map((t) => `<span class="chip">${esc(t.term)}<b>${t.count}</b></span>`).join("") || `<span class="muted">Not enough text.</span>`;
   $("#outline").innerHTML = a.page.headings.map((h) => `<li style="margin-left:${(h.level - 1) * 14}px"><span class="lv">H${h.level}</span>${esc(h.text)}</li>`).join("") || `<li class="muted">No headings found.</li>`;
+  renderGeo();
   renderEntities();
   renderWeight();
   renderImages();
@@ -459,6 +460,108 @@ $("#btn-bulk").addEventListener("click", async (e) => {
     btn.textContent = "Check URLs";
   }
 });
+
+/* ───────── GEO / AEO analyzer ───────── */
+function renderGeo() {
+  const a = state.audit;
+  const g = a.page.geo;
+  $("#geo-card").classList.toggle("hidden", !g);
+  if (!g) return;
+  const col = (n) => (n >= 80 ? "var(--pass)" : n >= 55 ? "var(--warn)" : "var(--fail)");
+  $("#geo-num").textContent = g.score;
+  $("#geo-num").style.color = col(g.score);
+  $("#geo-verdict").textContent = g.score >= 85 ? "AI engines can find, quote and cite this page well." : g.score >= 65 ? "Readable by AI, but it is not the easiest page to quote yet." : g.score >= 45 ? "AI engines will struggle to quote or recommend this page." : "This page is mostly invisible to AI answers.";
+  $("#geo-pillars").innerHTML = Object.values(g.pillars)
+    .filter((p) => p.score !== null)
+    .map((p) => `<div class="cat"><span>${esc(p.label)}</span><div class="bar"><i style="width:${p.score}%;background:${col(p.score)}"></i></div><b>${p.score}</b></div>`)
+    .join("");
+  $("#geo-bots").innerHTML = `<thead><tr><th>Bot</th><th>Used for</th><th></th></tr></thead><tbody>${g.bots
+    .map((b) => `<tr><td><b>${esc(b.bot)}</b><div class="muted small">${esc(b.owner)}</div></td><td>${esc(b.purpose)}${b.kind === "train" ? ' <span class="muted">(training)</span>' : ""}</td><td>${b.allowed ? '<span class="flag ok">allowed</span>' : `<span class="flag ${b.kind === "search" ? "bad" : ""}">blocked</span>`}</td></tr>`)
+    .join("")}</tbody>`;
+  const ids = new Set(Object.values(g.pillars).flatMap((p) => p.issues));
+  const order = { fail: 0, warn: 1 };
+  const imp = { high: 0, medium: 1, low: 2 };
+  const fixes = a.checks.filter((c) => ids.has(c.id) && (c.status === "fail" || c.status === "warn")).sort((x, y) => order[x.status] - order[y.status] || imp[x.impact] - imp[y.impact]);
+  $("#geo-fixes").innerHTML = fixes.length ? fixes.map((c) => `<div class="geo-fix"><span class="st-dot st-${c.status}">${STATUS_ICON[c.status]}</span><div><b>${esc(c.title)}</b> <span class="tag ${c.impact}">${c.impact}</span><p>${esc(c.fix || c.detail)}</p></div></div>`).join("") : `<p class="muted">Nothing to fix. 🎉</p>`;
+  $("#geo-intro").innerHTML = g.intro?.text ? `${esc(g.intro.text)}<div class="muted small" style="margin-top:6px">${g.intro.words} words · aim for 40–60</div>` : `<span class="muted">No opening paragraph found. Add a 40–60 word summary under the H1.</span>`;
+  $("#geo-qs").innerHTML = g.questions?.length ? g.questions.map((q) => `<li><span>${esc(q.q)}</span><span class="flag ${q.good ? "ok" : ""}">${q.words ? q.words + " word answer" : "no answer"}</span></li>`).join("") : `<li class="muted">No question headings yet. Add the questions customers ask, each with a short direct answer.</li>`;
+}
+
+/* ───────── AI referral traffic (GA4 CSV, read in the browser) ───────── */
+const AI_SOURCES = [
+  ["ChatGPT", /chatgpt\.com|chat\.openai\.com|openai/i],
+  ["Perplexity", /perplexity/i],
+  ["Gemini", /gemini\.google|bard\.google/i],
+  ["Copilot", /copilot\.microsoft|copilot\.cloud\.microsoft|edgeservices\.bing|bing\.com\/chat/i],
+  ["Claude", /claude\.ai|anthropic/i],
+  ["DeepSeek", /deepseek/i],
+  ["Meta AI", /meta\.ai/i],
+  ["Grok", /grok\.com|x\.ai/i],
+  ["Others (You, Phind, Poe, Mistral)", /you\.com|phind|poe\.com|mistral/i],
+];
+const GA4_REGEX = "^.*(chatgpt|openai|perplexity|gemini\\.google|bard\\.google|copilot|edgeservices\\.bing|claude\\.ai|anthropic|deepseek|meta\\.ai|grok|you\\.com|phind|poe\\.com|mistral).*$";
+$("#btn-copy-regex").addEventListener("click", () => copy(GA4_REGEX));
+$("#ai-csv-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("#ai-csv").value = await f.text();
+  analyseAiTraffic();
+});
+$("#btn-ai-traffic").addEventListener("click", analyseAiTraffic);
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') (cell += '"'), i++;
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === "," || ch === "\t") row.push(cell), (cell = "");
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell), rows.push(row), (row = []), (cell = "");
+    } else cell += ch;
+  }
+  if (cell || row.length) row.push(cell), rows.push(row);
+  return rows.filter((r) => r.some((c) => c.trim()) && !r[0].trim().startsWith("#"));
+}
+const num = (v) => Number(String(v ?? "").replace(/[,\s]/g, "")) || 0;
+
+function analyseAiTraffic() {
+  const out = $("#ai-traffic-out");
+  const rows = parseCsv($("#ai-csv").value);
+  const hi = rows.findIndex((r) => r.some((c) => /source|referr/i.test(c)) && r.some((c) => /sessions|users|views/i.test(c)));
+  if (hi < 0) return (out.innerHTML = `<p class="muted small" style="margin-top:10px">Couldn't find a "Session source" column with Sessions or Users. Export the Traffic acquisition report with Session source as the first column.</p>`);
+  const head = rows[hi].map((c) => c.trim().toLowerCase());
+  const si = head.findIndex((c) => /source|referr/.test(c));
+  const mi = [/^sessions$/, /sessions/, /active users/, /users/, /views/].map((re) => head.findIndex((c) => re.test(c))).find((i) => i >= 0);
+  const ki = head.findIndex((c) => /key events|conversions/.test(c));
+  const metric = rows[hi][mi].trim();
+  let total = 0;
+  const by = {};
+  const seen = {};
+  for (const r of rows.slice(hi + 1)) {
+    const src = (r[si] || "").trim();
+    if (!src || /^(grand )?total$/i.test(src)) continue;
+    const v = num(r[mi]);
+    total += v;
+    const hit = AI_SOURCES.find(([, re]) => re.test(src));
+    if (!hit) continue;
+    const b = (by[hit[0]] ||= { v: 0, k: 0, src: [] });
+    b.v += v;
+    b.k += ki >= 0 ? num(r[ki]) : 0;
+    if (!seen[src]) b.src.push(src), (seen[src] = 1);
+  }
+  const ai = Object.values(by).reduce((x, b) => x + b.v, 0);
+  const pct = total ? ((ai / total) * 100).toFixed(2) : "0";
+  const list = Object.entries(by).sort((x, y) => y[1].v - x[1].v);
+  out.innerHTML = `<div class="ai-sum"><div class="metric"><small>AI ${esc(metric)}</small><b>${fmt(ai)}</b></div><div class="metric"><small>Share of all ${esc(metric)}</small><b>${pct}%</b></div><div class="metric"><small>AI assistants sending visits</small><b>${list.length}</b></div></div>
+    ${list.length ? `<table class="clients inv"><thead><tr><th>Assistant</th><th>${esc(metric)}</th><th>Share of AI</th>${ki >= 0 ? `<th>${esc(rows[hi][ki])}</th>` : ""}<th>Sources</th></tr></thead><tbody>${list.map(([n, b]) => `<tr><td><b>${esc(n)}</b></td><td>${fmt(b.v)}</td><td>${ai ? Math.round((b.v / ai) * 100) : 0}%</td>${ki >= 0 ? `<td>${fmt(b.k)}</td>` : ""}<td class="u small">${esc(b.src.join(", "))}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No visits from AI assistants in this file.</p>`}
+    <p class="small muted" style="margin-top:10px">Real AI traffic is higher than this: many ChatGPT and app visits arrive without a referrer and show up as Direct. Track the trend month by month, and grow it with the fixes in the AI search analyzer above.</p>`;
+}
 
 /* ───────── exports ───────── */
 function downloadBlob(name, type, text) {

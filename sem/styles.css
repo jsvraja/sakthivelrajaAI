@@ -322,3 +322,15 @@ table.inv tr.bad td:first-child{box-shadow:inset 3px 0 var(--warn)}
 .share.x{border-radius:16px;background:#fff}.share.x .img{border-radius:16px 16px 0 0}.share.x .meta{background:#fff}.share.x .host{text-transform:none}
 .share.li{background:#fff;border-radius:8px}.share.li .meta{background:#fff}.share.li .host{text-transform:none}
 .share.wa{background:#D9FDD3;padding:6px;border-radius:10px;max-width:340px}.share.wa .img{border-radius:6px}.share.wa .meta{background:#CFF2C8;border-radius:0 0 6px 6px}.share.wa .host{text-transform:none}
+
+/* GEO / AEO analyzer */
+.geo-card{border-color:#C9E7B5}
+.geo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:860px){.geo-grid{grid-template-columns:1fr}}
+.geo-score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:12px}.geo-score b{font:700 48px var(--display)}.geo-score span{color:var(--muted)}.geo-score small{flex-basis:100%;color:var(--ink2);font-size:14px}
+.geo-bots{max-height:330px;overflow:auto;padding:0}
+.geo-fix{padding:10px 0;border-top:1px solid var(--line);font-size:14px;display:flex;gap:10px}.geo-fix .st-dot{flex:none}.geo-fix p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.geo-quote{margin:0;padding:12px 14px;border-left:3px solid var(--lime);background:var(--paper);border-radius:6px;font-size:14px}
+.geo-qs{list-style:none;padding:0;margin:0}.geo-qs li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.steps{margin:0 0 12px 18px}.steps li{margin:4px 0}
+.ai-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}

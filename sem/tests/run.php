@@ -1,6 +1,6 @@
 <?php
 // Offline tests: php tests/run.php
-foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'Geo', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
 require_once __DIR__ . '/../integrations/Integrations.php';
 
 $fails = 0;
@@ -297,6 +297,40 @@ t('page weight checks', function () {
     $a = Audit::addPageSpeed(Audit::addPageSpeed($a, null, null, $w), null, null, $w);
     ok(count(array_filter($a['checks'], fn($c) => $c['id'] === 'page-weight')) === 1 && isset($a['categories']['a11y']));
     ok(Inspect::status(['http://127.0.0.1/', 'not a url at all'])['results'][0]['status'] === 0);
+});
+
+t('GEO / AEO analyzer', function () {
+    $robots = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n";
+    ok(!Audit::robotsAllows($robots, '/', 'OAI-SearchBot') && Audit::robotsAllows($robots, '/', 'ClaudeBot') && Audit::robotsAllows($robots, '/'));
+    $html = '<html><head><meta name="robots" content="max-snippet:50"><meta name="msvalidate.01" content="ABC"></head><body><main>
+      <h1>Chennai Bakes</h1><p>Chennai Bakes is a baking school in Anna Nagar, Chennai that teaches beginners to bake cakes, cookies and bread in small weekend batches.</p>
+      <h2>How much does the course cost?</h2><p>The beginner cake course costs ₹4,999 for four weekend classes, including all ingredients, tools and a certificate at the end of the course.</p>
+      <h2>Do I need any experience?</h2><p>No.</p>
+      <ul><li>Cakes</li><li>Cookies</li><li>Bread</li></ul><p>Rated 4.8 stars from 320 reviews. Over 2,000 students since 2015. Updated March 2026.</p>
+      <a href="https://www.fssai.gov.in/">FSSAI</a></main></body></html>';
+    $d = new Dom($html);
+    $C = new Checks();
+    $text = $d->visibleText();
+    $heads = [['level' => 1, 'text' => 'Chennai Bakes'], ['level' => 2, 'text' => 'How much does the course cost?'], ['level' => 2, 'text' => 'Do I need any experience?']];
+    $g = Geo::run($C, $d, ['robotsTxt' => $robots, 'path' => '/', 'mainText' => $text, 'headings' => $heads, 'types' => [], 'ld' => [],
+        'external' => [['abs' => 'https://www.fssai.gov.in/']], 'xRobots' => '', 'bingAuth' => false]);
+    $by = array_column($C->list, null, 'id');
+    ok($by['ai-crawlers']['status'] === 'fail' && str_contains($by['ai-crawlers']['detail'], 'OAI-SearchBot') && !str_contains($by['ai-crawlers']['detail'], 'GPTBot'), $by['ai-crawlers']['detail']);
+    ok($by['ai-snippet']['status'] === 'warn');
+    ok($by['aeo-intro']['status'] === 'pass', json_encode($by['aeo-intro']));
+    ok(count($g['questions']) === 2 && $g['questions'][0]['good'] && !$g['questions'][1]['good'], json_encode($g['questions']));
+    ok($by['aeo-answers']['status'] === 'pass', 'half the questions answered');
+    ok($by['geo-facts']['status'] === 'pass' && $by['geo-sources']['status'] === 'pass' && $by['geo-proof']['status'] === 'warn');
+    ok($by['geo-bing']['status'] === 'pass' && $by['geo-updated']['status'] === 'pass', json_encode([$by['geo-bing'], $by['geo-updated']]));
+    ok(!isset($by['faq-schema']) && $by['aeo-structure']['status'] === 'pass', 'two questions: no FAQ-schema nag; the list counts');
+    $sc = Geo::score($C->list);
+    ok($sc['score'] > 0 && $sc['score'] < 100 && $sc['pillars']['access']['score'] < 50 && in_array('ai-crawlers', $sc['pillars']['access']['issues']), json_encode($sc));
+
+    $C = new Checks();
+    $shell = new Dom('<html><body><div id="root"></div><noscript>You need to enable JavaScript to run this app.</noscript></body></html>');
+    Geo::run($C, $shell, ['robotsTxt' => '', 'path' => '/', 'mainText' => '', 'headings' => [], 'types' => [], 'ld' => [], 'external' => [], 'xRobots' => 'nosnippet', 'bingAuth' => true]);
+    $by = array_column($C->list, null, 'id');
+    ok($by['ai-render']['status'] === 'fail' && $by['ai-snippet']['status'] === 'fail' && $by['ai-crawlers']['status'] === 'pass' && $by['geo-bing']['status'] === 'pass');
 });
 
 echo "\n" . ($n - $fails) . "/$n passed\n";
