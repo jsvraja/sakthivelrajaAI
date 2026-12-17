@@ -44,7 +44,7 @@
       <div class="hero">
         <p class="kicker">SEO Doctor</p>
         <h1>Paste a link. Get a <em>diagnosis</em> and the cure.</h1>
-        <p class="sub">80+ checks across crawl, content, speed, accessibility, schema, entities and AI-search readiness, then Claude writes the exact fixes, ready to copy-paste.</p>
+        <p class="sub">90+ checks across crawl, content, speed, accessibility, schema and AI search (GEO / AEO), then Claude writes the exact fixes, ready to copy-paste.</p>
         <form id="seo-form" class="bigform">
           <input id="seo-url" type="text" inputmode="url" placeholder="yourwebsite.com" required autocomplete="url" />
           <input id="seo-kw" type="text" placeholder="Focus keyword (optional)" />
@@ -92,6 +92,22 @@
           </div>
         </div>
 
+        <div class="card geo-card" id="geo-card">
+          <div class="card-head"><h3>🤖 AI search analyzer <span class="muted small">GEO + AEO: will ChatGPT, Claude, Perplexity, Gemini and Copilot find, quote and cite this page?</span></h3></div>
+          <div class="geo-grid">
+            <div>
+              <div class="geo-score"><b id="geo-num">–</b><span>/100</span><small id="geo-verdict"></small></div>
+              <div id="geo-pillars" class="cat-bars"></div>
+            </div>
+            <div><h4 class="sub-h">AI crawlers in robots.txt</h4><div class="table-wrap geo-bots"><table class="clients inv" id="geo-bots"></table></div></div>
+          </div>
+          <h4 class="sub-h">Fix these to show up in AI answers</h4><div id="geo-fixes"></div>
+          <div class="grid-2">
+            <div><h4 class="sub-h">Opening paragraph AI will quote</h4><blockquote class="geo-quote" id="geo-intro"></blockquote></div>
+            <div><h4 class="sub-h">Question → answer blocks</h4><ul class="geo-qs" id="geo-qs"></ul></div>
+          </div>
+        </div>
+
         <div id="ai-fix" class="hidden"></div>
 
         <div class="card">
@@ -122,6 +138,19 @@
           <div class="table-wrap"><table class="clients inv" id="link-table"></table></div>
         </div>
       </div>
+
+      <details class="card tool-card" id="ai-traffic">
+        <summary><h3>📈 AI referral traffic</h3><span class="muted small">how many visitors come from ChatGPT, Perplexity, Gemini, Copilot and Claude (Google Analytics 4)</span></summary>
+        <ol class="steps small">
+          <li>In Google Analytics 4 open <b>Reports → Acquisition → Traffic acquisition</b>. If your property shows an <b>AI assistant</b> channel, that row is a quick total.</li>
+          <li>Change the first column to <b>Session source</b>, pick the last 90 days, then <b>Share this report → Download file → CSV</b>.</li>
+          <li>Choose that file below (or paste it). It is read in your browser and not uploaded anywhere.</li>
+        </ol>
+        <div class="row gap"><input type="file" id="ai-csv-file" accept=".csv,text/csv" /><button class="btn btn-line" id="btn-copy-regex" title="For a custom channel group or an Exploration filter (Session source, matches regex)">Copy GA4 regex</button></div>
+        <textarea id="ai-csv" rows="4" placeholder="…or paste the CSV text here" style="margin-top:10px"></textarea>
+        <div class="row gap" style="margin-top:10px"><button class="btn btn-solid" id="btn-ai-traffic">Find AI traffic</button></div>
+        <div id="ai-traffic-out"></div>
+      </details>
 
       <details class="card tool-card" id="bulk-tool">
         <summary><h3>🔗 Bulk URL status checker</h3><span class="muted small">paste up to 50 URLs and see which ones work, redirect or are broken</span></summary>

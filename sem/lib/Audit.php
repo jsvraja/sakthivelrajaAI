@@ -72,7 +72,7 @@ final class Audit
         'performance' => ['label' => 'Speed & Core Web Vitals', 'weight' => 18],
         'schema' => ['label' => 'Structured data', 'weight' => 8],
         'social' => ['label' => 'Social sharing', 'weight' => 5],
-        'ai' => ['label' => 'AI search readiness', 'weight' => 9],
+        'ai' => ['label' => 'AI search (GEO / AEO)', 'weight' => 12],
         'local' => ['label' => 'Local & Maps', 'weight' => 10],
         'a11y' => ['label' => 'Accessibility', 'weight' => 10],
     ];
@@ -106,7 +106,7 @@ final class Audit
         $audit['counts'] = $counts;
     }
 
-    public static function robotsAllows(string $txt, string $path): bool
+    public static function robotsAllows(string $txt, string $path, string $agent = 'googlebot'): bool
     {
         $groups = [];
         $cur = null;
@@ -125,7 +125,8 @@ final class Audit
             }
         }
         $pick = null;
-        foreach ($groups as $g) if (in_array('googlebot', $g['agents'])) $pick = $g;
+        $agent = strtolower($agent);
+        foreach ($groups as $g) if (in_array($agent, $g['agents'])) $pick = $g;
         if (!$pick) foreach ($groups as $g) if (in_array('*', $g['agents'])) $pick = $g;
         if (!$pick) return true;
         $best = ['len' => -1, 'allow' => true];
@@ -174,7 +175,7 @@ final class Audit
         }
 
         // One parallel batch for everything else.
-        $batch = ['robots' => "$origin/robots.txt", 'llms' => "$origin/llms.txt", 'sm1' => "$origin/sitemap.xml", 'sm2' => "$origin/sitemap_index.xml"];
+        $batch = ['robots' => "$origin/robots.txt", 'llms' => "$origin/llms.txt", 'sm1' => "$origin/sitemap.xml", 'sm2' => "$origin/sitemap_index.xml", 'bingauth' => "$origin/BingSiteAuth.xml"];
         if ($fp['scheme'] === 'https') $batch['http'] = "http://$host" . ($fp['path'] ?? '/');
         $i = 0;
         foreach ($sample as $u) $batch['link' . $i++] = ['url' => $u, 'readBody' => false];
@@ -425,20 +426,18 @@ final class Audit
         $lr = $res['llms'];
         if ($lr && $lr['status'] === 200 && !preg_match('/<html/i', substr($lr['body'], 0, 300))) $C->pass('ai', 'llms-txt', 'llms.txt present', 'AI assistants get a clean summary of your site.');
         else $C->warn('ai', 'llms-txt', 'No llms.txt', 'low', 'llms.txt is an emerging standard that gives ChatGPT, Claude and Perplexity a plain-text map of your site.', 'Add /llms.txt with a short description and links to your key pages.');
-        $blocked = array_values(array_filter(['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'CCBot'], fn($b) => preg_match("/user-agent:\s*$b\s*[\r\n]+(?:[^\r\n]*[\r\n]+)*?\s*disallow:\s*\/\s*$/im", $robotsTxt)));
-        if ($blocked) $C->warn('ai', 'ai-bots', 'AI crawlers blocked', 'medium', 'robots.txt blocks ' . implode(', ', $blocked) . '.', 'If you want to appear in AI answers, allow these crawlers.', $blocked);
-        else $C->pass('ai', 'ai-bots', 'AI crawlers allowed', 'No AI bots are blocked in robots.txt.');
+        $br = $res['bingauth'];
+        $geo = Geo::run($C, $d, [
+            'robotsTxt' => $robotsTxt, 'path' => $path, 'mainText' => $mainText, 'headings' => $headings, 'types' => $types, 'ld' => $ld,
+            'external' => $external, 'xRobots' => $page['headers']['x-robots-tag'] ?? '',
+            'bingAuth' => $br && $br['status'] === 200 && stripos($br['body'], '<users>') !== false,
+        ]);
         $htext = implode(' ', array_column($headings, 'text'));
         if (in_array('FAQPage', $types) || preg_match('/faq|frequently asked/i', $htext)) $C->pass('ai', 'faq', 'Has FAQ content', 'Question-and-answer content is often quoted by AI answers.');
         else $C->warn('ai', 'faq', 'No FAQ section', 'medium', 'AI search engines love concise Q&A they can quote.', 'Add an FAQ section answering real customer questions, with FAQPage schema.');
-        $qh = count(array_filter($headings, fn($h) => preg_match('/\?$|^(how|what|why|when|where|which|who|can|is|does)\b/i', $h['text'])));
-        if ($qh) $C->pass('ai', 'question-headings', 'Question-style headings', "$qh headings phrased as questions.");
-        else $C->warn('ai', 'question-headings', 'No question-style headings', 'low', 'Headings that match how people ask help AI and voice search.', 'Rephrase some H2s as questions customers ask.');
         $author = $d->all('//meta[@name="author"]') || array_filter($types, fn($t) => preg_match('/Person|author/i', $t)) || preg_match('/\b(about us|our team|founder)\b/i', $mainText);
         if ($author) $C->pass('ai', 'eeat', 'Authorship / about signals', "Who's behind the site is visible (E-E-A-T).");
         else $C->warn('ai', 'eeat', 'Weak authorship signals', 'medium', 'Google and AI engines weigh Experience, Expertise, Authority and Trust.', 'Show who you are: an About section, author name, credentials, reviews.');
-        if (preg_match('/\b(19|20)\d{2}\b/', $mainText) || $d->all('//time[@datetime]')) $C->pass('ai', 'freshness', 'Dates / freshness signals', 'Content shows dates.');
-        else $C->info('ai', 'freshness', 'No freshness signals', "Consider showing 'Last updated' dates on articles.");
 
         // ── Link sample
         $broken = [];
@@ -478,6 +477,7 @@ final class Audit
                 'imageList' => $imageList,
                 'resources' => Inspect::resources($d, $final, $imageList),
                 'motion' => $motion,
+                'geo' => $geo + Geo::score($C->list),
                 'favicon' => $favAbs,
                 'host' => $host,
                 'breadcrumb' => implode(' › ', array_merge([$host], array_values(array_filter(explode('/', $fp['path'] ?? '/'))))),
