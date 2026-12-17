@@ -1,6 +1,6 @@
 <?php
 // Offline tests: php tests/run.php
-foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
 require_once __DIR__ . '/../integrations/Integrations.php';
 
 $fails = 0;
@@ -191,6 +191,112 @@ t('client list is off without an access key, and stores safely with one', functi
     @rmdir($dir);
     putenv('ACCESS_KEY');
     putenv('DATA_DIR');
+});
+
+$fixture = <<<'HTML'
+<!doctype html><html lang="en"><head><title>Sri Krishna Sweets | Chennai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"></script>
+<link rel="stylesheet" href="/wp-content/themes/x/style.css">
+<style>.hero{animation:fade 1s}@keyframes fade{from{opacity:0}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"Sri Krishna Sweets","sameAs":["https://instagram.com/srikrishna"]}</script>
+</head><body>
+<nav><a href="/">Home</a><a href="https://instagram.com/x" target="_blank"><i class="icon"></i></a><a href="http://old.example.org/">Old site</a><a href="https://bit.ly/abc">Offer</a></nav>
+<h1>Sri Krishna Sweets in Anna Nagar</h1><h2>Mysore Pak and Kaju Katli</h2>
+<p>Sri Krishna Sweets makes Mysore Pak fresh every morning in Anna Nagar. Price ₹450 per kg. Visit Sri Krishna Sweets today.</p>
+<form><input type="email" placeholder="Email"><label>Phone <input type="tel"></label><button><svg></svg></button><button>Send</button></form>
+<div onclick="go()">Menu</div><span role="buton">!</span><span id="x"></span><span id="x"></span>
+<a href="#" aria-labelledby="nope">Read</a><iframe src="https://www.google.com/maps/embed?pb=1"></iframe>
+<img src="/a.jpg"><img src="/b.webp" alt="">
+</body></html>
+HTML;
+
+t('accessibility checks find the usual problems', function () use ($fixture) {
+    $C = new Checks();
+    Inspect::a11y($C, new Dom($fixture));
+    $by = array_column($C->list, null, 'id');
+    ok($by['a11y-forms']['status'] === 'fail' && str_contains($by['a11y-forms']['detail'], 'placeholder'), json_encode($by['a11y-forms']));
+    ok($by['a11y-buttons']['status'] === 'fail' && str_contains($by['a11y-buttons']['detail'], '1 of 2'), $by['a11y-buttons']['detail']);
+    ok($by['a11y-links']['status'] === 'warn', 'empty icon link');
+    ok($by['a11y-zoom']['status'] === 'fail', 'zoom blocked');
+    ok($by['a11y-skip']['status'] === 'warn');
+    ok($by['a11y-landmarks']['status'] === 'warn' && $by['a11y-landmarks']['impact'] === 'medium', 'no <main>');
+    ok($by['a11y-aria']['status'] === 'warn' && count($by['a11y-aria']['value']) === 2, json_encode($by['a11y-aria']['value']));
+    ok($by['a11y-ids']['status'] === 'warn' && $by['a11y-ids']['value'] === ['x']);
+    ok($by['a11y-keyboard']['status'] === 'warn' && $by['a11y-iframe']['status'] === 'warn');
+    ok(Inspect::motion('.a{animation:x 1s}')['anim'] && !Inspect::motion('.a{color:red}')['anim'] && Inspect::motion('@media (prefers-reduced-motion: reduce){}')['reduced']);
+});
+t('Lighthouse accessibility results become checks', function () {
+    $C = new Checks();
+    Inspect::a11yLighthouse($C, ['ok' => true, 'scores' => ['accessibility' => 72], 'a11yFails' => [
+        ['id' => 'color-contrast', 'title' => 'Low contrast', 'count' => 5, 'items' => [['text' => '<p class="grey">']]],
+        ['id' => 'button-name', 'title' => 'Buttons do not have an accessible name', 'count' => 2, 'items' => []],
+    ]]);
+    $by = array_column($C->list, null, 'id');
+    ok($by['a11y-contrast']['status'] === 'fail' && str_starts_with($by['a11y-contrast']['detail'], '5 text'));
+    ok($by['a11y-lighthouse']['status'] === 'warn' && $by['a11y-lighthouse']['value'][0]['text'] === 'Buttons do not have an accessible name (2)');
+    $C = new Checks();
+    Inspect::a11yLighthouse($C, ['ok' => false, 'error' => 'quota']);
+    ok(!$C->list, 'nothing when PageSpeed failed');
+});
+t('entities, tech stack and link security', function () use ($fixture) {
+    $d = new Dom($fixture);
+    $C = new Checks();
+    $ld = [json_decode('{"@type":"Bakery","name":"Sri Krishna Sweets","sameAs":["https://instagram.com/srikrishna"]}', true)];
+    $heads = [['level' => 1, 'text' => 'Sri Krishna Sweets in Anna Nagar'], ['level' => 2, 'text' => 'Mysore Pak and Kaju Katli']];
+    $e = Inspect::entities($C, $d, $ld, ['Bakery'], $heads, [['text' => 'Home']], $d->visibleText(), 'Sri Krishna Sweets | Chennai', null);
+    $by = array_column($C->list, null, 'id');
+    ok(in_array('Sri Krishna Sweets', $e['headings']) && in_array('Mysore Pak', $e['headings']), json_encode($e['headings']));
+    ok(!in_array('Home', $e['links']), 'stop words dropped');
+    ok($e['schema'][0]['name'] === 'Sri Krishna Sweets' && $e['sameAs'] === ['https://instagram.com/srikrishna']);
+    ok($by['entity-org']['status'] === 'pass' && $by['entity-offer']['status'] === 'warn', json_encode($by['entity-offer']));
+    ok($e['density'] > 10 && $by['entity-density']['status'] === 'pass', (string) $e['density']);
+
+    $tech = array_column(Inspect::tech($fixture, ['server' => 'LiteSpeed', 'cf-ray' => 'x']), 'name');
+    foreach (['WordPress', 'Google Analytics 4', 'Google Maps embed', 'LiteSpeed', 'Cloudflare'] as $n) ok(in_array($n, $tech), "$n in " . implode(',', $tech));
+    $C = new Checks();
+    Inspect::techChecks($C, Inspect::tech($fixture, []));
+    ok($C->list[0]['id'] === 'analytics' && $C->list[0]['status'] === 'pass');
+
+    $raw = [];
+    foreach ($d->all('//a[@href]') as $a) $raw[] = ['href' => $a->getAttribute('href'), 'text' => Dom::text($a), 'rel' => $a->getAttribute('rel'), 'blank' => $a->getAttribute('target') === '_blank'];
+    $int = [];
+    $ext = [];
+    foreach ($raw as $l) {
+        $abs = Http::resolve($l['href'], 'https://srikrishna.example/');
+        if (parse_url($abs, PHP_URL_HOST) === 'srikrishna.example') $int[] = $l + ['abs' => $abs];
+        else $ext[] = $l + ['abs' => $abs];
+    }
+    $list = Inspect::linkList($int, $ext, $raw, 'https://srikrishna.example/');
+    $flags = array_merge(...array_column($list, 'flags'));
+    ok(in_array('target=_blank without rel=noopener', $flags) && in_array('insecure http:// link', $flags) && in_array('URL shortener (hides where it goes)', $flags), json_encode($flags));
+    $C = new Checks();
+    Inspect::linkSecurity($C, $list);
+    ok($C->list[0]['status'] === 'warn' && $C->list[0]['impact'] === 'medium');
+    $imgs = Inspect::imageList($d, 'https://srikrishna.example/');
+    ok(count($imgs) === 2 && $imgs[0]['alt'] === null && $imgs[1]['alt'] === '' && $imgs[1]['format'] === 'webp');
+    $res = Inspect::resources($d, 'https://srikrishna.example/', $imgs);
+    ok($res['css'] === ['https://srikrishna.example/wp-content/themes/x/style.css'] && count($res['js']) === 1 && count($res['img']) === 2, json_encode($res));
+});
+t('page weight checks', function () {
+    $audit = ['page' => ['htmlKb' => 100, 'motion' => ['anim' => true, 'reduced' => false]]];
+    $w = ['ok' => true, 'motion' => ['anim' => false, 'reduced' => false], 'totals' => ['css' => 100000, 'js' => 900000, 'img' => 1500000, 'font' => 0], 'items' => [
+        ['url' => 'https://x.example/hero.jpg', 'type' => 'img', 'bytes' => 900000, 'status' => 200],
+        ['url' => 'https://x.example/gone.png', 'type' => 'img', 'bytes' => 0, 'status' => 404],
+        ['url' => 'https://cdn.example/a.js', 'type' => 'js', 'bytes' => 0, 'status' => 403],
+    ]];
+    $C = new Checks();
+    Inspect::weightChecks($C, $audit, $w);
+    $by = array_column($C->list, null, 'id');
+    ok($by['page-weight']['status'] === 'warn' && str_contains($by['page-weight']['detail'], '2.4 MB') === false && str_contains($by['page-weight']['detail'], 'Images 1.4 MB'), $by['page-weight']['detail']);
+    ok($by['img-heavy']['value'][0]['status'] === '879 KB', json_encode($by['img-heavy']['value']));
+    ok(count($by['broken-resources']['value']) === 1, '403 is not counted as broken');
+    ok($by['a11y-motion']['status'] === 'warn', 'inline animation without reduced-motion');
+    // Merge keeps one copy of each late check when run twice.
+    $a = ['checks' => [], 'page' => $audit['page'], 'categories' => []];
+    $a = Audit::addPageSpeed(Audit::addPageSpeed($a, null, null, $w), null, null, $w);
+    ok(count(array_filter($a['checks'], fn($c) => $c['id'] === 'page-weight')) === 1 && isset($a['categories']['a11y']));
+    ok(Inspect::status(['http://127.0.0.1/', 'not a url at all'])['results'][0]['status'] === 0);
 });
 
 echo "\n" . ($n - $fails) . "/$n passed\n";

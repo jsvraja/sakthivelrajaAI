@@ -5,7 +5,7 @@ final class PageSpeed
 {
     public static function run(string $url, string $strategy = 'mobile'): array
     {
-        $cacheFile = sys_get_temp_dir() . '/thedal-ps-' . md5($strategy . $url) . '.json';
+        $cacheFile = sys_get_temp_dir() . '/thedal-ps2-' . md5($strategy . $url) . '.json';
         if (is_file($cacheFile) && time() - filemtime($cacheFile) < 1800) {
             $c = json_decode((string) file_get_contents($cacheFile), true);
             if ($c) return $c;
@@ -40,6 +40,17 @@ final class PageSpeed
         usort($opps, fn($a, $b) => $b['savingsMs'] <=> $a['savingsMs']);
         $scores = [];
         foreach ($lh['categories'] ?? [] as $k => $v) $scores[$k] = isset($v['score']) ? (int) round($v['score'] * 100) : null;
+        // Failed accessibility rules (colour contrast, focus, names...) from Lighthouse's axe-core run.
+        $a11yFails = [];
+        foreach ($lh['categories']['accessibility']['auditRefs'] ?? [] as $ref) {
+            $a = $audits[$ref['id']] ?? null;
+            if (!$a || ($a['scoreDisplayMode'] ?? '') !== 'binary' || ($a['score'] ?? 1) !== 0) continue;
+            $its = $a['details']['items'] ?? [];
+            $a11yFails[] = [
+                'id' => $a['id'], 'title' => $a['title'], 'count' => count($its),
+                'items' => array_slice(array_map(fn($i) => ['text' => mb_substr(($i['node']['snippet'] ?? '') . (isset($i['node']['explanation']) ? ' · ' . strtok($i['node']['explanation'], "\n") : ''), 0, 220)], $its), 0, 8),
+            ];
+        }
         $out = [
             'ok' => true,
             'strategy' => $strategy,
@@ -51,6 +62,7 @@ final class PageSpeed
             ],
             'lab' => ['lcp' => $lab('largest-contentful-paint'), 'cls' => $lab('cumulative-layout-shift'), 'tbt' => $lab('total-blocking-time'), 'fcp' => $lab('first-contentful-paint'), 'si' => $lab('speed-index')],
             'opportunities' => array_slice($opps, 0, 8),
+            'a11yFails' => $a11yFails,
         ];
         @file_put_contents($cacheFile, json_encode($out));
         return $out;

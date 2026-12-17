@@ -304,3 +304,21 @@ table.clients .actions{min-width:330px}table.clients .actions>*{margin:2px;displ
   .rep-next,.rep-where,.stage{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4;margin:14mm}
 }
+
+/* Inventories and tools (accessibility, entities, weight, images, links, bulk status) */
+.sub-h{margin:16px 0 8px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.chip.ok{border-color:#BBE5C8;background:#ECFDF3}.chip.tch b{margin-left:6px}
+.wbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--paper);margin:8px 0}
+.wbar i{display:block;height:100%}
+.wlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.wlegend>span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+table.inv td{padding:8px 10px;font-size:13px;word-break:break-word}table.inv th{padding:8px 10px}
+table.inv td.u{max-width:340px}table.inv .thumb{width:56px;height:40px;object-fit:cover;border-radius:6px;background:var(--paper)}
+table.inv tr.bad td:first-child{box-shadow:inset 3px 0 var(--warn)}
+.flag{display:inline-block;font:600 11px var(--mono);padding:2px 7px;border-radius:999px;background:#FFF7E6;color:var(--warn);margin:1px 2px}
+.flag.ok{background:#ECFDF3;color:var(--pass)}.flag.bad{background:#FEF2F2;color:var(--fail)}
+.tool-card summary{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;cursor:pointer;list-style:none}.tool-card summary h3{margin:0}
+.tool-card[open] summary{margin-bottom:12px}
+.check-body ul.small{margin:8px 0 0 18px}
+.share.x{border-radius:16px;background:#fff}.share.x .img{border-radius:16px 16px 0 0}.share.x .meta{background:#fff}.share.x .host{text-transform:none}
+.share.li{background:#fff;border-radius:8px}.share.li .meta{background:#fff}.share.li .host{text-transform:none}
+.share.wa{background:#D9FDD3;padding:6px;border-radius:10px;max-width:340px}.share.wa .img{border-radius:6px}.share.wa .meta{background:#CFF2C8;border-radius:0 0 6px 6px}.share.wa .host{text-transform:none}

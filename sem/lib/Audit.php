@@ -74,6 +74,7 @@ final class Audit
         'social' => ['label' => 'Social sharing', 'weight' => 5],
         'ai' => ['label' => 'AI search readiness', 'weight' => 9],
         'local' => ['label' => 'Local & Maps', 'weight' => 10],
+        'a11y' => ['label' => 'Accessibility', 'weight' => 10],
     ];
     const POINTS = ['high' => 10, 'medium' => 5, 'low' => 2];
 
@@ -155,7 +156,7 @@ final class Audit
 
         // Links (needed before the parallel batch).
         $links = [];
-        foreach ($d->all('//a[@href]') as $a) $links[] = ['href' => $a->getAttribute('href'), 'text' => Dom::text($a), 'rel' => $a->getAttribute('rel')];
+        foreach ($d->all('//a[@href]') as $a) $links[] = ['href' => $a->getAttribute('href'), 'text' => Dom::text($a) ?: trim($a->getAttribute('aria-label')), 'rel' => $a->getAttribute('rel'), 'blank' => strtolower($a->getAttribute('target')) === '_blank'];
         $internal = [];
         $external = [];
         foreach ($links as $l) {
@@ -408,6 +409,18 @@ final class Audit
         if ($tw) $C->pass('social', 'twitter', 'Twitter/X card set', $tw);
         else $C->warn('social', 'twitter', 'No Twitter/X card', 'low', 'Shares on X will show a plain link.', '<meta name="twitter:card" content="summary_large_image">');
 
+        // ── Accessibility, entities, tech stack, link security (lib/Inspect.php)
+        Inspect::a11y($C, $d);
+        $entities = Inspect::entities($C, $d, $ld, $types, $headings, $internal, $mainText, $title, $og('site_name'));
+        $tech = Inspect::tech($page['body'], $page['headers']);
+        Inspect::techChecks($C, $tech);
+        $linkList = Inspect::linkList($internal, $external, $links, $final);
+        Inspect::linkSecurity($C, $linkList);
+        $imageList = Inspect::imageList($d, $final);
+        $inlineCss = implode("\n", array_map(fn($e) => $e->textContent, $d->all('//style'))) . "\n" . implode(";", array_map(fn($e) => $e->getAttribute('style'), $d->all('//*[@style]')));
+        $motion = Inspect::motion($inlineCss);
+        if (preg_match('/\b(animate__|aos-|data-aos|wow\b|gsap)/i', $page['body'])) $motion['anim'] = true;
+
         // ── AI search readiness
         $lr = $res['llms'];
         if ($lr && $lr['status'] === 200 && !preg_match('/<html/i', substr($lr['body'], 0, 300))) $C->pass('ai', 'llms-txt', 'llms.txt present', 'AI assistants get a clean summary of your site.');
@@ -457,7 +470,14 @@ final class Audit
                 'internalLinks' => count($internal),
                 'externalLinks' => count($external),
                 'schemaTypes' => $types,
-                'og' => ['title' => $og('title'), 'description' => $og('description'), 'image' => $og('image')],
+                'og' => ['title' => $og('title'), 'description' => $og('description'), 'image' => $og('image'), 'type' => $og('type')],
+                'twitter' => ['card' => $tw, 'title' => $d->attr('//meta[@name="twitter:title"]', 'content'), 'description' => $d->attr('//meta[@name="twitter:description"]', 'content'), 'image' => $d->attr('//meta[@name="twitter:image"]', 'content') ?? $d->attr('//meta[@property="twitter:image"]', 'content')],
+                'entities' => $entities,
+                'tech' => $tech,
+                'links' => $linkList,
+                'imageList' => $imageList,
+                'resources' => Inspect::resources($d, $final, $imageList),
+                'motion' => $motion,
                 'favicon' => $favAbs,
                 'host' => $host,
                 'breadcrumb' => implode(' › ', array_merge([$host], array_values(array_filter(explode('/', $fp['path'] ?? '/'))))),
@@ -473,12 +493,16 @@ final class Audit
         return $audit;
     }
 
-    /** Adds PageSpeed results (run separately) to an audit and re-scores it. */
-    public static function addPageSpeed(array $audit, ?array $m, ?array $dsk): array
+    /** Adds PageSpeed and page-weight results (run separately) to an audit and re-scores it. */
+    public static function addPageSpeed(array $audit, ?array $m, ?array $dsk, ?array $weight = null): array
     {
-        $audit['checks'] = array_values(array_filter($audit['checks'], fn($c) => !in_array($c['id'], ['ps-mobile', 'cwv', 'lcp-lab', 'cls-lab', 'a11y'])));
+        $late = ['ps-mobile', 'cwv', 'lcp-lab', 'cls-lab', 'a11y', 'a11y-contrast', 'a11y-lighthouse', 'a11y-motion', 'page-weight', 'img-heavy', 'broken-resources'];
+        $audit['checks'] = array_values(array_filter($audit['checks'], fn($c) => !in_array($c['id'], $late)));
         $audit['pagespeed'] = ['mobile' => $m, 'desktop' => $dsk];
+        $audit['weight'] = $weight;
         $C = new Checks();
+        Inspect::weightChecks($C, $audit, $weight);
+        Inspect::a11yLighthouse($C, $m);
         if ($m && !empty($m['ok'])) {
             $perf = $m['scores']['performance'] ?? 0;
             if ($perf >= 90) $C->pass('performance', 'ps-mobile', 'Mobile performance score', "$perf/100 (Lighthouse).", $perf);
@@ -504,8 +528,6 @@ final class Audit
                     $C->add('performance', 'cls-lab', 'Layout shift (lab CLS)', $st, 'medium', 'CLS ' . number_format($cls, 3) . '.', $st === 'pass' ? '' : 'Reserve space for images, ads and embeds; avoid inserting content above existing content.', $cls);
                 }
             }
-            $a11y = $m['scores']['accessibility'] ?? null;
-            if ($a11y !== null && $a11y < 80) $C->warn('onpage', 'a11y', 'Accessibility issues', 'low', "Lighthouse accessibility $a11y/100.", 'Fix contrast, labels and alt text; accessible sites tend to rank and convert better.');
         } elseif ($m) {
             $C->info('performance', 'ps-mobile', 'PageSpeed data unavailable', $m['error'] ?? 'Skipped.');
         }
