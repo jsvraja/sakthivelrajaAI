@@ -25,8 +25,10 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 The host uses DirectAdmin. Its Git tool pulls this repo's `main` branch into `domains/sakthivelraja.ai/public_html`.
 
 1. Changes are made on a branch and opened as a pull request.
-2. Merge the pull request into `main`.
-3. In DirectAdmin, open **Advanced Features → Git**, open this repository, click **Pull**, then **Deploy**.
+2. Merge the pull request into `main`. The **Deploy to sakthivelraja.ai** GitHub Action then calls the DirectAdmin Git webhook, which pulls and deploys `main` automatically.
+3. If the Action fails, in DirectAdmin open **Advanced Features → Git**, open this repository, click **Pull**, then **Deploy**.
+
+One-time setup: copy the **Webhook URL** from DirectAdmin's Git page for this repository and add it on GitHub under **Settings → Secrets and variables → Actions** as a secret named `DA_WEBHOOK_URL`. The Action can also be run by hand from the Actions tab.
 
 ## Adding a new folder on GitHub (web)
 

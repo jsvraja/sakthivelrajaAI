@@ -1,0 +1,46 @@
+name: Deploy to sakthivelraja.ai
+
+# Every push to main (including PR merges) calls the DirectAdmin Git webhook,
+# which makes DirectAdmin fetch + deploy main into public_html.
+# Setup: add the DirectAdmin "Webhook URL" as a repo secret named DA_WEBHOOK_URL.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger DirectAdmin fetch + deploy
+        env:
+          DA_WEBHOOK_URL: ${{ secrets.DA_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DA_WEBHOOK_URL" ]; then
+            echo "::error::Secret DA_WEBHOOK_URL is not set. Add the DirectAdmin Git Webhook URL as a repository secret."
+            exit 1
+          fi
+          call() {
+            curl -sS "$@" -o resp.txt -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' -d '{"ref":"refs/heads/main"}' \
+              --max-time 120 "$DA_WEBHOOK_URL"
+          }
+          for attempt in 1 2 3; do
+            # DirectAdmin on :2222 often has a cert that doesn't match the
+            # hostname, so fall back to -k for this one call if TLS fails.
+            code=$(call) || code=$(call -k) || code=000
+            echo "Attempt $attempt: HTTP $code"
+            head -c 500 resp.txt 2>/dev/null; echo
+            if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+              echo "Deploy triggered."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::DirectAdmin webhook did not return 2xx (last HTTP $code)."
+          exit 1
