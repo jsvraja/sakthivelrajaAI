@@ -13,6 +13,15 @@ same DirectAdmin hosting as the main site at `https://sakthivelraja.com/sem/` an
   ad group with live character counters, sitelinks, callouts, snippets, negatives),
   Performance Max assets, Meta audiences and feed-style ad previews, a budget forecast with a
   what-if slider, a landing-page message-match review, tracking setup and a launch checklist.
+- **Maps check**: looks the business up on Google Maps (Places API) and scores rating, reviews,
+  phone, hours, photos, website and open/closed status, with the fix for each gap. Every SEO scan
+  also has a **Local & Maps** category for the website side (tap-to-call, WhatsApp, map link,
+  LocalBusiness schema, address with PIN code, opening hours).
+- **Client report**: a one-page English + Tamil report for the business owner (website score,
+  Maps score, top problems in plain words, what is working, your contact details). Save as PDF and
+  send on WhatsApp.
+- **Clients**: leads and paying clients with package, monthly fee and score history, stored on the
+  server (needs `ACCESS_KEY`). Scans and Maps checks run from a client are saved to it.
 - **Exports**: Google Ads Editor CSV, keyword sheet, Meta bulk-import CSV and audience sheet.
   Everything is **paused** so nothing spends until the owner switches it on.
 - **Explanations in English, Tanglish or Tamil**; ad copy in English, Tamil, Tanglish or both.
@@ -47,7 +56,27 @@ Open `https://<domain>/sem/api/health` to see the mode and PHP version the serve
 2. Copy `config.sample.php` to `config.php` and fill in the values you want:
    `ANTHROPIC_API_KEY` (AI mode), `PAGESPEED_API_KEY` (reliable speed data),
    `ACCESS_KEY` (a password, so strangers can't spend the AI budget).
+   For the new features: `GOOGLE_PLACES_API_KEY` (Maps check), `AGENCY_NAME`, `AGENCY_PHONE`,
+   `AGENCY_WHATSAPP`, `AGENCY_EMAIL`, `AGENCY_WEBSITE` (printed on client reports). The client
+   list turns on once `ACCESS_KEY` is set.
 3. Save. Reload the page: the badge changes to ✨ AI mode.
+
+### Google Maps key (for the Maps check)
+
+1. In [Google Cloud console](https://console.cloud.google.com/), create a project and turn on billing.
+2. Enable **Places API (New)**, then create an API key under **APIs & Services → Credentials**.
+3. Restrict the key to Places API (New) only. Put it in `config.php` as `GOOGLE_PLACES_API_KEY`.
+
+Each check is one Text Search request with rating, reviews, phone, website and hours fields
+(Google's "Enterprise" price tier). Results are cached for 6 hours. Check Google's current price
+list for the free monthly allowance.
+
+### Client list storage
+
+Clients are saved in `sem/data/clients.php` (created on first save; blocked from the web by
+`.htaccess`, starts with a PHP `exit` line, and is git-ignored so a pull never touches it). To keep
+it outside the website folder, set `DATA_DIR` in `config.php`. Download a copy now and then from
+File Manager as a backup.
 
 `config.php` is in `.gitignore`, so keys never go to GitHub and a git pull never overwrites it.
 `.htaccess` blocks web access to `config.php`, `lib/`, `vendor/`, `tests/` and `integrations/`.
@@ -78,6 +107,9 @@ shared hosting has no Composer. To update it: `composer update --no-dev`, then r
 | `lib/Claude.php` | Claude client (official PHP SDK, loaded only in AI mode): model, effort, JSON-schema output, error handling |
 | `lib/Ai.php` | Prompts; picks Claude or Rules; the Google, Meta and strategy parts are separate requests the page runs in parallel |
 | `lib/schemas/` | JSON schemas for SEO fixes, brief, Google plan, Meta plan, strategy, rewrites |
+| `lib/Local.php` | Local & Maps website checks, and the Google Maps (Places API) lookup and scoring |
+| `lib/Clients.php` | Client list stored on the server (locked file writes, needs `ACCESS_KEY`) |
+| `local.js` | Maps, Clients and client-report screens |
 | `lib/Limits.php` | Platform character limits, enforced after the copy is written |
 | `lib/Export.php` | Google Ads Editor and Meta bulk CSVs |
 | `integrations/` | Phase 2 mapping to Google Ads API and Meta Marketing API operations (dry-run, approval-gated) |
