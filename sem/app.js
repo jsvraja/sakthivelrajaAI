@@ -141,7 +141,7 @@ $("#seo-form").addEventListener("submit", async (e) => {
   const btn = e.submitter || $("#seo-form button");
   btn.disabled = true;
   $("#seo-result").classList.add("hidden");
-  const p = progress($("#seo-progress"), ["Opening the page like Googlebot", "Checking robots.txt, sitemap and redirects", "Reading titles, headings and content", "Checking structured data and AI-search signals", "Testing internal links", ...($("#seo-ps").checked ? ["Measuring speed with Google PageSpeed (slowest step)"] : [])], [
+  const p = progress($("#seo-progress"), ["Opening the page like Googlebot", "Checking robots.txt, sitemap and redirects", "Reading titles, headings and content", "Checking structured data and AI-search signals", "Testing internal links", "Checking accessibility, entities and tech stack", "Weighing images, scripts and fonts", ...($("#seo-ps").checked ? ["Measuring speed with Google PageSpeed (slowest step)"] : [])], [
     "Google shows about 60 characters of your title. Front-load the keyword.",
     "Pages that answer questions clearly get quoted by ChatGPT and Google AI Overviews.",
     "A 1-second faster mobile page can lift conversions noticeably.",
@@ -149,12 +149,12 @@ $("#seo-form").addEventListener("submit", async (e) => {
   ]);
   try {
     state.audit = await api("api/seo/audit", { url, keyword });
-    if ($("#seo-ps").checked) {
-      // PageSpeed runs as two separate, parallel requests so no single request runs long on shared hosting.
-      const one = (strategy) => api("api/seo/pagespeed", { url: state.audit.finalUrl, strategy }).catch((e) => ({ ok: false, strategy, error: e.message }));
-      const [mobile, desktop] = await Promise.all([one("mobile"), one("desktop")]);
-      state.audit = await api("api/seo/merge", { audit: state.audit, mobile, desktop });
-    }
+    // PageSpeed (mobile, desktop) and page weight run as separate, parallel requests so no single
+    // request runs long on shared hosting; merge then adds their checks and re-scores.
+    const one = (strategy) => api("api/seo/pagespeed", { url: state.audit.finalUrl, strategy }).catch((e) => ({ ok: false, strategy, error: e.message }));
+    const ps = $("#seo-ps").checked;
+    const [mobile, desktop, weight] = await Promise.all([ps ? one("mobile") : null, ps ? one("desktop") : null, api("api/seo/weight", { resources: state.audit.page.resources || {} }).catch(() => null)]);
+    state.audit = await api("api/seo/merge", { audit: state.audit, mobile, desktop, weight });
     state.advice = null;
     state.serpOverride = {};
     renderAudit();
@@ -201,6 +201,10 @@ function renderAudit() {
   renderSpeed();
   $("#terms").innerHTML = [...a.page.topTerms.phrases, ...a.page.topTerms.single].slice(0, 24).map((t) => `<span class="chip">${esc(t.term)}<b>${t.count}</b></span>`).join("") || `<span class="muted">Not enough text.</span>`;
   $("#outline").innerHTML = a.page.headings.map((h) => `<li style="margin-left:${(h.level - 1) * 14}px"><span class="lv">H${h.level}</span>${esc(h.text)}</li>`).join("") || `<li class="muted">No headings found.</li>`;
+  renderEntities();
+  renderWeight();
+  renderImages();
+  renderLinks();
   if (state.advice) renderAdvice();
   else $("#ai-fix").classList.add("hidden");
 }
@@ -220,6 +224,12 @@ $("#filter-status").addEventListener("click", (e) => {
   renderChecks();
 });
 
+function checkList(v) {
+  if (!Array.isArray(v) || !v.length || typeof v[0] !== "object") return "";
+  const row = (x) => (x.url ? `${esc(x.url)} → ${esc(x.status || "no response")}` : `<code>${esc(x.text)}</code>`);
+  return `<ul class="small">${v.map((x) => `<li>${row(x)}</li>`).join("")}</ul>`;
+}
+
 function renderChecks() {
   const a = state.audit;
   const order = { fail: 0, warn: 1, info: 2, pass: 3 };
@@ -228,7 +238,7 @@ function renderChecks() {
   if (checkFilter.cat) list = list.filter((c) => c.category === checkFilter.cat);
   list.sort((x, y) => order[x.status] - order[y.status] || imp[x.impact] - imp[y.impact]);
   $("#checks").innerHTML = list.length
-    ? list.map((c) => `<details class="check-row"${c.status === "fail" ? " open" : ""}><summary><span class="st-dot st-${c.status}">${STATUS_ICON[c.status]}</span><span class="ttl">${esc(c.title)}</span>${c.status !== "pass" && c.status !== "info" ? `<span class="tag ${c.impact}">${c.impact} impact</span>` : ""}<span class="tag">${esc(a.categories[c.category]?.label || c.category)}</span></summary><div class="check-body">${esc(c.detail)}${c.fix ? `<div class="fix"><b>How to fix:</b> ${esc(c.fix)}</div>` : ""}${Array.isArray(c.value) && c.value[0]?.url ? `<ul class="small">${c.value.map((v) => `<li>${esc(v.url)} → ${v.status || "no response"}</li>`).join("")}</ul>` : ""}</div></details>`).join("")
+    ? list.map((c) => `<details class="check-row"${c.status === "fail" ? " open" : ""}><summary><span class="st-dot st-${c.status}">${STATUS_ICON[c.status]}</span><span class="ttl">${esc(c.title)}</span>${c.status !== "pass" && c.status !== "info" ? `<span class="tag ${c.impact}">${c.impact} impact</span>` : ""}<span class="tag">${esc(a.categories[c.category]?.label || c.category)}</span></summary><div class="check-body">${esc(c.detail)}${c.fix ? `<div class="fix"><b>How to fix:</b> ${esc(c.fix)}</div>` : ""}${checkList(c.value)}</div></details>`).join("")
     : `<p class="muted">Nothing here. 🎉</p>`;
 }
 
@@ -259,11 +269,28 @@ function renderSerp() {
     renderSerp();
   });
 }
+let shareMode = "whatsapp";
+$("#share-mode").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  shareMode = b.dataset.m;
+  $$("#share-mode button").forEach((x) => x.classList.toggle("active", x === b));
+  renderShare();
+});
 function renderShare() {
   const p = state.audit.page;
-  const t = p.og.title || p.title;
-  const d = p.og.description || p.description;
-  $("#share-preview").innerHTML = `<div class="img" ${p.og.image ? `style="background-image:url('${esc(p.og.image)}')"` : ""}>${p.og.image ? "" : "No og:image: shares will have no picture"}</div><div class="meta"><div class="host">${esc(p.host)}</div><div class="st">${esc(t || "(no title)")}</div><div class="sd">${esc(d || "")}</div></div>`;
+  const tw = p.twitter || {};
+  const x = shareMode === "x";
+  const t = (x && tw.title) || p.og.title || p.title;
+  const d = (x && tw.description) || p.og.description || p.description;
+  const img = (x && tw.image) || p.og.image;
+  const small = x && tw.card === "summary";
+  const cls = { whatsapp: "wa", facebook: "", x: "x", linkedin: "li" }[shareMode];
+  const host = shareMode === "facebook" ? p.host.toUpperCase() : p.host;
+  $("#share-preview").className = "share " + cls;
+  $("#share-preview").innerHTML = `<div class="img" ${img ? `style="background-image:url('${esc(img)}')${small ? ";aspect-ratio:1/1;max-width:130px" : ""}"` : ""}>${img ? "" : "No image set: shares will have no picture"}</div><div class="meta"><div class="host">${esc(host)}</div><div class="st">${esc(t || "(no title)")}</div>${shareMode === "linkedin" ? "" : `<div class="sd">${esc(d || "")}</div>`}</div>`;
+  const miss = x ? ["card", "title", "image"].filter((k) => !tw[k]).map((k) => "twitter:" + k) : ["title", "description", "image"].filter((k) => !p.og[k]).map((k) => "og:" + k);
+  $("#share-note").innerHTML = miss.length ? `Missing <code>${miss.join("</code>, <code>")}</code>${x ? " (X falls back to Open Graph tags)" : ""}.` : "All tags for this preview are set ✓";
 }
 
 function rate(metric, v) {
@@ -291,6 +318,165 @@ function renderSpeed() {
   };
   $("#speed-wrap").innerHTML = box(ps.mobile, "📱 Mobile") + box(ps.desktop, "🖥 Desktop");
 }
+
+/* ───────── entities, page weight, images, links ───────── */
+let imgAll = false;
+const OLD_SCAN = `<p class="muted small">Scan the site again to see this (older saved scans don't have it).</p>`;
+const short = (t, n = 48) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+const kb = (b) => (b == null ? "–" : b > 0 && b < 1024 ? "<1 KB" : b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB");
+
+function renderEntities() {
+  const e = state.audit.page.entities;
+  if (!e) return ($("#entities").innerHTML = OLD_SCAN);
+  const chips = (list) => (list.length ? list.map((t) => `<span class="chip">${esc(t)}</span>`).join("") : `<span class="muted small">None found</span>`);
+  const mentions = Object.fromEntries((e.mentions || []).map((m) => [m.term, m.count]));
+  const col = e.density >= 1.5 ? "var(--pass)" : "var(--warn)";
+  $("#entities").innerHTML = `<div class="metric" style="margin-bottom:12px"><small>Entity density</small><b style="color:${col}">${e.density}%</b> <span class="muted small">of words name specific brands, places or products</span></div>
+    <h4 class="sub-h">From headings</h4><div class="chips">${e.headings.length ? e.headings.map((t) => `<span class="chip">${esc(t)}${mentions[t] ? `<b>${mentions[t]}</b>` : ""}</span>`).join("") : `<span class="muted small">None found</span>`}</div>
+    <h4 class="sub-h">From internal links</h4><div class="chips">${chips(e.links)}</div>
+    <h4 class="sub-h">In structured data</h4><div class="chips">${e.schema.length ? e.schema.map((x) => `<span class="chip ok">${esc(x.name)}<b>${esc(x.type)}</b></span>`).join("") : `<span class="muted small">No named entities in schema: add Organization / LocalBusiness / Product JSON-LD.</span>`}</div>
+    <h4 class="sub-h">sameAs profiles</h4><div class="small">${e.sameAs.length ? e.sameAs.map((u) => `<div>${esc(u)}</div>`).join("") : `<span class="muted">None. Link your Google Business, Facebook, Instagram and LinkedIn pages with sameAs.</span>`}</div>`;
+}
+
+const WCOL = { html: "#64748B", img: "#16A34A", js: "#D97706", css: "#2563EB", font: "#9333EA" };
+function renderWeight() {
+  const a = state.audit;
+  const w = a.weight;
+  const tech = a.page.tech;
+  $("#tech").innerHTML = tech ? (tech.length ? tech.map((t) => `<span class="chip tch">${esc(t.name)}<b>${esc(t.cat)}</b></span>`).join("") : `<span class="muted small">Nothing recognised (hand-written site?).</span>`) : OLD_SCAN;
+  if (!w || !w.ok) return ($("#weight").innerHTML = a.page.tech ? `<p class="muted small">Page weight wasn't measured on this scan.</p>` : OLD_SCAN);
+  const parts = { html: (a.page.htmlKb || 0) * 1024, ...w.totals };
+  const total = Object.values(parts).reduce((x, y) => x + y, 0) || 1;
+  const names = { html: "HTML", img: "Images", js: "JavaScript", css: "CSS", font: "Fonts" };
+  const biggest = [...w.items].sort((x, y) => y.bytes - x.bytes).slice(0, 5);
+  $("#weight").innerHTML = `<div class="metric"><small>Total download</small><b class="${total > 3145728 ? "poor" : total > 1572864 ? "ni" : "good"}">${kb(total)}</b></div>
+    <div class="wbar">${Object.entries(parts).map(([k, v]) => `<i style="width:${(v / total) * 100}%;background:${WCOL[k]}" title="${names[k]} ${kb(v)}"></i>`).join("")}</div>
+    <div class="wlegend">${Object.entries(parts).map(([k, v]) => `<span style="--c:${WCOL[k]}">${names[k]} ${kb(v)}${w.counts[k] ? ` <span class="muted">(${w.counts[k]})</span>` : ""}</span>`).join("")}</div>
+    <h4 class="sub-h">Biggest files</h4><ul class="opps">${biggest.map((i) => `<li><span class="small" style="word-break:break-all">${esc(i.url.split("?")[0].split("/").slice(-2).join("/"))}</span><span class="muted small">${kb(i.bytes)}</span></li>`).join("")}</ul>
+    ${w.capped ? `<p class="small muted">Large page: only the first 30 images and 25 scripts were weighed.</p>` : ""}`;
+}
+
+function renderImages() {
+  const list = state.audit.page.imageList;
+  if (!list) return (($("#img-table").innerHTML = `<tr><td>${OLD_SCAN}</td></tr>`), ($("#img-sum").textContent = ""));
+  const sizes = Object.fromEntries((state.audit.weight?.items || []).filter((i) => i.type === "img").map((i) => [i.url, i.bytes]));
+  const rows = (imgAll ? list : list.slice(0, 25)).map((im) => {
+    const b = sizes[im.src];
+    const flags = [];
+    if (im.alt === null) flags.push(`<span class="flag bad">no alt</span>`);
+    else if (im.alt === "") flags.push(`<span class="flag ok">decorative</span>`);
+    if (b > 204800) flags.push(`<span class="flag bad">over 200 KB</span>`);
+    if (["png", "jpg", "gif"].includes(im.format)) flags.push(`<span class="flag">${im.format}: use WebP</span>`);
+    if (!im.width || !im.height) flags.push(`<span class="flag">no width/height</span>`);
+    const bad = im.alt === null || b > 204800;
+    return `<tr class="${bad ? "bad" : ""}"><td><img class="thumb" src="${esc(im.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"></td><td class="u"><a href="${esc(im.src)}" target="_blank" rel="noopener">${esc(short(im.src.split("?")[0].split("/").pop() || im.src))}</a></td><td>${b ? kb(b) : "–"}</td><td>${im.alt === null ? '<span class="muted">(missing)</span>' : esc(im.alt) || '<span class="muted">""</span>'}</td><td>${flags.join(" ")}</td></tr>`;
+  });
+  const noAlt = list.filter((i) => i.alt === null).length;
+  const heavy = list.filter((i) => sizes[i.src] > 204800).length;
+  $("#img-sum").textContent = `${list.length} images · ${noAlt} without alt · ${heavy} over 200 KB`;
+  $("#img-table").innerHTML = list.length ? `<thead><tr><th></th><th>File</th><th>Size</th><th>Alt text</th><th>Notes</th></tr></thead><tbody>${rows.join("")}</tbody>${rows.length < list.length ? `<tfoot><tr><td colspan="5"><button class="icon-btn" id="img-more">Show all ${list.length} images</button></td></tr></tfoot>` : ""}` : `<tr><td class="muted">No images on this page.</td></tr>`;
+  $("#img-more")?.addEventListener("click", () => {
+    imgAll = true;
+    renderImages();
+  });
+}
+
+let linkFilter = "all";
+let linkAll = false;
+const linkStatus = {};
+$("#link-filter").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  linkFilter = b.dataset.f;
+  $$("#link-filter button").forEach((x) => x.classList.toggle("active", x === b));
+  renderLinks();
+});
+const statusFlag = (r) => (!r ? "" : r.status >= 200 && r.status < 300 ? `<span class="flag ok">${r.status}</span>` : r.status >= 300 && r.status < 400 ? `<span class="flag" title="${esc(r.location || "")}">${r.status} → redirect</span>` : [401, 403, 405, 429].includes(r.status) ? `<span class="flag" title="The site refused our checker. It probably works in a browser.">${r.status} blocks bots</span>` : `<span class="flag bad">${r.status || "no response"}</span>`);
+function renderLinks() {
+  const all = state.audit.page.links;
+  if (!all) return ($("#link-table").innerHTML = `<tr><td>${OLD_SCAN}</td></tr>`);
+  const list = all.filter((l) => (linkFilter === "int" ? l.internal : linkFilter === "ext" ? !l.internal : linkFilter === "flag" ? l.flags.length || (linkStatus[l.url] && linkStatus[l.url].status >= 400) : true));
+  const shown = linkAll ? list : list.slice(0, 40);
+  $("#link-table").innerHTML = list.length
+    ? `<thead><tr><th>Link text</th><th>URL</th><th>Type</th><th>rel</th><th>Status</th><th>Notes</th></tr></thead><tbody>${shown
+        .map((l) => `<tr class="${l.flags.length ? "bad" : ""}"><td>${esc(l.text) || '<span class="muted">(no text)</span>'}</td><td class="u"><a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${esc(short(l.url, 70))}</a></td><td>${l.internal ? "Internal" : "External"}</td><td>${esc(l.rel) || '<span class="muted">–</span>'}</td><td>${statusFlag(linkStatus[l.url])}</td><td>${l.flags.map((f) => `<span class="flag">${esc(f)}</span>`).join(" ")}</td></tr>`)
+        .join("")}</tbody>${shown.length < list.length ? `<tfoot><tr><td colspan="6"><button class="icon-btn" id="link-more">Show all ${list.length} links</button></td></tr></tfoot>` : ""}`
+    : `<tr><td class="muted">No links in this view.</td></tr>`;
+  $("#link-more")?.addEventListener("click", () => {
+    linkAll = true;
+    renderLinks();
+  });
+}
+async function checkUrls(urls, onBatch) {
+  for (let i = 0; i < urls.length; i += 50) {
+    const r = await api("api/tools/status", { urls: urls.slice(i, i + 50) });
+    onBatch(r.results);
+  }
+}
+$("#btn-link-status").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const urls = (state.audit.page.links || []).filter((l) => /^https?:/.test(l.url)).map((l) => l.url).slice(0, 200);
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  try {
+    await checkUrls(urls, (res) => {
+      res.forEach((r) => (linkStatus[r.url] = r));
+      urls.forEach((u) => {
+        if (!linkStatus[u]) {
+          const hit = res.find((r) => r.url.replace(/\/$/, "") === u.replace(/\/$/, ""));
+          if (hit) linkStatus[u] = hit;
+        }
+      });
+      renderLinks();
+    });
+    const broken = urls.filter((u) => linkStatus[u] && (linkStatus[u].status >= 400 || !linkStatus[u].status)).length;
+    toast(`${urls.length} links checked · ${broken} broken or not responding`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Check every link";
+  }
+});
+
+$("#btn-bulk").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const urls = $("#bulk-urls").value.split(/\s+/).map((u) => u.trim()).filter(Boolean).slice(0, 50);
+  if (!urls.length) return toast("Paste at least one URL", true);
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  try {
+    const rows = [];
+    await checkUrls(urls, (res) => rows.push(...res));
+    const ok = rows.filter((r) => r.status >= 200 && r.status < 300).length;
+    const redir = rows.filter((r) => r.status >= 300 && r.status < 400).length;
+    $("#bulk-sum").textContent = `${ok} OK · ${redir} redirect · ${rows.length - ok - redir} broken or no response`;
+    $("#bulk-table").innerHTML = `<thead><tr><th>URL</th><th>Status</th><th>Redirects to</th><th>Response</th></tr></thead><tbody>${rows.map((r) => `<tr class="${r.status >= 400 || !r.status ? "bad" : ""}"><td class="u">${esc(r.url)}</td><td>${statusFlag(r)} ${esc(r.note || "")}</td><td class="u">${esc(r.location || "")}</td><td>${r.ms != null ? r.ms + " ms" : "–"}</td></tr>`).join("")}</tbody>`;
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Check URLs";
+  }
+});
+
+/* ───────── exports ───────── */
+function downloadBlob(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileBase = () => "seo-" + state.audit.page.host.replace(/[^a-z0-9.-]/gi, "") + "-" + state.audit.fetchedAt.slice(0, 10);
+$("#btn-json").addEventListener("click", () => downloadBlob(fileBase() + ".json", "application/json", JSON.stringify(state.audit, null, 2)));
+$("#btn-csv").addEventListener("click", () => {
+  const a = state.audit;
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [["Category", "Check", "Status", "Impact", "Finding", "Details", "How to fix"].map(q).join(",")];
+  for (const c of a.checks) lines.push([a.categories[c.category]?.label || c.category, c.id, c.status, c.status === "pass" || c.status === "info" ? "" : c.impact, c.title, c.detail, c.fix].map(q).join(","));
+  downloadBlob(fileBase() + ".csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\r\n"));
+});
 
 $("#btn-print").addEventListener("click", () => window.print());
 $("#btn-to-ads").addEventListener("click", () => {

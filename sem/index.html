@@ -44,7 +44,7 @@
       <div class="hero">
         <p class="kicker">SEO Doctor</p>
         <h1>Paste a link. Get a <em>diagnosis</em> and the cure.</h1>
-        <p class="sub">55+ checks across crawl, content, speed, schema and AI-search readiness, then Claude writes the exact fixes, ready to copy-paste.</p>
+        <p class="sub">80+ checks across crawl, content, speed, accessibility, schema, entities and AI-search readiness, then Claude writes the exact fixes, ready to copy-paste.</p>
         <form id="seo-form" class="bigform">
           <input id="seo-url" type="text" inputmode="url" placeholder="yourwebsite.com" required autocomplete="url" />
           <input id="seo-kw" type="text" placeholder="Focus keyword (optional)" />
@@ -68,6 +68,8 @@
                 <button class="btn btn-line" id="btn-to-ads">Make ads for this site →</button>
                 <button class="btn btn-line" id="btn-client-report" title="Simple English + Tamil report to give the business owner">🧾 Client report</button>
                 <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Full report</button>
+                <button class="btn btn-line" id="btn-csv" title="All findings as a spreadsheet">⬇ CSV</button>
+                <button class="btn btn-line" id="btn-json" title="Raw scan data">⬇ JSON</button>
               </div>
             </div>
           </div>
@@ -84,8 +86,9 @@
             <p class="small muted" id="serp-note"></p>
           </div>
           <div class="card">
-            <h3>How you look on WhatsApp / Facebook</h3>
+            <div class="card-head"><h3>How your link looks when shared</h3><div class="seg" id="share-mode"><button class="active" data-m="whatsapp">WhatsApp</button><button data-m="facebook">Facebook</button><button data-m="x">X</button><button data-m="linkedin">LinkedIn</button></div></div>
             <div id="share-preview" class="share"></div>
+            <p class="small muted" id="share-note"></p>
           </div>
         </div>
 
@@ -101,7 +104,31 @@
           <div class="card"><h3>What your page is about <span class="muted small">top phrases Google sees</span></h3><div id="terms" class="chips"></div></div>
           <div class="card"><h3>Heading outline</h3><ol id="outline" class="outline"></ol></div>
         </div>
+
+        <div class="grid-2">
+          <div class="card"><h3>Entities <span class="muted small">names Google and AI tools link to this page</span></h3><div id="entities"></div></div>
+          <div class="card"><h3>Page weight &amp; tech stack</h3><div id="weight"></div><h4 class="sub-h">Built with</h4><div id="tech" class="chips"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Image audit</h3><span class="muted small" id="img-sum"></span></div>
+          <div class="table-wrap"><table class="clients inv" id="img-table"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Links on this page</h3>
+            <div class="row gap"><div class="seg" id="link-filter"><button class="active" data-f="all">All</button><button data-f="int">Internal</button><button data-f="ext">External</button><button data-f="flag">Flagged</button></div><button class="btn btn-line" id="btn-link-status">Check every link</button></div>
+          </div>
+          <div class="table-wrap"><table class="clients inv" id="link-table"></table></div>
+        </div>
       </div>
+
+      <details class="card tool-card" id="bulk-tool">
+        <summary><h3>🔗 Bulk URL status checker</h3><span class="muted small">paste up to 50 URLs and see which ones work, redirect or are broken</span></summary>
+        <textarea id="bulk-urls" rows="5" placeholder="https://example.com/&#10;example.com/old-page&#10;example.com/contact"></textarea>
+        <div class="row gap" style="margin-top:10px"><button class="btn btn-solid" id="btn-bulk">Check URLs</button><span class="muted small" id="bulk-sum"></span></div>
+        <div class="table-wrap"><table class="clients inv" id="bulk-table"></table></div>
+      </details>
     </section>
 
     <!-- ───────────── AD STUDIO ───────────── -->

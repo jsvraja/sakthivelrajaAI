@@ -71,6 +71,7 @@ Headings: " . mb_substr($heads, 0, 1500) . "
 Schema types present: " . (implode(', ', $p['schemaTypes'] ?? []) ?: 'none') . "
 Language: " . ($p['lang'] ?: 'unknown') . " · Words: {$p['wordCount']}
 Top terms: " . implode(', ', $terms) . "
+Entities in headings: " . (implode(', ', $p['entities']['headings'] ?? []) ?: 'none') . " · Entity density: " . ($p['entities']['density'] ?? 'n/a') . "% · Tech stack: " . (implode(', ', array_column($p['tech'] ?? [], 'name')) ?: 'unknown') . "
 $ps
 
 Audit problems:

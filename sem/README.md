@@ -4,10 +4,20 @@ Phase 1 MVP of the SEM automation tool. It runs on **plain Apache + PHP**, so it
 same DirectAdmin hosting as the main site at `https://sakthivelraja.com/sem/` and
 `https://sakthivelraja.ai/sem/`. No Node.js, no database, no new hosting account.
 
-- **SEO Doctor**: paste any URL, get 55+ checks (technical/crawl, on-page, content, speed and
-  Core Web Vitals, structured data, social previews, AI-search readiness), a live Google
+- **SEO Doctor**: paste any URL, get 80+ checks (technical/crawl, on-page, content, speed and
+  Core Web Vitals, accessibility, structured data, entities, social previews, AI-search readiness), a live Google
   snippet preview, then a Claude-written fix plan with ready-to-paste code (titles,
   descriptions, JSON-LD, FAQ schema), keyword opportunities and content ideas.
+- **Accessibility, entities and more** (added after reviewing a popular SEO checker extension):
+  an **Accessibility** category (form labels, button and link names, pinch-zoom, skip link,
+  page regions, ARIA mistakes, duplicate ids, keyboard traps, iframe titles, autoplay sound,
+  reduced motion, plus colour contrast and failed rules from Google Lighthouse), **entity
+  analysis** (entities in headings and links, entity density, brand/sameAs and Product/Service
+  schema checks), **page weight** by images/JS/CSS/fonts with the biggest files, **tech stack**
+  detection (CMS, frameworks, analytics and ad tags), **link security** (http links, shorteners,
+  `target=_blank` without `noopener`), an **image audit** and **links table** with a one-click
+  status check, X / LinkedIn / WhatsApp / Facebook share previews, a **bulk URL status checker**,
+  and **CSV / JSON export** of every scan. All of it works without any API key.
 - **Ad Studio**: paste a landing page → AI writes an editable business brief → one click builds
   Google Search campaigns (keywords by intent and match type, 15 headlines / 4 descriptions per
   ad group with live character counters, sitelinks, callouts, snippets, negatives),

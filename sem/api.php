@@ -2,7 +2,7 @@
 // Thedal API router. Apache rewrites /sem/api/<route> to api.php?r=<route> (see .htaccess).
 declare(strict_types=1);
 
-foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Inspect', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
 
 @set_time_limit(180);
 ini_set('display_errors', '0');
@@ -61,7 +61,18 @@ try {
             // Adds PageSpeed results to an audit and re-scores it (pure computation, no fetching).
             $audit = $in['audit'] ?? null;
             if (!is_array($audit) || !isset($audit['checks'], $audit['page'])) throw new UserError('Run an audit first.');
-            send(200, Audit::addPageSpeed($audit, $in['mobile'] ?? null, $in['desktop'] ?? null));
+            send(200, Audit::addPageSpeed($audit, $in['mobile'] ?? null, $in['desktop'] ?? null, is_array($in['weight'] ?? null) ? $in['weight'] : null));
+
+        case $route === 'seo/weight':
+            // Sizes of the images, scripts, CSS and fonts the page loads (separate request, runs beside PageSpeed).
+            RateLimit::hit('weight', 60);
+            send(200, Inspect::weight(is_array($in['resources'] ?? null) ? $in['resources'] : []));
+
+        case $route === 'tools/status':
+            RateLimit::hit('status', 60);
+            $urls = $in['urls'] ?? [];
+            if (!is_array($urls) || !$urls) throw new UserError('Add at least one URL.');
+            send(200, Inspect::status(array_slice($urls, 0, 50)));
 
         case $route === 'seo/advice':
             RateLimit::hit('ai', $aiPerHour);
