@@ -2,7 +2,7 @@
 // Thedal API router. Apache rewrites /sem/api/<route> to api.php?r=<route> (see .htaccess).
 declare(strict_types=1);
 
-foreach (['Http', 'Config', 'Text', 'Limits', 'Audit', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'PageSpeed', 'Rules', 'Claude', 'Ai', 'Export', 'RateLimit'] as $c) require_once __DIR__ . "/lib/$c.php";
 
 @set_time_limit(180);
 ini_set('display_errors', '0');
@@ -26,7 +26,14 @@ try {
     if ($route === 'health') {
         $mode = Claude::mode();
         send(200, ['ok' => true, 'ai' => $mode === 'ai', 'mode' => $mode, 'model' => $mode === 'ai' ? Claude::model() : null,
-            'pagespeedKey' => (bool) Config::get('PAGESPEED_API_KEY'), 'accessKey' => (bool) Config::get('ACCESS_KEY'), 'php' => PHP_VERSION]);
+            'pagespeedKey' => (bool) Config::get('PAGESPEED_API_KEY'), 'accessKey' => (bool) Config::get('ACCESS_KEY'),
+            'placesKey' => (bool) Config::get('GOOGLE_PLACES_API_KEY'), 'clients' => Clients::enabled(), 'php' => PHP_VERSION]);
+    }
+    if ($route === 'agency') {
+        // Your details for the client report header (public: they are printed on every report anyway).
+        send(200, ['name' => (string) Config::get('AGENCY_NAME', 'Thedal Digital'), 'person' => (string) Config::get('AGENCY_PERSON', 'Sakthivel Raja'),
+            'phone' => (string) Config::get('AGENCY_PHONE', ''), 'whatsapp' => preg_replace('/\D/', '', (string) Config::get('AGENCY_WHATSAPP', '')),
+            'email' => (string) Config::get('AGENCY_EMAIL', 'hello@sakthivelraja.ai'), 'website' => (string) Config::get('AGENCY_WEBSITE', 'https://sakthivelraja.ai')]);
     }
     if ($method !== 'POST') throw new UserError('Not found', 404);
 
@@ -90,6 +97,25 @@ try {
             header('Content-Disposition: attachment; filename="' . $ex[1] . '"');
             echo $csv;
             exit;
+
+        case $route === 'local/maps':
+            RateLimit::hit('maps', 60);
+            send(200, Local::maps($str('query', 160)));
+
+        case $route === 'clients/list':
+            send(200, ['clients' => Clients::all()]);
+
+        case $route === 'clients/save':
+            RateLimit::hit('clients', 300);
+            send(200, ['client' => Clients::save($in)]);
+
+        case $route === 'clients/delete':
+            Clients::delete($str('id', 40));
+            send(200, ['ok' => true]);
+
+        case $route === 'clients/log':
+            RateLimit::hit('clients', 300);
+            send(200, ['client' => Clients::log($str('id', 40), $in)]);
 
         case $route === 'ai/rewrite':
             RateLimit::hit('ai', $aiPerHour * 3);

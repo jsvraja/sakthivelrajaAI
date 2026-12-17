@@ -71,6 +71,8 @@ function showView(v) {
   });
   $$(".view").forEach((s) => s.classList.toggle("active", s.id === "view-" + v));
   if (v === "saved") renderSaved();
+  if (v === "clients") loadClients();
+  if (v === "report") renderReport();
   history.replaceState(null, "", "#" + v);
 }
 $$(".tab").forEach((t) => t.addEventListener("click", () => showView(t.dataset.view)));
@@ -157,6 +159,7 @@ $("#seo-form").addEventListener("submit", async (e) => {
     state.serpOverride = {};
     renderAudit();
     save("audit", state.audit.page.host + new URL(state.audit.finalUrl).pathname, { audit: state.audit });
+    onAuditDone();
   } catch (err) {
     toast(err.message, true);
   } finally {
@@ -734,8 +737,10 @@ setLang(state.lang);
 fetch("api/health").then((r) => r.json()).then((h) => {
   state.health = h;
   applyMode();
+  applyLocalMode();
 }).catch(() => {});
 const startView = location.hash.slice(1);
-if (["seo", "sem", "saved"].includes(startView)) showView(startView);
+// local.js (loaded right after this file) adds the Maps, Clients and Report views.
+if (["seo", "sem", "maps", "clients", "saved"].includes(startView)) document.addEventListener("DOMContentLoaded", () => showView(startView));
 const qp = new URLSearchParams(location.search).get("url");
 if (qp) $("#seo-url").value = qp;

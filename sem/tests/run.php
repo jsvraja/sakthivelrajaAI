@@ -1,6 +1,6 @@
 <?php
 // Offline tests: php tests/run.php
-foreach (['Http', 'Config', 'Text', 'Limits', 'Audit', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
+foreach (['Http', 'Config', 'Text', 'Limits', 'Local', 'Clients', 'Audit', 'Rules', 'Claude', 'Ai', 'Export'] as $c) require_once __DIR__ . "/../lib/$c.php";
 require_once __DIR__ . '/../integrations/Integrations.php';
 
 $fails = 0;
@@ -129,6 +129,68 @@ t('rules SEO advice and rewrite', function () {
     $a = Ai::seoAdvice($audit);
     ok($a['source'] === 'rules' && !empty($a['titleOptions']), 'advice');
     foreach (Ai::rewrite('Baking Classes in Chennai', 'headline', 'en', '', 'Chennai Bakes: classes')['variants'] as $v) ok($v['ok'], $v['text']);
+});
+
+t('local site checks find call, WhatsApp, map, schema, address and hours', function () {
+    $html = '<html><body><main><p>Sri Krishna Sweets, 12 North Car Street, Tirunelveli 627006. Open daily 9 am - 9 pm.</p>'
+        . '<a href="tel:+919876543210">Call</a><a href="https://wa.me/919876543210">WhatsApp</a><a href="https://maps.app.goo.gl/abc">Directions</a></main></body></html>';
+    $d = new Dom($html);
+    $ld = [['@context' => 'https://schema.org', '@graph' => [['@type' => 'Bakery', 'name' => 'Sri Krishna Sweets', 'address' => ['streetAddress' => '12 North Car Street'], 'telephone' => '+91 98765 43210', 'openingHours' => 'Mo-Su 09:00-21:00', 'geo' => ['latitude' => 8.7, 'longitude' => 77.7]]]]];
+    $links = array_map(fn($a) => ['href' => $a->getAttribute('href'), 'text' => Dom::text($a)], $d->all('//a[@href]'));
+    $C = new Checks();
+    Local::siteChecks($C, $d, $ld, $links, $d->visibleText());
+    foreach ($C->list as $c) ok($c['status'] === 'pass' && $c['category'] === 'local', $c['id'] . ' ' . $c['status']);
+    ok(count($C->list) === 6, 'six checks');
+
+    $C = new Checks();
+    $bare = new Dom('<html><body><p>Welcome to our open source blog.</p></body></html>');
+    Local::siteChecks($C, $bare, [], [], $bare->visibleText());
+    $st = array_column($C->list, 'status', 'id');
+    ok($st['tap-to-call'] === 'fail' && $st['whatsapp'] === 'warn' && $st['hours'] === 'warn' && $st['address'] === 'warn', json_encode($st));
+});
+t('Maps listing review scores the profile', function () {
+    $good = Local::review(['id' => 'x', 'displayName' => ['text' => 'Sri Krishna Sweets'], 'rating' => 4.6, 'userRatingCount' => 420, 'nationalPhoneNumber' => '098765 43210',
+        'websiteUri' => 'https://example.com', 'regularOpeningHours' => ['weekdayDescriptions' => ['Monday: 9 AM–9 PM']], 'photos' => array_fill(0, 10, ['name' => 'p']), 'businessStatus' => 'OPERATIONAL']);
+    ok($good['score'] === 100, 'good ' . $good['score']);
+    $bad = Local::review(['displayName' => ['text' => 'New Shop'], 'businessStatus' => 'CLOSED_TEMPORARILY']);
+    ok($bad['score'] < 10, 'bad ' . $bad['score']);
+    ok($bad['rating'] === null && $bad['reviews'] === 0 && $bad['photos'] === 0);
+    $mid = Local::review(['rating' => 4.0, 'userRatingCount' => 40, 'photos' => [[], [], [], []]]);
+    $st = array_column($mid['checks'], 'status', 'id');
+    ok($st['rating'] === 'warn' && $st['reviews'] === 'warn' && $st['photos'] === 'warn' && $st['website'] === 'warn', json_encode($st));
+});
+t('Maps check without a key asks for one', function () {
+    throws(fn() => Local::maps('Sri Krishna Sweets Tirunelveli'));
+});
+t('client list is off without an access key, and stores safely with one', function () {
+    $dir = sys_get_temp_dir() . '/thedal-test-' . bin2hex(random_bytes(4));
+    putenv("DATA_DIR=$dir");
+    putenv('ACCESS_KEY');
+    throws(fn() => Clients::all());
+    putenv('ACCESS_KEY=test-key');
+    $c = Clients::save(['name' => 'Sri Krishna Sweets', 'phone' => '98765 43210', 'website' => 'srikrishna.example', 'stage' => 'active', 'package' => 'growth', 'fee' => 8000]);
+    ok($c['website'] === 'https://srikrishna.example/' && $c['stage'] === 'active' && $c['fee'] === 8000, json_encode($c));
+    $c2 = Clients::save(['name' => 'Bad input', 'stage' => 'boss', 'package' => 'gold', 'fee' => -5]);
+    ok($c2['stage'] === 'lead' && $c2['package'] === '' && $c2['fee'] === 0, 'sanitised');
+    throws(fn() => Clients::save(['name' => '  ']));
+    Clients::save(['id' => $c['id'], 'name' => 'Sri Krishna Sweets & Bakery', 'stage' => 'active', 'fee' => 9000]);
+    $after = Clients::log($c['id'], ['kind' => 'seo', 'score' => 62, 'url' => 'https://srikrishna.example/', 'issues' => 14]);
+    Clients::log($c['id'], ['kind' => 'maps', 'score' => 57, 'rating' => 4.1, 'reviews' => 33]);
+    throws(fn() => Clients::log('nope', ['kind' => 'seo', 'score' => 1]));
+    throws(fn() => Clients::log($c['id'], ['kind' => 'other']));
+    $all = Clients::all();
+    ok(count($all) === 2, 'two clients');
+    $mine = array_values(array_filter($all, fn($x) => $x['id'] === $c['id']))[0];
+    ok($mine['name'] === 'Sri Krishna Sweets & Bakery' && $mine['fee'] === 9000 && count($mine['history']) === 2 && $mine['history'][0]['kind'] === 'maps', json_encode($mine));
+    ok($after['history'][0]['score'] === 62);
+    $raw = file_get_contents(Clients::file());
+    ok(str_starts_with($raw, '<?php http_response_code(404); exit; ?>'), 'file is guarded');
+    Clients::delete($c2['id']);
+    ok(count(Clients::all()) === 1, 'deleted');
+    @unlink(Clients::file());
+    @rmdir($dir);
+    putenv('ACCESS_KEY');
+    putenv('DATA_DIR');
 });
 
 echo "\n" . ($n - $fails) . "/$n passed\n";

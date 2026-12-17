@@ -7,5 +7,5 @@ if (preg_match('#^/api/(.*)$#', $path, $m)) {
     require dirname(__DIR__) . '/api.php';
     return true;
 }
-if (preg_match('#^/(lib|vendor|tests|integrations)/|config\.php$#', $path)) { http_response_code(403); return true; }
+if (preg_match('#^/(lib|vendor|tests|integrations|data)/|config\.php$#', $path)) { http_response_code(403); return true; }
 return false;

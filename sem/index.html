@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
+  <script src="local.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -21,6 +22,8 @@
       <nav class="tabs" role="tablist">
         <button role="tab" class="tab active" data-view="seo" aria-selected="true">🩺 SEO Doctor</button>
         <button role="tab" class="tab" data-view="sem" aria-selected="false">🚀 Ad Studio</button>
+        <button role="tab" class="tab" data-view="maps" aria-selected="false">📍 Maps</button>
+        <button role="tab" class="tab" data-view="clients" aria-selected="false">👥 Clients</button>
         <button role="tab" class="tab" data-view="saved" aria-selected="false">📁 Saved</button>
       </nav>
       <div class="row gap">
@@ -35,6 +38,7 @@
   </header>
 
   <main>
+    <div id="client-bar" class="client-bar hidden"></div>
     <!-- ───────────── SEO DOCTOR ───────────── -->
     <section id="view-seo" class="view active">
       <div class="hero">
@@ -62,7 +66,8 @@
               <div class="row gap">
                 <button class="btn btn-lime" id="btn-ai-fix">✨ Get fix plan</button>
                 <button class="btn btn-line" id="btn-to-ads">Make ads for this site →</button>
-                <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Report</button>
+                <button class="btn btn-line" id="btn-client-report" title="Simple English + Tamil report to give the business owner">🧾 Client report</button>
+                <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Full report</button>
               </div>
             </div>
           </div>
@@ -140,6 +145,61 @@
 
       <div id="brief-step" class="card step hidden" data-step="2"></div>
       <div id="plan" class="hidden"></div>
+    </section>
+
+    <!-- ───────────── MAPS CHECK ───────────── -->
+    <section id="view-maps" class="view">
+      <div class="hero">
+        <p class="kicker">Maps check</p>
+        <h1>How does the shop look on <em>Google Maps</em>?</h1>
+        <p class="sub">Rating, reviews, phone, hours, photos and website on the Google Maps listing, scored, with the fix for each gap. Most local customers find a business here before they ever see its website.</p>
+        <form id="maps-form" class="bigform">
+          <input id="maps-q" type="text" placeholder="Business name and town, e.g. Sri Krishna Sweets Palayamkottai" required />
+          <button class="btn btn-solid" type="submit">Check on Maps</button>
+        </form>
+        <p id="maps-nokey" class="note hidden">Maps check needs a <code>GOOGLE_PLACES_API_KEY</code> in <code>config.php</code> on the server. The website side of local SEO is already checked in every SEO Doctor scan, under "Local &amp; Maps".</p>
+      </div>
+      <div id="maps-progress" class="progress hidden"></div>
+      <div id="maps-result"></div>
+    </section>
+
+    <!-- ───────────── CLIENTS ───────────── -->
+    <section id="view-clients" class="view">
+      <div class="hero"><p class="kicker">Clients</p><h1>Your <em>clients</em>, on the server.</h1><p class="sub">Leads and paying clients with their package, fee and score history. Saved on the server, so it is the same on every laptop and phone.</p></div>
+      <div id="clients-off" class="card hidden"><h3>Turn on the client list</h3><p class="muted">The client list keeps names and phone numbers, so it only works when the tool is private. Add an <code>ACCESS_KEY</code> (any long password) in <code>config.php</code> on the server, then reload this page.</p></div>
+      <div id="clients-on" class="hidden">
+        <div class="grid-3" id="clients-stats"></div>
+        <div class="row gap" style="margin-bottom:14px"><button class="btn btn-solid" id="btn-add-client">+ Add client</button></div>
+        <form id="client-form" class="card hidden">
+          <h3 id="client-form-title">New client</h3>
+          <input type="hidden" id="c-id" />
+          <div class="form-grid">
+            <label>Business name<input id="c-name" required maxlength="120" /></label>
+            <label>Owner / contact person<input id="c-contact" maxlength="120" /></label>
+            <label>Phone<input id="c-phone" type="tel" maxlength="40" /></label>
+            <label>Town<input id="c-town" maxlength="80" placeholder="Tirunelveli" /></label>
+            <label>Website<input id="c-website" inputmode="url" maxlength="300" placeholder="(leave empty if none)" /></label>
+            <label>Google Maps search<input id="c-maps" maxlength="160" placeholder="Business name + area" /></label>
+            <label>Stage<select id="c-stage"><option value="lead">Lead</option><option value="audit-sent">Free audit sent</option><option value="active">Active client</option><option value="paused">Paused</option><option value="lost">Lost</option></select></label>
+            <label>Package<select id="c-package"><option value="">Not decided</option><option value="starter">Starter (Maps + SEO)</option><option value="growth">Growth (+ Google Ads)</option><option value="website-growth">Website + Growth</option><option value="custom">Custom</option></select></label>
+            <label>Monthly fee (₹)<input id="c-fee" type="number" min="0" step="500" value="0" /></label>
+            <label class="span2">Notes<textarea id="c-notes" rows="2" maxlength="2000" placeholder="What they want, when to follow up"></textarea></label>
+          </div>
+          <div class="row gap"><button class="btn btn-solid" type="submit">Save client</button><button class="btn btn-line" type="button" id="btn-cancel-client">Cancel</button></div>
+        </form>
+        <div id="clients-list"></div>
+      </div>
+    </section>
+
+    <!-- ───────────── CLIENT REPORT ───────────── -->
+    <section id="view-report" class="view">
+      <div class="report-tools no-print row gap">
+        <button class="btn btn-line btn-sm" id="rep-back">← Back</button>
+        <div class="seg" id="rep-lang"><button class="active" data-l="both">English + தமிழ்</button><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div>
+        <button class="btn btn-solid btn-sm" id="rep-print">⬇ Save as PDF / Print</button>
+        <span class="muted small" id="rep-hint"></span>
+      </div>
+      <div id="report" class="report"></div>
     </section>
 
     <!-- ───────────── SAVED ───────────── -->

@@ -73,6 +73,7 @@ final class Audit
         'schema' => ['label' => 'Structured data', 'weight' => 8],
         'social' => ['label' => 'Social sharing', 'weight' => 5],
         'ai' => ['label' => 'AI search readiness', 'weight' => 9],
+        'local' => ['label' => 'Local & Maps', 'weight' => 10],
     ];
     const POINTS = ['high' => 10, 'medium' => 5, 'low' => 2];
 
@@ -394,6 +395,9 @@ final class Audit
         $depth = count(array_filter(explode('/', $fp['path'] ?? '/')));
         if (!in_array('BreadcrumbList', $types) && $depth > 0) $C->warn('schema', 'breadcrumb', 'No breadcrumb schema', 'low', 'Breadcrumbs replace the URL in Google results.', 'Add BreadcrumbList JSON-LD.');
         if (!in_array('WebSite', $types) && ($fp['path'] ?? '/') === '/') $C->warn('schema', 'website', 'No WebSite schema on home page', 'low', 'Helps Google show your site name correctly.', 'Add WebSite JSON-LD with name and url.');
+
+        // ── Local & Maps (website side; the Maps listing itself is checked by Local::maps)
+        Local::siteChecks($C, $d, $ld, $links, $mainText);
 
         // ── Social
         $og = fn($p) => $d->attr("//meta[@property=\"og:$p\"]", 'content');
