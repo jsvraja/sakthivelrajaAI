@@ -121,6 +121,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/lead.css" />
 </head>
 <body>
 
@@ -137,7 +138,7 @@
       <a href="/#writing">Writing</a>
       <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
       <a href="/ta/" lang="ta" hreflang="ta" aria-label="Tamil version">தமிழ்</a>
-      <a href="/#work" class="nav-cta">Work with me</a>
+      <a href="#lead-form" class="nav-cta">Work with me</a>
     </nav>
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMenu()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
@@ -151,7 +152,7 @@
     <a href="/#writing" onclick="toggleMenu()">Writing</a>
     <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
     <a href="/ta/" lang="ta" hreflang="ta">தமிழ் பக்கம்</a>
-    <a href="/#work" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">Work with me</a>
+    <a href="#lead-form" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">Work with me</a>
   </nav>
 </header>
 
@@ -263,15 +264,28 @@
           <a href="https://cal.com/jsvking/30min" target="_blank" rel="noopener" class="btn btn-lime">Book a 30-min call <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a href="mailto:hello@sakthivelraja.ai" class="btn btn-ghost" style="border-color:rgba(255,255,255,.35)">hello@sakthivelraja.ai</a>
         </div>
+        <ul class="checks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Consultations in Tamil &amp; English</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Free initial assessment call</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Independent, no vendor bias</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>India market experience</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Research-backed recommendations</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Clear scope and a fixed quote before we start</li>
+        </ul>
       </div>
-      <ul class="checks">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Consultations in Tamil &amp; English</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Free initial assessment call</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Independent, no vendor bias</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>India market experience</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Research-backed recommendations</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Clear scope and fixed pricing</li>
-      </ul>
+      <form class="lead-form" id="lead-form" action="/api/lead.php" method="post">
+        <h3>Tell me what you need</h3>
+        <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>WhatsApp number or email<input name="contact" maxlength="120" required></label>
+        <label>Your business (optional)<input name="business" maxlength="120" placeholder="e.g. textile shop, clinic, agency"></label>
+        <label>Which task should AI take off your hands? (optional)<textarea name="message" rows="3" maxlength="1500"></textarea></label>
+        <div class="lead-hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="language" value="en">
+        <p class="lead-status" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Get a free consultation</button>
+        <p>Used only to reply to your enquiry. <a href="/privacy-policy.html">Privacy policy</a></p>
+        <div class="lead-done" tabindex="-1"><h3>Thank you, I have your enquiry.</h3><p>I'll get back to you personally. Want to pick a time now?</p><a class="btn btn-solid" href="https://cal.com/jsvking/30min" target="_blank" rel="noopener">Book a 30-min call</a></div>
+      </form>
     </div>
   </article>
 </main>
@@ -299,14 +313,14 @@
         </div>
         <div class="foot-col">
           <h4>Projects</h4>
-          <button type="button" onclick="openCS('uzhavan')">Uzhavan AI</button>
-          <button type="button" onclick="openCS('voice')">Voice accessibility</button>
-          <button type="button" onclick="openCS('sem')">SEM platform</button>
+          <a href="/projects/uzhavan-ai/">Uzhavan AI</a>
+          <a href="/projects/voice-form-accessibility/">Voice accessibility</a>
+          <a href="/projects/sem-automation/">SEM platform</a>
         </div>
         <div class="foot-col">
           <h4>Connect</h4>
           <a href="mailto:hello@sakthivelraja.ai">hello@sakthivelraja.ai</a>
-          <a href="/#work">Work with me</a>
+          <a href="#lead-form">Work with me</a>
           <a href="/ta/" lang="ta" hreflang="ta">தமிழ் பக்கம்</a>
           <a href="/privacy-policy.html">Privacy policy</a>
           <a href="/terms.html">Terms</a>
@@ -321,5 +335,6 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
+<script src="/assets/js/lead.js" defer></script>
 </body>
 </html>

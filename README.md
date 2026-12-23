@@ -11,6 +11,7 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `projects/*/index.html` | Case study pages (Uzhavan AI, voice forms, SEM automation) |
 | `articles/*/index.html` | Articles |
 | `assets/css/site.css` | Shared styles for every English page |
+| `api/lead.php`, `assets/js/lead.js`, `assets/css/lead.css` | Enquiry form, mobile contact bar and lead tracking. Leads are saved to `domains/sakthivelraja.ai/leads/leads.csv` (outside `public_html`) and emailed to hello@sakthivelraja.ai. Set `WHATSAPP` at the top of `lead.js` to show the WhatsApp button |
 | `llms.txt` | Plain-text site summary for AI assistants |
 | `privacy-policy.html`, `terms.html` | Legal pages |
 | `report-*.pdf` | Research report downloads (kept at the root so existing links keep working) |
