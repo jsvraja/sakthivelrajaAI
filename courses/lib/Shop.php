@@ -291,21 +291,54 @@ final class Shop
         $this->mail($this->seller(), 'Course sold: AI Zero to Builder', $body);
     }
 
+    private function from(): string
+    {
+        return $this->setting('MAIL_FROM') ?: 'hello@sakthivelraja.ai';
+    }
+
     private function seller(): string
     {
         return $this->setting('SELLER_EMAIL') ?: 'hello@sakthivelraja.ai';
     }
 
+    /** Sends through Resend when its key is set, because mail from the hosting server may not reach Gmail. */
     private function mail(string $to, string $subject, string $body): bool
     {
-        $from = $this->seller();
+        if ($this->setting('RESEND_API_KEY') !== '' && $this->resendMail($to, $subject, $body)) return true;
+        $from = $this->from();
         $sent = @mail($to, $subject, chunk_split(base64_encode($body)), [
             'From' => "Sakthivel Raja <$from>",
+            'Reply-To' => $this->seller(),
             'MIME-Version' => '1.0',
             'Content-Type' => 'text/plain; charset=utf-8',
             'Content-Transfer-Encoding' => 'base64',
         ], '-f' . $from);
         if (!$sent) error_log("courses: mail to $to was not accepted by the mail server");
         return $sent;
+    }
+
+    private function resendMail(string $to, string $subject, string $body): bool
+    {
+        $ch = curl_init(getenv('COURSE_RESEND_URL') ?: 'https://api.resend.com/emails'); // the tests use a stand-in
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POSTFIELDS => json_encode([
+                'from' => 'Sakthivel Raja <' . $this->from() . '>',
+                'to' => [$to],
+                'reply_to' => $this->seller(),
+                'subject' => $subject,
+                'text' => $body,
+            ], JSON_THROW_ON_ERROR),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $this->setting('RESEND_API_KEY')],
+            CURLOPT_USERAGENT => 'course-shop/1.0',
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_TIMEOUT => 8,
+        ]);
+        $answer = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($status >= 200 && $status < 300) return true;
+        error_log("courses: Resend refused mail to $to: HTTP $status " . substr((string) $answer, 0, 300));
+        return false;
     }
 }

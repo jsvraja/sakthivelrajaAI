@@ -13,6 +13,11 @@ return [
     // buying works only at /courses/ai-zero-to-builder/?test=<this code>.
     'TEST_CODE' => '',
 
-    // Receives a mail for every sale; buyers see it as the sender of their download link.
+    // Resend (https://resend.com) API key with "Sending access". Leave empty to send from the hosting server.
+    // The domain of MAIL_FROM must be verified in Resend.
+    'RESEND_API_KEY' => '',
+    'MAIL_FROM' => 'hello@sakthivelraja.ai',
+
+    // Gets a mail for every sale, and the replies buyers write. Use an inbox that you read.
     'SELLER_EMAIL' => 'hello@sakthivelraja.ai',
 ];
