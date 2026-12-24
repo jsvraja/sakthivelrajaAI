@@ -301,23 +301,34 @@ final class Shop
         return $this->setting('SELLER_EMAIL') ?: 'hello@sakthivelraja.ai';
     }
 
-    /** Sends through Resend when its key is set, because mail from the hosting server may not reach Gmail. */
+    /** Mails the owner about a website enquiry (api/lead.php). Returns how it went out: resend, server or no. */
+    public function mailEnquiry(string $subject, string $body, string $replyTo): string
+    {
+        return $this->deliver($this->seller(), $subject, $body, $replyTo);
+    }
+
     private function mail(string $to, string $subject, string $body): bool
     {
-        if ($this->setting('RESEND_API_KEY') !== '' && $this->resendMail($to, $subject, $body)) return true;
+        return $this->deliver($to, $subject, $body, $this->seller()) !== 'no';
+    }
+
+    /** Sends through Resend when its key is set, because mail from the hosting server may not reach Gmail. */
+    private function deliver(string $to, string $subject, string $body, string $replyTo): string
+    {
+        if ($this->setting('RESEND_API_KEY') !== '' && $this->resendMail($to, $subject, $body, $replyTo)) return 'resend';
         $from = $this->from();
-        $sent = @mail($to, $subject, chunk_split(base64_encode($body)), [
+        $sent = @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), chunk_split(base64_encode($body)), [
             'From' => "Sakthivel Raja <$from>",
-            'Reply-To' => $this->seller(),
+            'Reply-To' => $replyTo ?: $this->seller(),
             'MIME-Version' => '1.0',
             'Content-Type' => 'text/plain; charset=utf-8',
             'Content-Transfer-Encoding' => 'base64',
         ], '-f' . $from);
         if (!$sent) error_log("courses: mail to $to was not accepted by the mail server");
-        return $sent;
+        return $sent ? 'server' : 'no';
     }
 
-    private function resendMail(string $to, string $subject, string $body): bool
+    private function resendMail(string $to, string $subject, string $body, string $replyTo): bool
     {
         $ch = curl_init(getenv('COURSE_RESEND_URL') ?: 'https://api.resend.com/emails'); // the tests use a stand-in
         curl_setopt_array($ch, [
@@ -325,7 +336,7 @@ final class Shop
             CURLOPT_POSTFIELDS => json_encode([
                 'from' => 'Sakthivel Raja <' . $this->from() . '>',
                 'to' => [$to],
-                'reply_to' => $this->seller(),
+                'reply_to' => $replyTo ?: $this->seller(),
                 'subject' => $subject,
                 'text' => $body,
             ], JSON_THROW_ON_ERROR),

@@ -11,6 +11,7 @@ domains/sakthivelraja.ai/
     ├── config.php        <- copy of config.sample.php with the real keys
     ├── files/english.pdf
     ├── files/tamil.pdf
+    ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
     ├── orders/           <- created automatically, one file per order
     └── link-secret.txt   <- created automatically; do not delete, old download links depend on it
 ```

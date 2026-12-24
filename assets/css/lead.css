@@ -1,0 +1,33 @@
+/* Enquiry form (inside .cta-band) and the mobile contact bar. Used by the English and Tamil pages. */
+.cta-band .checks{margin-top:28px}
+.page .cta-band{grid-template-columns:1fr}
+.lead-form{position:relative;background:var(--card);color:var(--ink);border-radius:var(--r);padding:28px;display:grid;gap:16px;scroll-margin-top:100px}
+.lead-form h3{font-size:24px;line-height:1.25}
+.lead-form label{display:grid;gap:6px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+.lead-form input,.lead-form textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #858C87;border-radius:10px;padding:11px 14px;min-height:48px}
+.lead-form textarea{min-height:92px;resize:vertical}
+.lead-form input:focus-visible,.lead-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lead-form [aria-invalid=true]{border-color:#B42318}
+.lead-form .btn{width:100%}
+.lead-form .btn:disabled{opacity:.6;cursor:default}
+.cta-band .lead-form p{color:var(--muted);font-size:13.5px;margin:0}
+.cta-band .lead-form .lead-status{color:#B42318;font-size:14.5px}
+.lead-status:empty{display:none}
+.lead-hp{position:absolute;left:-9999px}
+.lead-done{display:none}
+.lead-form.is-sent>*{display:none}
+.lead-form.is-sent>.lead-done{display:grid;gap:12px;outline:0}
+.cta-band .lead-done p{font-size:16px;color:var(--ink2)}
+.lead-bar{display:none}
+@media(max-width:760px){
+  .lead-form{padding:22px 18px}
+  .lead-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--dark);transition:transform .25s,visibility .25s}
+  .lead-bar .btn{flex:1;padding:10px 12px;font-size:15px;white-space:nowrap}
+  .lead-bar.is-hidden{transform:translateY(100%);visibility:hidden}
+  body{padding-bottom:76px}
+}
+/* Keeps the nine desktop menu links on one line on small laptops. */
+@media(min-width:1081px) and (max-width:1240px){
+  .nav-links{font-size:14px;gap:0}
+  .nav-links a{padding:8px 9px;white-space:nowrap}
+}
