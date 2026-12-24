@@ -1,0 +1,20 @@
+# /courses/api/<route> -> api.php. The paid PDFs, orders and keys are NOT in this folder:
+# they live in course-store/ next to public_html (see README.md), so no web address reaches them.
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^$ /courses/ai-zero-to-builder/ [R=302,L]
+  RewriteRule ^api/([a-z]+)$ api.php?r=$1 [QSA,L]
+  RewriteRule ^(lib|tests)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(config\.sample\.php|.*\.md)$">
+  Require all denied
+</FilesMatch>
+
+# The site-wide policy switches the browser payment feature off; Razorpay's checkout needs it here.
+<IfModule mod_headers.c>
+  Header always set Permissions-Policy "camera=(), geolocation=(), usb=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")"
+</IfModule>

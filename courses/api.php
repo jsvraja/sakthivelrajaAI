@@ -1,0 +1,157 @@
+<?php
+// Course shop. Routes (see .htaccess): config, order, verify, resend, webhook, access, download.
+// A PDF is only ever sent by "download", and only for an order Razorpay itself reports as paid.
+declare(strict_types=1);
+
+require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
+require_once __DIR__ . '/../sem/lib/RateLimit.php';
+require_once __DIR__ . '/lib/Razorpay.php';
+require_once __DIR__ . '/lib/Shop.php';
+
+ini_set('display_errors', '0');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer'); // download links must not leak to other sites
+
+$route = is_string($_GET['r'] ?? null) ? $_GET['r'] : '';
+$isPage = in_array($route, ['access', 'download'], true);
+
+function json(array $body, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($body, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+function page(string $title, string $html, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: text/html; charset=utf-8');
+    $title = htmlspecialchars($title);
+    echo <<<HTML
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>$title | AI Zero to Builder</title>
+      <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
+      <link rel="stylesheet" href="/assets/css/site.css">
+      <link rel="stylesheet" href="/assets/css/course.css">
+    </head>
+    <body>
+    <main class="access">
+      <a href="/courses/ai-zero-to-builder/" class="brand"><span class="brand-mark" aria-hidden="true">S</span>AI Zero to Builder</a>
+      <h1>$title</h1>
+      $html
+      <p class="fine">Need help? Email <a href="mailto:hello@sakthivelraja.ai">hello@sakthivelraja.ai</a></p>
+    </main>
+    </body>
+    </html>
+    HTML;
+    exit;
+}
+
+function post(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') json(['error' => 'Not found.'], 404);
+}
+
+/** One line of text from an array: no control characters, limited length. */
+function text(array $from, string $key, int $max): string
+{
+    $v = is_string($from[$key] ?? null) ? mb_scrub($from[$key], 'UTF-8') : '';
+    return mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v)), 0, $max);
+}
+
+function email(array $in): string
+{
+    $email = text($in, 'email', 150);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new UserError('Please enter a valid email address.', 422);
+    return $email;
+}
+
+try {
+    $shop = new Shop(getenv('COURSE_STORE') ?: dirname((string) realpath(__DIR__), 2) . '/course-store');
+    $raw = (string) file_get_contents('php://input');
+    $in = json_decode($raw, true);
+    $in = is_array($in) ? $in : [];
+
+    switch ($route) {
+        case 'config':
+            $offers = $shop->offers(text($_GET, 'test', 100));
+            json(['open' => $offers !== [], 'test' => $offers !== [] && $shop->testMode(), 'offers' => (object) $offers]);
+
+        case 'order':
+            post();
+            RateLimit::hit('course-order', 60);
+            $name = text($in, 'name', 100);
+            if ($name === '') throw new UserError('Please enter your name.', 422);
+            $order = $shop->createOrder(text($in, 'product', 10), $name, email($in), text($in, 'test', 100));
+            json(['order_id' => $order['id'], 'amount' => $order['amount'], 'product' => Shop::PRODUCTS[$order['product']]['label'], 'key_id' => $shop->setting('RAZORPAY_KEY_ID')]);
+
+        case 'verify':
+            post();
+            RateLimit::hit('course-verify', 120);
+            $id = text($in, 'order_id', 60);
+            $order = $shop->order($id);
+            if (!$order || !$shop->validCheckout($id, text($in, 'payment_id', 60), text($in, 'signature', 128))) {
+                throw new UserError('We could not confirm this payment.', 403);
+            }
+            $order = $shop->sync($order);
+            json($order['status'] === 'paid' ? ['paid' => true, 'url' => $shop->accessUrl($order)] : ['paid' => false]);
+
+        case 'resend':
+            post();
+            RateLimit::hit('course-resend', 10);
+            $shop->resend(email($in));
+            json(['ok' => true]); // same answer either way, so nobody can test who bought
+
+        case 'webhook':
+            post();
+            if (!$shop->validWebhook($raw, (string) ($_SERVER['HTTP_X_RAZORPAY_SIGNATURE'] ?? ''))) json(['error' => 'Bad signature.'], 400);
+            $id = $in['payload']['payment']['entity']['order_id'] ?? '';
+            $order = is_string($id) && str_starts_with($id, 'order_') ? $shop->order($id) : null;
+            if ($order) $shop->sync($order); // other payments on the same Razorpay account are ignored
+            json(['ok' => true]);
+
+        case 'access':
+            $order = $shop->paidOrder(text($_GET, 'order', 60), text($_GET, 'key', 64));
+            $links = '';
+            foreach (Shop::PRODUCTS[$order['product']]['files'] as $f) {
+                $href = htmlspecialchars('/courses/api/download?' . http_build_query(['order' => $order['id'], 'key' => $shop->token($order), 'file' => $f]));
+                $links .= "<a class=\"btn btn-solid\" href=\"$href\">Download " . Shop::FILES[$f]['label'] . '</a>';
+            }
+            $email = htmlspecialchars($order['email']);
+            $note = $order['emailed']
+                ? "<p>We also sent this page's link to <strong>$email</strong>. If you don't see it, check your spam folder.</p>"
+                : '<p>Please bookmark this page now, so you can download the PDF again later.</p>';
+            page('Payment received. Your course is ready.', "<div class=\"access-links\">$links</div>$note<p class=\"fine\">Payment ID: " . htmlspecialchars((string) $order['payment_id']) . '</p>');
+
+        case 'download':
+            $order = $shop->paidOrder(text($_GET, 'order', 60), text($_GET, 'key', 64));
+            $file = text($_GET, 'file', 5);
+            if (!$shop->allows($order, $file)) throw new UserError('This edition is not part of your order.', 403);
+            $path = $shop->pdf($file);
+            if (!is_readable($path)) throw new RuntimeException("Missing course file $path");
+            $head = ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD';
+            if (!$head) $shop->countDownload($order, $file);
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: attachment; filename="' . Shop::FILES[$file]['name'] . '"');
+            header('Content-Length: ' . filesize($path));
+            while (ob_get_level()) ob_end_clean();
+            if (!$head) readfile($path);
+            exit;
+
+        default:
+            json(['error' => 'Not found.'], 404);
+    }
+} catch (UserError $e) {
+    $isPage ? page('Download not available', '<p>' . htmlspecialchars($e->getMessage()) . '</p>', $e->status) : json(['error' => $e->getMessage()], $e->status);
+} catch (Throwable $e) {
+    error_log('courses: ' . $e->getMessage());
+    $message = 'Something went wrong on our side. If you have already paid, your money is safe: email hello@sakthivelraja.ai and we will send your course.';
+    $isPage ? page('Please try again', "<p>$message</p>", 500) : json(['error' => $message], 500);
+}

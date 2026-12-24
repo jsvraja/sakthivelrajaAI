@@ -1,0 +1,175 @@
+<?php
+// php courses/tests/run.php : full purchase flow over HTTP against a stand-in for Razorpay.
+// Set COURSE_BASE to test through a real Apache (so .htaccess is included); it must share COURSE_STORE etc.
+declare(strict_types=1);
+require_once __DIR__ . '/../../sem/lib/Http.php';
+require_once __DIR__ . '/../lib/Razorpay.php';
+require_once __DIR__ . '/../lib/Shop.php';
+
+$tmp = sys_get_temp_dir() . '/course-test-' . getmypid();
+$store = getenv('COURSE_STORE') ?: "$tmp/store";
+$fake = getenv('FAKE_DIR') ?: "$tmp/fake";
+$mail = getenv('MAIL_FILE') ?: "$tmp/mail.txt";
+foreach ([$tmp, $store, "$store/files", $fake] as $d) if (!is_dir($d)) mkdir($d, 0777, true);
+$base = getenv('COURSE_BASE') ?: '';
+$procs = [];
+if ($base === '') {
+    file_put_contents("$tmp/sendmail.sh", "#!/bin/sh\ncat >> '$mail'\n");
+    chmod("$tmp/sendmail.sh", 0755);
+    $env = ['COURSE_STORE' => $store, 'FAKE_DIR' => $fake, 'COURSE_RAZORPAY_URL' => 'http://127.0.0.1:8198', 'TMPDIR' => $tmp] + getenv();
+    $php = [PHP_BINARY, '-d', "sendmail_path=$tmp/sendmail.sh"];
+    $log = ['file', "$tmp/server.log", 'a'];
+    $procs[] = proc_open([...$php, '-S', '127.0.0.1:8198', __DIR__ . '/fake-razorpay.php'], [1 => $log, 2 => $log], $p1, null, $env);
+    $procs[] = proc_open([...$php, '-S', '127.0.0.1:8199', '-t', dirname(__DIR__, 2), __DIR__ . '/dev-router.php'], [1 => $log, 2 => $log], $p2, null, $env);
+    $base = 'http://127.0.0.1:8199';
+    usleep(600000);
+}
+register_shutdown_function(function () use ($procs) { foreach ($procs as $p) proc_terminate($p); });
+
+$failed = 0;
+function check(string $what, bool $ok): void
+{
+    global $failed;
+    echo ($ok ? 'ok    ' : 'FAIL  ') . $what . "\n";
+    if (!$ok) $failed++;
+}
+function http(string $path, $body = null, array $headers = []): array
+{
+    global $base;
+    $ch = curl_init($base . $path);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_PROXY => '']);
+    if ($body !== null) curl_setopt_array($ch, [CURLOPT_POSTFIELDS => is_string($body) ? $body : json_encode($body), CURLOPT_HTTPHEADER => ['Content-Type: application/json', ...$headers]]);
+    $raw = (string) curl_exec($ch);
+    $n = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $text = substr($raw, $n);
+    return ['status' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'head' => substr($raw, 0, $n), 'body' => $text, 'json' => json_decode($text, true)];
+}
+function config(string $key = 'rzp_live_x'): void
+{
+    global $store;
+    file_put_contents("$store/config.php", '<?php return ' . var_export(['RAZORPAY_KEY_ID' => $key, 'RAZORPAY_KEY_SECRET' => 'test-key-secret',
+        'RAZORPAY_WEBHOOK_SECRET' => 'hook-secret', 'TEST_CODE' => 'letmein'], true) . ';');
+    if (function_exists('opcache_invalidate')) opcache_invalidate("$store/config.php", true);
+    sleep(3); // longer than PHP's file cache, so the server sees the new config
+}
+function buy(string $product, string $email = 'buyer@example.com', array $more = []): array
+{
+    return http('/courses/api/order', ['product' => $product, 'name' => 'Test Buyer', 'email' => $email] + $more);
+}
+function payments(string $order, array ...$items): void
+{
+    global $fake;
+    file_put_contents("$fake/$order.json", json_encode($items));
+}
+function pay(string $order, int $amount, string $status = 'captured', string $currency = 'INR'): array
+{
+    return ['id' => 'pay_' . substr($order, 6), 'order_id' => $order, 'amount' => $amount, 'currency' => $currency, 'status' => $status];
+}
+function verify(string $order, ?string $signature = null): array
+{
+    $pay = 'pay_' . substr($order, 6);
+    return http('/courses/api/verify', ['order_id' => $order, 'payment_id' => $pay, 'signature' => $signature ?? hash_hmac('sha256', "$order|$pay", 'test-key-secret')]);
+}
+function hook(string $order, ?string $signature = null): array
+{
+    $body = json_encode(['event' => 'payment.captured', 'payload' => ['payment' => ['entity' => ['order_id' => $order]]]]);
+    return http('/courses/api/webhook', $body, ['X-Razorpay-Signature: ' . ($signature ?? hash_hmac('sha256', $body, 'hook-secret'))]);
+}
+function mails(string $to): int
+{
+    global $mail;
+    clearstatcache();
+    return is_file($mail) ? substr_count((string) file_get_contents($mail), "To: $to") : 0;
+}
+
+foreach (['ai-zero-to-builder/index.html', 'ai-zero-to-builder/ta/index.html'] as $f) {
+    $html = file_get_contents(__DIR__ . "/../$f");
+    preg_match_all('/name="product" value="(\w+)" data-price="(\d+)"/', $html, $m);
+    $want = array_map(fn($p) => (string) $p[Shop::LAUNCH_OFFER ? 'launch' : 'regular'], Shop::PRODUCTS);
+    check("$f shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
+}
+
+$c = http('/courses/api/config');
+check('without config the shop is closed', $c['status'] === 200 && $c['json']['open'] === false);
+check('without config an order is refused', buy('en')['status'] === 409);
+
+config();
+check('without the PDFs the shop stays closed', http('/courses/api/config')['json']['open'] === false);
+file_put_contents("$store/files/english.pdf", "%PDF-english\n" . str_repeat('e', 5000));
+file_put_contents("$store/files/tamil.pdf", "%PDF-tamil\n" . str_repeat('t', 5000));
+check('with keys and PDFs it opens at 149 / 149 / 199', http('/courses/api/config')['json']['offers'] === ['ta' => 149, 'en' => 149, 'both' => 199]);
+
+check('bad email refused', buy('en', 'nope')['status'] === 422);
+check('unknown product refused', buy('free')['status'] === 409);
+$o = buy('en', more: ['amount' => 1]);
+$id = $o['json']['order_id'] ?? '';
+check('the server sets the price, not the browser', $o['json']['amount'] === 14900);
+check('order response holds no secret and no link', !preg_match('/secret|access|download/', $o['body']));
+
+$bad = http("/courses/api/download?order=$id&key=" . str_repeat('0', 64) . '&file=en');
+check('unpaid: guessed link refused', $bad['status'] === 403 && !str_contains($bad['body'], '%PDF'));
+$shop = new Shop($store);
+$key = $shop->token($shop->order($id));
+$link = "/courses/api/download?order=$id&key=$key&file=en";
+check('unpaid: even a correctly signed link is refused', http($link)['status'] === 403);
+check('forged signature refused', verify($id, str_repeat('a', 64))['status'] === 403);
+check('valid signature but no payment at Razorpay: not paid', verify($id)['json'] === ['paid' => false]);
+payments($id, pay($id, 14900, 'failed'));
+check('failed payment: not paid', verify($id)['json'] === ['paid' => false]);
+payments($id, pay($id, 100));
+check('too small a payment: not paid', verify($id)['json'] === ['paid' => false]);
+payments($id, pay($id, 14900, 'captured', 'USD'));
+check('wrong currency: not paid', verify($id)['json'] === ['paid' => false]);
+check('still locked after all that', http($link)['status'] === 403);
+
+payments($id, pay($id, 14900, 'authorized'));
+$v = verify($id);
+check('authorized payment is captured and accepted', ($v['json']['paid'] ?? false) === true);
+check('access page opens and lists only the bought edition', ($p = http($v['json']['url']))['status'] === 200 && str_contains($p['body'], 'Download English PDF') && !str_contains($p['body'], 'Tamil PDF'));
+$d = http($link);
+check('paid: PDF arrives whole', $d['status'] === 200 && $d['body'] === file_get_contents("$store/files/english.pdf"));
+check('PDF is an uncached attachment', str_contains($d['head'], 'attachment; filename="AI-Zero-to-Builder-English.pdf"') && str_contains($d['head'], 'no-store'));
+check('the other edition stays locked', http(str_replace('file=en', 'file=ta', $link))['status'] === 403);
+check('file names cannot be injected', http(str_replace('file=en', 'file=../', $link))['status'] === 403);
+check('one mail to the buyer, one to the seller', mails('buyer@example.com') === 1 && mails('hello@sakthivelraja.ai') === 1);
+verify($id);
+hook($id);
+check('repeated confirmations send no second mail', mails('buyer@example.com') === 1);
+
+$id2 = buy('both', 'closed@example.com')['json']['order_id'];
+payments($id2, pay($id2, 19900));
+check('webhook with a wrong signature refused', hook($id2, 'nope')['status'] === 400 && $shop->order($id2)['status'] === 'created');
+check('browser closed: webhook marks it paid and mails the link', hook($id2)['status'] === 200 && $shop->order($id2)['status'] === 'paid' && mails('closed@example.com') === 1);
+check('webhook for an unknown order is ignored', hook('order_unknown123')['status'] === 200);
+$k2 = $shop->token($shop->order($id2));
+check('combo opens both files', http("/courses/api/download?order=$id2&key=$k2&file=en")['status'] === 200 && http("/courses/api/download?order=$id2&key=$k2&file=ta")['status'] === 200);
+check('a link for one order does not open another', http("/courses/api/download?order=$id2&key=$key&file=en")['status'] === 403);
+
+http('/courses/api/resend', ['email' => 'CLOSED@example.com']);
+check('"Already paid?" mails the link again', mails('closed@example.com') === 2);
+check('and says the same for strangers', http('/courses/api/resend', ['email' => 'x@example.com'])['json'] === ['ok' => true] && mails('x@example.com') === 0);
+$id3 = buy('ta', 'late@example.com')['json']['order_id'];
+payments($id3, pay($id3, 14900));
+http('/courses/api/resend', ['email' => 'late@example.com']);
+check('"Already paid?" finds a payment every other step missed', mails('late@example.com') === 1);
+
+for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
+check('download limit holds', $last['status'] === 429);
+
+payments($id2, pay($id2, 19900, 'refunded'));
+hook($id2);
+check('a refund closes the link', http("/courses/api/download?order=$id2&key=$k2&file=en")['status'] === 403);
+
+config('rzp_test_x');
+check('test keys: closed to the public', http('/courses/api/config')['json']['open'] === false && buy('en')['status'] === 409);
+check('test keys: open with the code', http('/courses/api/config?test=letmein')['json']['test'] === true);
+$id4 = buy('en', 'tester@example.com', ['test' => 'letmein'])['json']['order_id'];
+payments($id4, pay($id4, 14900));
+$url = verify($id4)['json']['url'];
+check('test purchase opens during testing', http($url)['status'] === 200);
+config();
+check('test purchase stops working once live', http($url)['status'] === 403);
+
+foreach (['config.sample.php', 'lib/Shop.php', 'tests/run.php', 'README.md'] as $f) check("$f is not served", http("/courses/$f")['status'] === 403);
+echo $failed ? "\n$failed FAILED\n" : "\nAll passed\n";
+exit($failed ? 1 : 0);

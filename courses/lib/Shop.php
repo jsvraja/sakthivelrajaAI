@@ -1,0 +1,303 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Orders and paid downloads. Everything private sits in one folder next to public_html:
+ *   course-store/config.php       Razorpay keys
+ *   course-store/files/*.pdf      the paid PDFs
+ *   course-store/orders/*.json    one file per order
+ *   course-store/link-secret.txt  signs download links (created automatically)
+ */
+final class Shop
+{
+    public const FILES = [
+        'en' => ['label' => 'English PDF', 'file' => 'english.pdf', 'name' => 'AI-Zero-to-Builder-English.pdf'],
+        'ta' => ['label' => 'Tamil PDF', 'file' => 'tamil.pdf', 'name' => 'AI-Zero-to-Builder-Tamil.pdf'],
+    ];
+    // Prices in rupees. The same numbers are printed on the two course pages; tests/run.php checks they match.
+    public const PRODUCTS = [
+        'ta' => ['label' => 'Tamil edition', 'files' => ['ta'], 'launch' => 149, 'regular' => 249],
+        'en' => ['label' => 'English edition', 'files' => ['en'], 'launch' => 149, 'regular' => 249],
+        'both' => ['label' => 'Tamil + English combo', 'files' => ['ta', 'en'], 'launch' => 199, 'regular' => 349],
+    ];
+    public const LAUNCH_OFFER = true; // false = charge the regular price
+    public const MAX_DOWNLOADS = 20; // per file and order
+
+    private array $config;
+    private ?Razorpay $api = null;
+
+    public function __construct(private string $dir)
+    {
+        $file = "$dir/config.php";
+        $this->config = is_file($file) ? (array) (include $file) : [];
+    }
+
+    public function setting(string $key): string
+    {
+        return trim((string) ($this->config[$key] ?? ''));
+    }
+
+    public function testMode(): bool
+    {
+        return !str_starts_with($this->setting('RAZORPAY_KEY_ID'), 'rzp_live_');
+    }
+
+    /** Test payments cost nothing, so with test keys only someone who knows the test code may buy. */
+    private function mayBuy(string $testCode): bool
+    {
+        $code = $this->setting('TEST_CODE');
+        return !$this->testMode() || ($code !== '' && hash_equals($code, $testCode));
+    }
+
+    /** @return array<string,int> product => price in rupees, only what can really be sold right now */
+    public function offers(string $testCode = ''): array
+    {
+        if ($this->setting('RAZORPAY_KEY_ID') === '' || $this->setting('RAZORPAY_KEY_SECRET') === '' || !$this->mayBuy($testCode)) return [];
+        $offers = [];
+        foreach (self::PRODUCTS as $id => $product) {
+            foreach ($product['files'] as $f) if (!is_readable($this->pdf($f))) continue 2;
+            $offers[$id] = $product[self::LAUNCH_OFFER ? 'launch' : 'regular'];
+        }
+        return $offers;
+    }
+
+    public function pdf(string $file): string
+    {
+        return $this->dir . '/files/' . self::FILES[$file]['file'];
+    }
+
+    private function api(): Razorpay
+    {
+        return $this->api ??= new Razorpay(
+            $this->setting('RAZORPAY_KEY_ID'),
+            $this->setting('RAZORPAY_KEY_SECRET'),
+            getenv('COURSE_RAZORPAY_URL') ?: 'https://api.razorpay.com/v1', // the tests point this at a stand-in
+        );
+    }
+
+    // ---------------------------------------------------------------- orders
+
+    public function createOrder(string $product, string $name, string $email, string $testCode): array
+    {
+        $price = $this->offers($testCode)[$product] ?? null;
+        if ($price === null) throw new UserError('This edition is not on sale right now.', 409);
+        $this->linkSecret(); // fail now, not after the buyer has paid, if the folder is not writable
+        $amount = $price * 100;
+        $remote = $this->api()->createOrder($amount, ['product' => "AI Zero to Builder, $product", 'email' => $email]);
+        $order = [
+            'id' => (string) $remote['id'],
+            'product' => $product,
+            'amount' => $amount,
+            'name' => $name,
+            'email' => $email,
+            'test' => $this->testMode(),
+            'status' => 'created', // created -> paid -> refunded
+            'payment_id' => null,
+            'created_at' => date('c'),
+            'paid_at' => null,
+            'emailed' => false,
+            'downloads' => [],
+        ];
+        $path = $this->orderPath($order['id']);
+        if (!is_dir(dirname($path))) @mkdir(dirname($path), 0700, true);
+        if (@file_put_contents($path, json_encode($order, JSON_PRETTY_PRINT), LOCK_EX) === false) {
+            throw new RuntimeException("Cannot write $path");
+        }
+        return $order;
+    }
+
+    private function orderPath(string $id): string
+    {
+        if (!preg_match('/^order_[A-Za-z0-9]{6,40}$/', $id)) throw new UserError('Order not found.', 404);
+        return $this->dir . "/orders/$id.json";
+    }
+
+    public function order(string $id): ?array
+    {
+        $path = $this->orderPath($id);
+        if (!is_file($path)) return null;
+        $fh = fopen($path, 'r');
+        flock($fh, LOCK_SH);
+        $order = json_decode((string) stream_get_contents($fh), true);
+        fclose($fh);
+        return is_array($order) ? $order : null;
+    }
+
+    /** Changes an order under a lock. $change gets the latest copy and returns the new one. */
+    private function update(string $id, callable $change): array
+    {
+        $fh = fopen($this->orderPath($id), 'r+');
+        if (!$fh) throw new RuntimeException("Cannot open order $id");
+        flock($fh, LOCK_EX);
+        $order = json_decode((string) stream_get_contents($fh), true);
+        if (!is_array($order)) throw new RuntimeException("Order $id is unreadable");
+        $order = $change($order);
+        $json = json_encode($order, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        rewind($fh);
+        fwrite($fh, $json);
+        ftruncate($fh, strlen($json));
+        fclose($fh);
+        return $order;
+    }
+
+    // --------------------------------------------------------------- payment
+
+    /** Checks the signature Razorpay's checkout hands to the browser after a payment. */
+    public function validCheckout(string $orderId, string $paymentId, string $signature): bool
+    {
+        return hash_equals(hash_hmac('sha256', "$orderId|$paymentId", $this->setting('RAZORPAY_KEY_SECRET')), $signature);
+    }
+
+    public function validWebhook(string $rawBody, string $signature): bool
+    {
+        $secret = $this->setting('RAZORPAY_WEBHOOK_SECRET');
+        return $secret !== '' && hash_equals(hash_hmac('sha256', $rawBody, $secret), $signature);
+    }
+
+    /**
+     * Asks Razorpay what really happened to an order and stores the answer. This is the only place
+     * an order becomes paid (or refunded); the browser and the webhook only say "look again".
+     */
+    public function sync(array $order): array
+    {
+        if ($order['test'] !== $this->testMode()) return $order; // made with the other set of keys
+        $captured = $refunded = null;
+        foreach ($this->api()->payments($order['id']) as $p) {
+            if ((int) ($p['amount'] ?? 0) < $order['amount'] || ($p['currency'] ?? '') !== 'INR') continue;
+            if ($p['status'] === 'authorized') $p = $this->api()->capture($p['id'], (int) $p['amount']);
+            if ($p['status'] === 'captured') $captured = $p['id'];
+            if ($p['status'] === 'refunded') $refunded = $p['id'];
+        }
+        $status = $captured ? 'paid' : ($refunded ? 'refunded' : $order['status']);
+        if ($status === $order['status']) return $order;
+
+        $newlyPaid = false;
+        $order = $this->update($order['id'], function (array $o) use ($status, $captured, $refunded, &$newlyPaid) {
+            $newlyPaid = $status === 'paid' && $o['paid_at'] === null; // true for one caller only
+            if ($newlyPaid) $o['paid_at'] = date('c');
+            $o['status'] = $status;
+            $o['payment_id'] = $captured ?? $refunded;
+            return $o;
+        });
+        if ($newlyPaid) {
+            $sent = $this->mailLink($order);
+            $this->mailSeller($order);
+            $order = $this->update($order['id'], fn(array $o) => ['emailed' => $sent] + $o);
+        }
+        return $order;
+    }
+
+    // -------------------------------------------------------------- download
+
+    private function linkSecret(): string
+    {
+        $path = $this->dir . '/link-secret.txt';
+        $fh = @fopen($path, 'c+');
+        if (!$fh) throw new RuntimeException("Cannot write $path");
+        flock($fh, LOCK_EX);
+        $secret = trim((string) stream_get_contents($fh));
+        if (strlen($secret) < 64) {
+            $secret = bin2hex(random_bytes(32));
+            rewind($fh);
+            fwrite($fh, $secret);
+            fflush($fh);
+            @chmod($path, 0600);
+        }
+        fclose($fh);
+        return $secret;
+    }
+
+    public function token(array $order): string
+    {
+        return hash_hmac('sha256', 'download|' . $order['id'], $this->linkSecret());
+    }
+
+    public function accessUrl(array $order): string
+    {
+        return '/courses/api/access?' . http_build_query(['order' => $order['id'], 'key' => $this->token($order)]);
+    }
+
+    /** The paid order behind a download link, or a UserError saying why it does not open. */
+    public function paidOrder(string $id, string $key): array
+    {
+        $order = $this->order($id);
+        if (!$order || !hash_equals($this->token($order), $key)) throw new UserError('This download link is not valid.', 403);
+        if ($order['status'] === 'refunded') throw new UserError('This order was refunded, so the download is closed.', 403);
+        if ($order['status'] !== 'paid' || ($order['test'] && !$this->testMode())) {
+            throw new UserError('This order has not been paid.', 403);
+        }
+        return $order;
+    }
+
+    public function allows(array $order, string $file): bool
+    {
+        return in_array($file, self::PRODUCTS[$order['product']]['files'], true);
+    }
+
+    public function countDownload(array $order, string $file): void
+    {
+        $this->update($order['id'], function (array $o) use ($file) {
+            $n = $o['downloads'][$file] ?? 0;
+            if ($n >= self::MAX_DOWNLOADS) {
+                throw new UserError('This link has reached its download limit. Please email us and we will help.', 429);
+            }
+            $o['downloads'][$file] = $n + 1;
+            return $o;
+        });
+    }
+
+    // ----------------------------------------------------------------- email
+
+    /** Mails the link again for every paid order of this address, checking recent unpaid ones first. */
+    public function resend(string $email): void
+    {
+        $checks = 5;
+        foreach (array_reverse(glob($this->dir . '/orders/order_*.json') ?: []) as $path) {
+            $order = $this->order(basename($path, '.json'));
+            if (!$order || strcasecmp($order['email'], $email) !== 0) continue;
+            if ($order['status'] === 'created' && strtotime($order['created_at']) > time() - 30 * 86400 && $checks-- > 0) {
+                $this->sync($order); // paid but the browser closed: this also sends the first mail
+                continue;
+            }
+            if ($order['status'] === 'paid' && $order['test'] === $this->testMode()) $this->mailLink($order);
+        }
+    }
+
+    private function mailLink(array $order): bool
+    {
+        $body = "Hi {$order['name']},\n\n"
+            . 'Thank you for buying AI Zero to Builder (' . self::PRODUCTS[$order['product']]['label'] . ").\n\n"
+            . "Your download page:\nhttps://sakthivelraja.ai" . $this->accessUrl($order) . "\n\n"
+            . "This link is yours alone, so please do not forward it. Keep this mail in case you need the PDF again.\n"
+            . "Payment ID: {$order['payment_id']}\n\n"
+            . "Any trouble? Just reply to this mail.\n\nSakthivel Raja\nsakthivelraja.ai\n";
+        return $this->mail($order['email'], 'Your download: AI Zero to Builder', $body);
+    }
+
+    private function mailSeller(array $order): void
+    {
+        $body = ($order['test'] ? "TEST PAYMENT, no real money.\n\n" : '')
+            . 'Edition: ' . self::PRODUCTS[$order['product']]['label'] . "\n"
+            . 'Amount: Rs. ' . $order['amount'] / 100 . "\n"
+            . "Buyer: {$order['name']} <{$order['email']}>\nPayment ID: {$order['payment_id']}\nOrder ID: {$order['id']}\n";
+        $this->mail($this->seller(), 'Course sold: AI Zero to Builder', $body);
+    }
+
+    private function seller(): string
+    {
+        return $this->setting('SELLER_EMAIL') ?: 'hello@sakthivelraja.ai';
+    }
+
+    private function mail(string $to, string $subject, string $body): bool
+    {
+        $from = $this->seller();
+        $sent = @mail($to, $subject, chunk_split(base64_encode($body)), [
+            'From' => "Sakthivel Raja <$from>",
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Transfer-Encoding' => 'base64',
+        ], '-f' . $from);
+        if (!$sent) error_log("courses: mail to $to was not accepted by the mail server");
+        return $sent;
+    }
+}

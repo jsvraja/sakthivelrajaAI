@@ -1,0 +1,43 @@
+# Course shop: AI Zero to Builder
+
+Sales pages: `ai-zero-to-builder/` (English) and `ai-zero-to-builder/ta/` (Tamil). `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
+
+**This repository is public. Never commit the paid PDFs or any key.** They live on the server in a folder next to `public_html`, which no web address can reach:
+
+```
+domains/sakthivelraja.ai/
+├── public_html/          <- this repository
+└── course-store/         <- create by hand, once
+    ├── config.php        <- copy of config.sample.php with the real keys
+    ├── files/english.pdf
+    ├── files/tamil.pdf
+    ├── orders/           <- created automatically, one file per order
+    └── link-secret.txt   <- created automatically; do not delete, old download links depend on it
+```
+
+Until the config and PDFs are in place, the page shows the prices with "Sales open soon".
+
+## Setup
+
+1. In DirectAdmin's File Manager, open `domains/sakthivelraja.ai/`, create `course-store`, and inside it `files`.
+2. Upload the two PDFs into `files` as `english.pdf` and `tamil.pdf`.
+3. Create `course-store/config.php` from `config.sample.php` and paste in the Razorpay **test** keys. Choose a hard-to-guess `TEST_CODE`.
+4. In Razorpay, under Account & Settings → Webhooks, add `https://sakthivelraja.ai/courses/api/webhook` with the events `payment.authorized`, `payment.captured`, `order.paid` and `refund.processed`. Use the same secret as `RAZORPAY_WEBHOOK_SECRET`.
+5. Open `/courses/ai-zero-to-builder/?test=YOUR_CODE` and make a test payment. Check the download and both emails.
+6. Replace the test keys with the live ones (`rzp_live_...`) and add the webhook again in live mode. Sales are now open to everyone.
+
+## How a sale works
+
+1. The server creates the Razorpay order, so the browser cannot change the price.
+2. After payment, the browser's signature is checked, then the server asks Razorpay whether the money was captured. Only that answer marks the order paid.
+3. The buyer gets a private, signed download page, also sent by email. Each file can be downloaded 20 times per order.
+4. If the buyer closes the browser early, the webhook does step 2 and the email still goes out.
+5. A full refund in Razorpay closes the download link.
+
+## Changing prices
+
+Prices are in `PRODUCTS` in `lib/Shop.php` and printed on both course pages (the options, the "from" price and the JSON-LD), the two home pages and `llms.txt`. To end the launch offer, set `LAUNCH_OFFER` to `false` and change the pages to the regular prices. `php tests/run.php` fails if the options on the course pages differ from what is charged.
+
+## Tests
+
+`php courses/tests/run.php` runs the whole flow against a stand-in for Razorpay, with no network or real keys.

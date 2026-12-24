@@ -12,6 +12,18 @@
     <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/ta/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/" />
   </url>
+  <url>
+    <loc>https://sakthivelraja.ai/courses/ai-zero-to-builder/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
+  </url>
+  <url>
+    <loc>https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
+  </url>
   <url><loc>https://sakthivelraja.ai/projects/uzhavan-ai/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://sakthivelraja.ai/projects/voice-form-accessibility/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://sakthivelraja.ai/projects/sem-automation/</loc><lastmod>2026-12-08</lastmod></url>
@@ -22,4 +34,5 @@
   <url><loc>https://sakthivelraja.ai/report-truth-engine.pdf</loc></url>
   <url><loc>https://sakthivelraja.ai/privacy-policy.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://sakthivelraja.ai/terms.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://sakthivelraja.ai/refund-policy.html</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>
