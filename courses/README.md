@@ -26,6 +26,10 @@ Until the config and PDFs are in place, the page shows the prices with "Sales op
 5. Open `/courses/ai-zero-to-builder/?test=YOUR_CODE` and make a test payment. Check the download and both emails.
 6. Replace the test keys with the live ones (`rzp_live_...`) and add the webhook again in live mode. Sales are now open to everyone.
 
+## Emails
+
+With `RESEND_API_KEY` set in `course-store/config.php`, mail goes through Resend; if Resend refuses it, or no key is set, the hosting server sends it. In Resend the domain must show **Verified**, which needs every DNS record listed there, including the `send` TXT record. Refusals are written to the PHP error log.
+
 ## How a sale works
 
 1. The server creates the Razorpay order, so the browser cannot change the price.
