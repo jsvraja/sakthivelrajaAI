@@ -16,11 +16,30 @@ function toast(msg, err = false) {
   toast._t = setTimeout(() => (t.className = "toast"), err ? 6000 : 2600);
 }
 
+// Read-only routes that are safe to send again when the connection drops. Saving clients and AI
+// calls are left out: the first try may have gone through.
+const RETRY = /^api\/(seo\/(audit|weight|merge)|tools\/status)$/;
+
+/** fetch, with a second try on a dropped connection and a clear message instead of "Failed to fetch". */
+async function send(path, opts) {
+  for (let tries = RETRY.test(path) ? 2 : 1; ; ) {
+    try {
+      return await fetch(path, opts);
+    } catch (e) {
+      if (--tries > 0) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      throw new Error(`Lost the connection to Thedal (${path.replace("api/", "")}). Check your internet and try again.`);
+    }
+  }
+}
+
 async function api(path, body, { raw = false } = {}) {
   const headers = { "content-type": "application/json" };
   const key = localStorage.getItem("thedal.key");
   if (key) headers["x-access-key"] = key;
-  const res = await fetch(path, { method: "POST", headers, body: JSON.stringify(body || {}) });
+  const res = await send(path, { method: "POST", headers, body: JSON.stringify(body || {}) });
   if (res.status === 401) {
     const k = prompt("This tool is private. Enter the access key:");
     if (k) {
@@ -154,12 +173,18 @@ $("#seo-form").addEventListener("submit", async (e) => {
     const one = (strategy) => api("api/seo/pagespeed", { url: state.audit.finalUrl, strategy }).catch((e) => ({ ok: false, strategy, error: e.message }));
     const ps = $("#seo-ps").checked;
     const [mobile, desktop, weight] = await Promise.all([ps ? one("mobile") : null, ps ? one("desktop") : null, api("api/seo/weight", { resources: state.audit.page.resources || {} }).catch(() => null)]);
-    state.audit = await api("api/seo/merge", { audit: state.audit, mobile, desktop, weight });
+    // If only this last step fails, still show the scan that is already done.
+    let mergeError = null;
+    state.audit = await api("api/seo/merge", { audit: state.audit, mobile, desktop, weight }).catch((e) => {
+      mergeError = e.message;
+      return state.audit;
+    });
     state.advice = null;
     state.serpOverride = {};
     renderAudit();
     save("audit", state.audit.page.host + new URL(state.audit.finalUrl).pathname, { audit: state.audit });
     onAuditDone();
+    if (mergeError) toast("Speed and page weight couldn't be added: " + mergeError, true);
   } catch (err) {
     toast(err.message, true);
   } finally {

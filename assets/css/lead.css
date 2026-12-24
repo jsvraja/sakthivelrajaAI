@@ -26,3 +26,8 @@
   .lead-bar.is-hidden{transform:translateY(100%);visibility:hidden}
   body{padding-bottom:76px}
 }
+/* Keeps the nine desktop menu links on one line on small laptops. */
+@media(min-width:1081px) and (max-width:1240px){
+  .nav-links{font-size:14px;gap:0}
+  .nav-links a{padding:8px 9px;white-space:nowrap}
+}

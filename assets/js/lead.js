@@ -76,7 +76,9 @@
         .then(function (r) {
           if (!r.ok) return showError(T[r.field] || T.fail, r.field);
           form.classList.add('is-sent');
-          form.querySelector('.lead-done').focus();
+          form.querySelector('.lead-done').focus({ preventScroll: true });
+          // The form just got much shorter, so bring the thank-you message back into view.
+          requestAnimationFrame(function () { form.scrollIntoView({ block: 'center' }); });
           track('generate_lead', { form_page: location.pathname, lead_source: src });
         })
         .catch(function () { showError(T.fail); })
