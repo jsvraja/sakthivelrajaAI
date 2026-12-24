@@ -11,8 +11,9 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `projects/*/index.html` | Case study pages (Uzhavan AI, voice forms, SEM automation) |
 | `articles/*/index.html` | Articles |
 | `assets/css/site.css` | Shared styles for every English page |
+| `courses/` | Course sales pages (English, Tamil) and the PHP that takes payment and hands out the paid PDFs; see `courses/README.md` |
 | `llms.txt` | Plain-text site summary for AI assistants |
-| `privacy-policy.html`, `terms.html` | Legal pages |
+| `privacy-policy.html`, `terms.html`, `refund-policy.html` | Legal pages |
 | `report-*.pdf` | Research report downloads (kept at the root so existing links keep working) |
 | `assets/icons/` | Favicons and app icons |
 | `assets/images/` | Photos used on the site (portrait) |
