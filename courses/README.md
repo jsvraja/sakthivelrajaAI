@@ -30,9 +30,15 @@ Until the config and PDFs are in place, the page shows the prices with "Sales op
 
 1. The server creates the Razorpay order, so the browser cannot change the price.
 2. After payment, the browser's signature is checked, then the server asks Razorpay whether the money was captured. Only that answer marks the order paid.
-3. The buyer gets a private, signed download page, also sent by email. Each file can be downloaded 20 times per order.
+3. The buyer gets a private, signed download page, also sent by email. Each revision can be downloaded 20 times per order.
 4. If the buyer closes the browser early, the webhook does step 2 and the email still goes out.
 5. A full refund in Razorpay closes the download link.
+
+## Releasing a revision
+
+Upload the new PDF over the old one in `course-store/files/`, with the same name. Everyone who bought that edition gets the new file from their existing link, and the download count starts again. No code change is needed. Buyers are not notified automatically.
+
+`orders/` is the record of who bought, so include `course-store/` in the hosting backups.
 
 ## Changing prices
 

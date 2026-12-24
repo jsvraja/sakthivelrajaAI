@@ -155,6 +155,11 @@ check('"Already paid?" finds a payment every other step missed', mails('late@exa
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);
+file_put_contents("$store/files/english.pdf", '%PDF-english revised');
+touch("$store/files/english.pdf", time() + 60);
+sleep(3);
+check('a new revision downloads from the old link without paying again', ($d = http($link))['status'] === 200 && $d['body'] === '%PDF-english revised');
+check('download page shows when the file was updated', str_contains(http($v['json']['url'])['body'], 'English PDF updated ' . (new DateTime('@' . (time() + 60)))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y')));
 
 payments($id2, pay($id2, 19900, 'refunded'));
 hook($id2);

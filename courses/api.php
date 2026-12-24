@@ -120,15 +120,17 @@ try {
         case 'access':
             $order = $shop->paidOrder(text($_GET, 'order', 60), text($_GET, 'key', 64));
             $links = '';
+            $dates = [];
             foreach (Shop::PRODUCTS[$order['product']]['files'] as $f) {
                 $href = htmlspecialchars('/courses/api/download?' . http_build_query(['order' => $order['id'], 'key' => $shop->token($order), 'file' => $f]));
                 $links .= "<a class=\"btn btn-solid\" href=\"$href\">Download " . Shop::FILES[$f]['label'] . '</a>';
+                $dates[] = Shop::FILES[$f]['label'] . ' updated ' . (new DateTime('@' . filemtime($shop->pdf($f))))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y');
             }
             $email = htmlspecialchars($order['email']);
             $note = $order['emailed']
                 ? "<p>We also sent this page's link to <strong>$email</strong>. If you don't see it, check your spam folder.</p>"
                 : '<p>Please bookmark this page now, so you can download the PDF again later.</p>';
-            page('Payment received. Your course is ready.', "<div class=\"access-links\">$links</div>$note<p class=\"fine\">Payment ID: " . htmlspecialchars((string) $order['payment_id']) . '</p>');
+            page('Your course is ready to download.', "<div class=\"access-links\">$links</div><p class=\"fine\">" . implode(' · ', $dates) . "</p><p>When we revise the course, this same page gives you the new version at no extra cost.</p>$note<p class=\"fine\">Payment ID: " . htmlspecialchars((string) $order['payment_id']) . '</p>');
 
         case 'download':
             $order = $shop->paidOrder(text($_GET, 'order', 60), text($_GET, 'key', 64));

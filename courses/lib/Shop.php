@@ -21,7 +21,7 @@ final class Shop
         'both' => ['label' => 'Tamil + English combo', 'files' => ['ta', 'en'], 'launch' => 199, 'regular' => 349],
     ];
     public const LAUNCH_OFFER = true; // false = charge the regular price
-    public const MAX_DOWNLOADS = 20; // per file and order
+    public const MAX_DOWNLOADS = 20; // per order, for each revision of a file
 
     private array $config;
     private ?Razorpay $api = null;
@@ -64,6 +64,12 @@ final class Shop
     public function pdf(string $file): string
     {
         return $this->dir . '/files/' . self::FILES[$file]['file'];
+    }
+
+    /** Changes whenever a revised PDF is uploaded over the old one. Buyers always get the newest file. */
+    private function revision(string $file): string
+    {
+        return $file . '-' . filemtime($this->pdf($file));
     }
 
     private function api(): Razorpay
@@ -236,12 +242,13 @@ final class Shop
 
     public function countDownload(array $order, string $file): void
     {
-        $this->update($order['id'], function (array $o) use ($file) {
-            $n = $o['downloads'][$file] ?? 0;
+        $revision = $this->revision($file); // a new revision starts a new count
+        $this->update($order['id'], function (array $o) use ($revision) {
+            $n = $o['downloads'][$revision] ?? 0;
             if ($n >= self::MAX_DOWNLOADS) {
                 throw new UserError('This link has reached its download limit. Please email us and we will help.', 429);
             }
-            $o['downloads'][$file] = $n + 1;
+            $o['downloads'][$revision] = $n + 1;
             return $o;
         });
     }
@@ -268,7 +275,8 @@ final class Shop
         $body = "Hi {$order['name']},\n\n"
             . 'Thank you for buying AI Zero to Builder (' . self::PRODUCTS[$order['product']]['label'] . ").\n\n"
             . "Your download page:\nhttps://sakthivelraja.ai" . $this->accessUrl($order) . "\n\n"
-            . "This link is yours alone, so please do not forward it. Keep this mail in case you need the PDF again.\n"
+            . "Keep this mail. When we revise the course, the same link gives you the new version at no extra cost.\n"
+            . "The link is yours alone, so please do not forward it.\n"
             . "Payment ID: {$order['payment_id']}\n\n"
             . "Any trouble? Just reply to this mail.\n\nSakthivel Raja\nsakthivelraja.ai\n";
         return $this->mail($order['email'], 'Your download: AI Zero to Builder', $body);
