@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://sakthivelraja.ai/</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://sakthivelraja.ai/</loc><lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/" />
     <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/ta/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/" />
   </url>
   <url>
-    <loc>https://sakthivelraja.ai/ta/</loc><lastmod>2026-12-23</lastmod>
+    <loc>https://sakthivelraja.ai/ta/</loc><lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/" />
     <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/ta/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/" />
@@ -23,6 +23,30 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
     <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/courses/ai-zero-to-builder/" />
+  </url>
+  <url>
+    <loc>https://sakthivelraja.ai/articles/learn-ai-from-zero/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/" />
+  </url>
+  <url>
+    <loc>https://sakthivelraja.ai/articles/learn-ai-from-zero/ta/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/articles/learn-ai-from-zero/" />
+  </url>
+  <url>
+    <loc>https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/" />
+  </url>
+  <url>
+    <loc>https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/ta/</loc><lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/" />
+    <xhtml:link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/ta/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/articles/chatgpt-prompts-small-business/" />
   </url>
   <url><loc>https://sakthivelraja.ai/projects/uzhavan-ai/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://sakthivelraja.ai/projects/voice-form-accessibility/</loc><lastmod>2026-12-08</lastmod></url>

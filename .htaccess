@@ -1,3 +1,10 @@
+# Safety net: course-store/ (paid PDFs, keys, orders) belongs NEXT TO this folder, never in it.
+# If it is ever put here by mistake, nothing in it is served.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^course-store(/|$) - [NC,F,L]
+</IfModule>
+
 # One address for the whole site: https://sakthivelraja.ai (no www).
 # Visitors and Google landing on www.sakthivelraja.ai get a permanent (301)
 # redirect to the same page on sakthivelraja.ai, so the canonical tags,

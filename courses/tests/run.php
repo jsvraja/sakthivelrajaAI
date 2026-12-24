@@ -16,7 +16,7 @@ $procs = [];
 if ($base === '') {
     file_put_contents("$tmp/sendmail.sh", "#!/bin/sh\ncat >> '$mail'\n");
     chmod("$tmp/sendmail.sh", 0755);
-    $env = ['COURSE_STORE' => $store, 'FAKE_DIR' => $fake, 'COURSE_RAZORPAY_URL' => 'http://127.0.0.1:8198', 'TMPDIR' => $tmp] + getenv();
+    $env = ['COURSE_STORE' => $store, 'FAKE_DIR' => $fake, 'COURSE_RAZORPAY_URL' => 'http://127.0.0.1:8198', 'COURSE_RESEND_URL' => 'http://127.0.0.1:8198/emails', 'TMPDIR' => $tmp] + getenv();
     $php = [PHP_BINARY, '-d', "sendmail_path=$tmp/sendmail.sh"];
     $log = ['file', "$tmp/server.log", 'a'];
     $procs[] = proc_open([...$php, '-S', '127.0.0.1:8198', __DIR__ . '/fake-razorpay.php'], [1 => $log, 2 => $log], $p1, null, $env);
@@ -44,11 +44,11 @@ function http(string $path, $body = null, array $headers = []): array
     $text = substr($raw, $n);
     return ['status' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'head' => substr($raw, 0, $n), 'body' => $text, 'json' => json_decode($text, true)];
 }
-function config(string $key = 'rzp_live_x'): void
+function config(string $key = 'rzp_live_x', array $more = []): void
 {
     global $store;
     file_put_contents("$store/config.php", '<?php return ' . var_export(['RAZORPAY_KEY_ID' => $key, 'RAZORPAY_KEY_SECRET' => 'test-key-secret',
-        'RAZORPAY_WEBHOOK_SECRET' => 'hook-secret', 'TEST_CODE' => 'letmein'], true) . ';');
+        'RAZORPAY_WEBHOOK_SECRET' => 'hook-secret', 'TEST_CODE' => 'letmein'] + $more, true) . ';');
     if (function_exists('opcache_invalidate')) opcache_invalidate("$store/config.php", true);
     sleep(3); // longer than PHP's file cache, so the server sees the new config
 }
@@ -79,7 +79,7 @@ function mails(string $to): int
 {
     global $mail;
     clearstatcache();
-    return is_file($mail) ? substr_count((string) file_get_contents($mail), "To: $to") : 0;
+    return is_file($mail) ? preg_match_all('/^To: ' . preg_quote($to, '/') . '/m', (string) file_get_contents($mail)) : 0;
 }
 
 foreach (['ai-zero-to-builder/index.html', 'ai-zero-to-builder/ta/index.html'] as $f) {
@@ -174,6 +174,19 @@ $url = verify($id4)['json']['url'];
 check('test purchase opens during testing', http($url)['status'] === 200);
 config();
 check('test purchase stops working once live', http($url)['status'] === 403);
+
+config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@example.com']);
+$id5 = buy('en', 'resend@example.com')['json']['order_id'];
+payments($id5, pay($id5, 14900));
+verify($id5);
+$sent = array_map(fn($l) => json_decode($l, true), file("$fake/resend.txt", FILE_IGNORE_NEW_LINES));
+check('with a Resend key, buyer and seller mails go through Resend', array_merge(...array_column($sent, 'to')) === ['resend@example.com', 'owner@example.com'] && mails('resend@example.com') === 0);
+check('Resend mail: domain sender, replies to the seller, working link', str_contains($sent[0]['from'], '<hello@sakthivelraja.ai>') && $sent[0]['reply_to'] === 'owner@example.com' && str_contains($sent[0]['text'], $shop->accessUrl($shop->order($id5))));
+config('rzp_live_x', ['RESEND_API_KEY' => 're_bad']);
+$id6 = buy('en', 'fallback@example.com')['json']['order_id'];
+payments($id6, pay($id6, 14900));
+verify($id6);
+check('if Resend refuses, the hosting server sends the mail', mails('fallback@example.com') === 1);
 
 foreach (['config.sample.php', 'lib/Shop.php', 'tests/run.php', 'README.md'] as $f) check("$f is not served", http("/courses/$f")['status'] === 403);
 echo $failed ? "\n$failed FAILED\n" : "\nAll passed\n";

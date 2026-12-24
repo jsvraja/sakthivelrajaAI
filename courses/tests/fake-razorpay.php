@@ -1,7 +1,12 @@
 <?php
-// Stand-in for api.razorpay.com, used by run.php. Payments are read from FAKE_DIR/<order>.json.
+// Stand-in for api.razorpay.com and Resend, used by run.php. Payments are read from FAKE_DIR/<order>.json.
 $dir = getenv('FAKE_DIR');
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if ($path === '/emails') { // also stands in for Resend
+    if (($_SERVER['HTTP_AUTHORIZATION'] ?? '') !== 'Bearer re_good') { http_response_code(401); exit('{"message":"API key is invalid"}'); }
+    file_put_contents("$dir/resend.txt", file_get_contents('php://input') . "\n", FILE_APPEND);
+    exit('{"id":"test"}');
+}
 $body = json_decode((string) file_get_contents('php://input'), true);
 header('Content-Type: application/json');
 if (($_SERVER['PHP_AUTH_PW'] ?? '') !== 'test-key-secret') { http_response_code(401); exit('{"error":{"description":"Authentication failed"}}'); }
