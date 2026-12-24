@@ -7,6 +7,9 @@
 - [Voice Form Accessibility Engine](https://sakthivelraja.ai/projects/voice-form-accessibility/): AI voice interface that fills forms from speech for low-literacy and differently-abled users.
 - [AI-powered SEM automation platform](https://sakthivelraja.ai/projects/sem-automation/): automates Google Ads campaign creation, keyword research, ad copy, bidding and reporting; live beta on 3 accounts.
 
+## Try it
+- [உழவன் AI voice demo](https://sakthivelraja.ai/uzhavan/): ask a farming question by voice in Tamil and hear a spoken Tamil answer. Free, no sign-up; an experiment that does not give pesticide doses or live prices.
+
 ## Course
 - [AI Zero to Builder](https://sakthivelraja.ai/courses/ai-zero-to-builder/): paid 81-page practical AI course (PDF) for beginners in Tamil or English, covering ChatGPT, prompt engineering, no-code automation and launching a digital product, with 20 chapters, 100 prompts and 10 projects. Launch price ₹149 per edition, ₹199 for both.
 - [AI கோர்ஸ் தமிழில் (Tamil course page)](https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/)
