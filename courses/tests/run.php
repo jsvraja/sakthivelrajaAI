@@ -188,6 +188,29 @@ payments($id6, pay($id6, 14900));
 verify($id6);
 check('if Resend refuses, the hosting server sends the mail', mails('fallback@example.com') === 1);
 
+// The enquiry form (api/lead.php) shares the mail setup and the private folder.
+function lead(array $fields): array
+{
+    global $base;
+    $ch = curl_init("$base/api/lead.php");
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_PROXY => '', CURLOPT_POSTFIELDS => http_build_query($fields), CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+    $json = json_decode((string) curl_exec($ch), true);
+    return [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $json];
+}
+$leads = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$store/leads.csv", FILE_IGNORE_NEW_LINES));
+check('lead: saved even when Resend refuses the mail', lead(['name' => 'Ravi', 'contact' => '9876543210', 'business' => '=1+1'])[1] === ['ok' => true] && ($r = $leads()[1])[1] === 'Ravi' && $r[3] === "'=1+1" && end($r) === 'server');
+check('lead: needs a real phone number or email', lead(['name' => 'Ravi', 'contact' => '123'])[0] === 422 && count($leads()) === 2);
+check('lead: bots that fill the hidden field are ignored', lead(['name' => 'Bot', 'contact' => 'b@example.com', 'website' => 'x'])[0] === 200 && count($leads()) === 2);
+config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@example.com']);
+lead(['name' => "சக்தி\r\nBcc: z@example.com", 'contact' => 'customer@example.com']);
+$m = json_decode((string) array_slice(file("$fake/resend.txt"), -1)[0], true);
+check('lead: mailed to SELLER_EMAIL through Resend, reply goes to the customer', $m['to'] === ['owner@example.com'] && $m['reply_to'] === 'customer@example.com' && $m['subject'] === 'New lead: சக்தி Bcc: z@example.com' && ($all = $leads()) && end($all)[8] === 'resend');
+rename("$store/leads.csv", "$store/kept.csv");
+mkdir("$store/leads.csv"); // makes saving fail
+check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 200);
+config('rzp_live_x', ['RESEND_API_KEY' => 're_bad']);
+check('lead: visitor is told when neither works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 500);
+
 foreach (['config.sample.php', 'lib/Shop.php', 'tests/run.php', 'README.md'] as $f) check("$f is not served", http("/courses/$f")['status'] === 403);
 echo $failed ? "\n$failed FAILED\n" : "\nAll passed\n";
 exit($failed ? 1 : 0);

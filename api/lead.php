@@ -1,14 +1,15 @@
 <?php
 // Receives the enquiry form on every page (see assets/js/lead.js).
-// Each lead is (1) appended to leads/leads.csv NEXT TO public_html, so it can never be opened
-// from the web, and (2) emailed to LEAD_EMAIL. The visitor sees success if either one worked.
+// Each lead is (1) mailed to SELLER_EMAIL through the course shop's mail setup (Resend) and
+// (2) appended to course-store/leads.csv, NEXT TO public_html, which no web address can reach.
+// The hosting server's own mail can vanish without an error, so it never counts as delivered here.
 declare(strict_types=1);
 
-const LEAD_EMAIL = 'hello@sakthivelraja.ai';
 const COLUMNS = ['received_ist', 'name', 'contact', 'business', 'message', 'language', 'page', 'source', 'emailed'];
 
 require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
 require_once __DIR__ . '/../sem/lib/RateLimit.php';
+require_once __DIR__ . '/../courses/lib/Shop.php';
 
 ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
@@ -42,12 +43,13 @@ function cell(string $v): string
     return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v;
 }
 
-function save(array $lead): bool
+function save(string $dir, array $lead): bool
 {
-    $dir = dirname((string) realpath($_SERVER['DOCUMENT_ROOT'])) . '/leads';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true)) return false;
-    $fh = @fopen($dir . '/leads.csv', 'a');
+    $file = $dir . '/leads.csv';
+    $fh = @fopen($file, 'a');
     if (!$fh) return false;
+    @chmod($file, 0600);
     flock($fh, LOCK_EX);
     $ok = true;
     if (fstat($fh)['size'] === 0) {
@@ -59,15 +61,13 @@ function save(array $lead): bool
     return $ok;
 }
 
-function notify(array $lead): bool
+/** @return string resend, server (accepted by the hosting server, may not arrive) or no */
+function notify(string $dir, array $lead): string
 {
     $body = "New enquiry from sakthivelraja.ai\n\n";
     foreach ($lead as $k => $v) $body .= ucfirst($k) . ': ' . ($v === '' ? '-' : $v) . "\n";
-    $headers = ['From' => 'sakthivelraja.ai <' . LEAD_EMAIL . '>', 'MIME-Version' => '1.0',
-        'Content-Type' => 'text/plain; charset=utf-8', 'Content-Transfer-Encoding' => 'base64'];
-    if (filter_var($lead['contact'], FILTER_VALIDATE_EMAIL)) $headers['Reply-To'] = $lead['contact'];
-    $subject = '=?UTF-8?B?' . base64_encode('New lead: ' . mb_substr($lead['name'], 0, 30)) . '?=';
-    return @mail(LEAD_EMAIL, $subject, chunk_split(base64_encode($body)), $headers, '-f' . LEAD_EMAIL);
+    $replyTo = filter_var($lead['contact'], FILTER_VALIDATE_EMAIL) ? $lead['contact'] : '';
+    return (new Shop($dir))->mailEnquiry('New lead: ' . mb_substr($lead['name'], 0, 30), $body, $replyTo);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(405, ['error' => 'Please use the enquiry form.']);
@@ -94,9 +94,9 @@ try {
     reply(429, ['error' => 'Too many requests. Please try again later.']);
 }
 
-$emailed = notify($lead);
-$saved = save($lead + ['emailed' => $emailed ? 'yes' : 'no']);
-if (!$emailed) error_log('lead.php: notification email was not accepted by the mail server');
+$dir = getenv('COURSE_STORE') ?: dirname((string) realpath(__DIR__), 2) . '/course-store'; // as in courses/api.php
+$emailed = notify($dir, $lead);
+$saved = save($dir, $lead + ['emailed' => $emailed]);
 if (!$saved) error_log('lead.php: could not write leads.csv');
-if (!$emailed && !$saved) reply(500, ['error' => 'Could not send your enquiry.']);
+if ($emailed !== 'resend' && !$saved) reply(500, ['error' => 'Could not send your enquiry.']);
 reply(200, ['ok' => true]);
