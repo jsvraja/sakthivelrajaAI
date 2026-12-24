@@ -39,7 +39,7 @@ function page(string $title, string $html, int $status = 200): never
       <title>$title | AI Zero to Builder</title>
       <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
       <link rel="stylesheet" href="/assets/css/site.css">
-      <link rel="stylesheet" href="/assets/css/course.css">
+      <link rel="stylesheet" href="/assets/css/course.css?v=2">
     </head>
     <body>
     <main class="access">
