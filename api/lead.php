@@ -7,7 +7,10 @@
 // and are mailed only if that file cannot be written, so downloads never use up the mail quota the shop needs.
 declare(strict_types=1);
 
-const FREE_BOOKS = ['sontha-kaniniyil-sontha-ai' => '/books/free/sontha-kaniniyil-sontha-ai.pdf'];
+const FREE_BOOKS = [
+    'sontha-kaniniyil-sontha-ai' => '/books/free/sontha-kaniniyil-sontha-ai.pdf',
+    'your-own-ai' => '/books/free/your-own-ai.pdf', // the same book in English
+];
 
 require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
 require_once __DIR__ . '/../sem/lib/RateLimit.php';

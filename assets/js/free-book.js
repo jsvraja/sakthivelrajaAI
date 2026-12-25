@@ -3,7 +3,11 @@
   var form = document.getElementById('freeForm'), msg = document.getElementById('freeMsg');
   if (!form) return;
   var button = form.querySelector('button'), label = button.textContent;
-  var T = {
+  var T = document.documentElement.lang === 'en' ? {
+    sending: 'Sending…', name: 'Please enter your name.', contact: 'Please enter a valid email or phone number.',
+    done: 'Thank you! If the download did not start, ', link: 'click here',
+    fail: 'Could not send your details. Please try again, or write to hello@sakthivelraja.ai.'
+  } : {
     sending: 'அனுப்புகிறது…', name: 'உங்கள் பெயரை உள்ளிடவும்.', contact: 'சரியான email அல்லது phone எண்ணை உள்ளிடவும்.',
     done: 'நன்றி! Download தொடங்கவில்லை என்றால் ', link: 'இங்கே அழுத்தவும்',
     fail: 'அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது hello@sakthivelraja.ai-க்கு எழுதுங்கள்.'

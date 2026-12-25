@@ -17,6 +17,9 @@
   <meta name="author" content="Sakthivel Raja" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://sakthivelraja.ai/books/sontha-kaniniyil-sontha-ai/" />
+  <link rel="alternate" hreflang="en" href="https://sakthivelraja.ai/books/your-own-ai/" />
+  <link rel="alternate" hreflang="ta" href="https://sakthivelraja.ai/books/sontha-kaniniyil-sontha-ai/" />
+  <link rel="alternate" hreflang="x-default" href="https://sakthivelraja.ai/books/your-own-ai/" />
   <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
@@ -143,7 +146,7 @@
       <a href="/ta/#services">சேவைகள்</a>
       <a href="/ta/#why">ஏன் நான்</a>
       <a href="/books/ta/">புத்தகங்கள்</a>
-      <a href="/books/" lang="en" hreflang="en">English</a>
+      <a href="/books/your-own-ai/" lang="en" hreflang="en">English</a>
       <a href="/ta/#contact" class="nav-cta">பேசலாம்</a>
     </nav>
     <button class="menu-btn" type="button" aria-label="மெனு திற" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMenu()">
@@ -155,7 +158,7 @@
     <a href="/ta/#services" onclick="toggleMenu()">சேவைகள்</a>
     <a href="/ta/#why" onclick="toggleMenu()">ஏன் நான்</a>
     <a href="/books/ta/">புத்தகங்கள்</a>
-    <a href="/books/" lang="en" hreflang="en">English பக்கம்</a>
+    <a href="/books/your-own-ai/" lang="en" hreflang="en">English பக்கம்</a>
     <a href="/ta/#contact" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">பேசலாம்</a>
   </nav>
 </header>
@@ -299,6 +302,7 @@
           <fieldset>
             <legend>உங்கள் புத்தகம்</legend>
             <label class="opt"><input type="radio" name="product" value="localai-ta" data-price="299" checked><span><b>தமிழ்ப் பதிப்பு</b><small>PDF + code files</small></span><span class="amt">₹299</span></label>
+            <label class="opt"><input type="radio" name="product" value="localai-both" data-price="399"><span><b>தமிழ் + English combo</b><small>இரண்டு PDF-உம், இரு மொழி code files-உம்</small></span><span class="amt">₹399</span></label>
           </fieldset>
           <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
           <label class="label">Download link பெற email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
@@ -320,6 +324,7 @@
       <details><summary>Coding தெரிய வேண்டுமா?</summary><p>வேண்டாம். App-ஐ install செய்து, சில வரிகளை copy செய்து ஒட்டத் தெரிந்தால் போதும்.</p></details>
       <details><summary>ChatGPT அளவுக்கு நன்றாக இருக்குமா?</summary><p>இல்லை. உங்கள் Computer-இல் ஓடும் சிறிய models அதிகம் தவறு செய்யும், தமிழிலும் சில நேரம் தடுமாறும். Privacy, offline பயன்பாடு, கட்டணம் இல்லாதது ஆகியவை இதன் பலம்.</p></details>
       <details><summary>இரண்டு பதிப்புகளுக்கும் என்ன வித்தியாசம்?</summary><p>இலவசப் பதிப்பு: open source model-ஐ install செய்து, உங்கள் பெயரும் விதிகளும் கொண்ட உதவியாளராக மாற்றுவது. Coding வேண்டாம். விரிவான பதிப்பு (₹299): Python code கொண்டு ஆவணத் தேடல், bill படித்தல், website chatbot, office chat, சிறிய model-ஐப் பயிற்றுவிப்பது. இரண்டிலும் புதிய model-ஐ அடியிலிருந்து உருவாக்குவது இல்லை.</p></details>
+      <details><summary>ஆங்கிலப் பதிப்பு உண்டா?</summary><p>இரண்டு பதிப்புகளும் ஆங்கிலத்திலும் உண்டு. <a href="/books/your-own-ai/" lang="en" hreflang="en">English page</a>-இல் பெறலாம்.</p></details>
       <details><summary>விரிவான பதிப்பின் code எதில் சோதிக்கப்பட்டது?</summary><p>GPU இல்லாத, 16 GB RAM உள்ள Linux Computer-இல். Windows, Mac கட்டளைகளும் கொடுக்கப்பட்டுள்ளன, ஆனால் அவற்றில் நாங்கள் ஓட்டிப் பார்க்கவில்லை. எதைச் சோதித்தோம், எதைச் சோதிக்கவில்லை என்று புத்தகத்திலேயே எழுதியிருக்கிறோம்.</p></details>
     </div>
     <p class="sample-dl"><a class="btn btn-solid" href="#get">இலவசப் புத்தகத்தைப் பெற</a></p>
@@ -376,7 +381,7 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script src="/assets/js/free-book.js" defer></script>
+<script src="/assets/js/free-book.js?v=2" defer></script>
 <script src="/assets/js/course.js?v=2" defer></script>
 </body>
 </html>

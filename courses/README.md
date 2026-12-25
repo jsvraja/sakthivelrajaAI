@@ -16,6 +16,8 @@ domains/sakthivelraja.ai/
     ├── files/shop-tamil.pdf   (கடைக்காரர்களுக்கு AI)
     ├── files/localai-tamil.pdf   (சொந்த AI: அடுத்த கட்டம்)
     ├── files/localai-code.zip   (its code files; the book is not sold without them)
+    ├── files/localai-english.pdf   (Your Own AI: The Next Step)
+    ├── files/localai-code-en.zip   (its code files; the combo needs all four localai files)
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
     ├── free-readers.csv  <- created automatically, everyone who filled the form for a free book (api/lead.php)
     ├── orders/           <- created automatically, one file per order
