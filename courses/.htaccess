@@ -5,7 +5,7 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^$ /courses/ai-zero-to-builder/ [R=302,L]
+  RewriteRule ^$ /books/ [R=302,L]
   RewriteRule ^api/([a-z]+)$ api.php?r=$1 [QSA,L]
   RewriteRule ^(lib|tests)(/|$) - [F,L]
 </IfModule>

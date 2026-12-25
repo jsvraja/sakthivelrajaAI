@@ -10,7 +10,9 @@
 ## Try it
 - [உழவன் AI voice demo](https://sakthivelraja.ai/uzhavan/): ask a farming question by voice in Tamil and hear a spoken Tamil answer. Free, no sign-up; an experiment that does not give pesticide doses or live prices.
 
-## Course
+## Books and course
+- [All books](https://sakthivelraja.ai/books/) · [தமிழில்](https://sakthivelraja.ai/books/ta/): PDFs in Tamil and English with free sample pages. Both books in both languages: ₹299.
+- [Claude Made Simple](https://sakthivelraja.ai/books/claude-made-simple/) · [தமிழில்](https://sakthivelraja.ai/books/claude-made-simple/ta/): paid 49-page independent guide (PDF) to using Anthropic's Claude for everyday work, in Tamil or English: prompts, features, connectors and safety, with 15 chapters and 60 prompts. ₹149 per edition, ₹199 for both. Not affiliated with Anthropic.
 - [AI Zero to Builder](https://sakthivelraja.ai/courses/ai-zero-to-builder/): paid 81-page practical AI course (PDF) for beginners in Tamil or English, covering ChatGPT, prompt engineering, no-code automation and launching a digital product, with 20 chapters, 100 prompts and 10 projects. Launch price ₹149 per edition, ₹199 for both.
 - [AI கோர்ஸ் தமிழில் (Tamil course page)](https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/)
 

@@ -44,6 +44,7 @@
 .buy-card fieldset{border:0;min-width:0;display:grid;gap:10px;margin-bottom:22px}
 .buy-card legend,.buy-card .label{font-weight:600;font-size:15px;margin-bottom:10px;display:block}
 .opt{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border:1.5px solid var(--line2);border-radius:14px;cursor:pointer}
+.opt[hidden]{display:none}
 .opt:has(:checked){border-color:var(--accent);background:#EFF6F3}
 .opt:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .opt input{width:20px;height:20px;accent-color:var(--accent)}
@@ -114,16 +115,47 @@
 .guide .home-course h2{font-size:clamp(1.8rem,3.2vw,2.5rem);margin:0 0 14px}
 .guide .home-course p{color:#D9EBE5;line-height:1.6}
 
+.sample-dl{margin-top:28px}
+
+.books-page{padding:140px 0 100px}
+.books-page h1{font-size:clamp(2.7rem,5.6vw,4.9rem);max-width:900px}
+.books-page h1 em{color:var(--accent)}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;margin:52px 0 24px}
+.book-card{position:relative;display:flex;flex-direction:column;padding:20px 20px 28px;border-radius:28px;background:var(--card);border:1px solid var(--line);transition:border-color .2s}
+.book-card:hover{border-color:var(--accent)}
+.book-art{display:flex;justify-content:center;gap:20px;padding:34px 24px;border-radius:18px;background:var(--paper2)}
+.book-art img{width:min(42%,210px);height:auto;border-radius:8px;box-shadow:0 26px 44px -24px rgba(14,21,18,.6)}
+.book-card h2{font-size:32px;margin:26px 8px 10px}
+.book-card h2 a{color:var(--ink);text-decoration:none}
+.book-card h2 a::after{content:"";position:absolute;inset:0;border-radius:28px}
+.book-card h2 a:focus-visible{outline:0}
+.book-card h2 a:focus-visible::after{outline:3px solid var(--accent);outline-offset:2px}
+.book-card p{margin:0 8px;color:var(--ink2)}
+.book-card .book-meta{margin-top:12px;font-size:15px;color:var(--muted)}
+.book-card .book-buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px}
+.book-buy strong{font-family:var(--display);font-size:28px;letter-spacing:-.03em;color:var(--ink)}
+.book-card:hover .btn-solid{background:var(--accent)}
+.home-course.bundle{grid-template-columns:minmax(0,1fr) auto;padding:44px 48px}
+.home-course.bundle h2{font-size:clamp(1.9rem,3.4vw,2.9rem);margin-bottom:12px}
+.book-strip{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:24px;align-items:center;margin-top:20px;padding:20px 28px 20px 20px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.book-strip img{width:84px;height:auto;border-radius:6px}
+.book-strip h3{font-size:23px;line-height:1.2;margin-bottom:6px}
+.book-strip p{color:var(--ink2)}
+
 html[lang=ta] h1,html[lang=ta] h2,html[lang=ta] h3{letter-spacing:-.01em;line-height:1.25}
 html[lang=ta] h2,html[lang=ta] h3{overflow-wrap:anywhere}
 html[lang=ta] .c-hero h1{font-size:clamp(1.9rem,3.8vw,3.2rem);line-height:1.25;overflow-wrap:anywhere}
 html[lang=ta] .c-hero h1 em,html[lang=ta] .home-course h2 em{font-family:var(--display);font-style:normal;font-weight:600}
+html[lang=ta] .books-page h1{font-size:clamp(1.9rem,3.8vw,3.2rem);line-height:1.25;overflow-wrap:anywhere}
+html[lang=ta] .books-page h1 em{font-family:var(--display);font-style:normal;font-weight:600}
 html[lang=ta] .home-course h2{font-size:clamp(1.7rem,3.2vw,2.7rem)}
 html[lang=ta] .page-head h1{font-size:clamp(1.4rem,3.8vw,2.6rem);line-height:1.3;overflow-wrap:anywhere}
 
 @media(max-width:1080px){
   .c-hero .wrap,.buy,.c-split{grid-template-columns:minmax(0,1fr)}
   .covers{justify-self:start;max-width:400px}
+  .book-strip{grid-template-columns:84px minmax(0,1fr)}
+  .book-strip .hc-actions{grid-column:1/-1}
 }
 @media(max-width:760px){
   .c-hero{padding:110px 0 48px}
@@ -135,6 +167,11 @@ html[lang=ta] .page-head h1{font-size:clamp(1.4rem,3.8vw,2.6rem);line-height:1.3
   .again form{grid-template-columns:1fr}
   .home-course,.guide .home-course{grid-template-columns:minmax(0,1fr);padding:32px 24px;border-radius:24px}
   .home-course .covers{max-width:260px}
+  .home-course.bundle{grid-template-columns:minmax(0,1fr);padding:32px 24px}
+  .books-page{padding:110px 0 72px}
+  .book-grid{margin-top:36px}
+  .book-art{gap:12px;padding:24px 14px}
+  .book-card h2{font-size:27px}
   .guide-cards{grid-template-columns:minmax(0,1fr)}
   html[lang=ta] .sec-top h2,html[lang=ta] .buy h2,html[lang=ta] .faq h2{font-size:clamp(1.55rem,7.4vw,2.2rem)}
   html[lang=ta] .c-split h2{font-size:1.6rem}
