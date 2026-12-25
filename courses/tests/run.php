@@ -84,8 +84,8 @@ function mails(string $to): int
 
 $root = dirname(__DIR__, 2);
 $price = Shop::LAUNCH_OFFER ? 'launch' : 'regular';
-// Books whose Tamil page has an address of its own: each list of books links to the page in its language.
-$listed = ['/books/your-own-ai/' => ['ta/' => '/books/sontha-kaniniyil-sontha-ai/'], '/books/sontha-kaniniyil-sontha-ai/' => ['' => '/books/your-own-ai/']];
+// A book whose Tamil page has an address of its own: the Tamil list links to that page.
+$listed = ['/books/your-own-ai/' => ['ta/' => '/books/sontha-kaniniyil-sontha-ai/']];
 foreach (Shop::BOOKS as $url => $title) {
     $own = array_filter(Shop::PRODUCTS, fn($p) => $p['book'] === $url);
     $files = array_merge(...array_values(array_column($own, 'files')));
