@@ -1,5 +1,5 @@
 <?php
-// Course shop. Routes (see .htaccess): config, order, verify, resend, webhook, access, download.
+// Book shop. Routes (see .htaccess): config, order, verify, resend, webhook, access, download.
 // A PDF is only ever sent by "download", and only for an order Razorpay itself reports as paid.
 declare(strict_types=1);
 
@@ -25,25 +25,26 @@ function json(array $body, int $status = 200): never
     exit;
 }
 
-function page(string $title, string $html, int $status = 200): never
+function page(string $title, string $html, int $status = 200, string $book = '/books/'): never
 {
     http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
     $title = htmlspecialchars($title);
+    $name = Shop::BOOKS[$book] ?? 'Books by Sakthivel Raja';
     echo <<<HTML
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>$title | AI Zero to Builder</title>
+      <title>$title | $name</title>
       <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
       <link rel="stylesheet" href="/assets/css/site.css">
-      <link rel="stylesheet" href="/assets/css/course.css?v=2">
+      <link rel="stylesheet" href="/assets/css/course.css?v=3">
     </head>
     <body>
     <main class="access">
-      <a href="/courses/ai-zero-to-builder/" class="brand"><span class="brand-mark" aria-hidden="true">S</span>AI Zero to Builder</a>
+      <a href="$book" class="brand"><span class="brand-mark" aria-hidden="true">S</span>$name</a>
       <h1>$title</h1>
       $html
       <p class="fine">Need help? Email <a href="mailto:hello@sakthivelraja.ai">hello@sakthivelraja.ai</a></p>
@@ -89,7 +90,7 @@ try {
             RateLimit::hit('course-order', 60);
             $name = text($in, 'name', 100);
             if ($name === '') throw new UserError('Please enter your name.', 422);
-            $order = $shop->createOrder(text($in, 'product', 10), $name, email($in), text($in, 'test', 100));
+            $order = $shop->createOrder(text($in, 'product', 20), $name, email($in), text($in, 'test', 100));
             json(['order_id' => $order['id'], 'amount' => $order['amount'], 'product' => Shop::PRODUCTS[$order['product']]['label'], 'key_id' => $shop->setting('RAZORPAY_KEY_ID')]);
 
         case 'verify':
@@ -123,18 +124,18 @@ try {
             $dates = [];
             foreach (Shop::PRODUCTS[$order['product']]['files'] as $f) {
                 $href = htmlspecialchars('/courses/api/download?' . http_build_query(['order' => $order['id'], 'key' => $shop->token($order), 'file' => $f]));
-                $links .= "<a class=\"btn btn-solid\" href=\"$href\">Download " . Shop::FILES[$f]['label'] . '</a>';
-                $dates[] = Shop::FILES[$f]['label'] . ' updated ' . (new DateTime('@' . filemtime($shop->pdf($f))))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y');
+                $links .= "<a class=\"btn btn-solid\" href=\"$href\">Download " . htmlspecialchars(Shop::fileLabel($f, $order['product'])) . '</a>';
+                $dates[] = Shop::fileLabel($f, $order['product']) . ' updated ' . (new DateTime('@' . filemtime($shop->pdf($f))))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y');
             }
             $email = htmlspecialchars($order['email']);
             $note = $order['emailed']
                 ? "<p>We also sent this page's link to <strong>$email</strong>. If you don't see it, check your spam folder.</p>"
                 : '<p>Please bookmark this page now, so you can download the PDF again later.</p>';
-            page('Your course is ready to download.', "<div class=\"access-links\">$links</div><p class=\"fine\">" . implode(' · ', $dates) . "</p><p>When we revise the course, this same page gives you the new version at no extra cost.</p>$note<p class=\"fine\">Payment ID: " . htmlspecialchars((string) $order['payment_id']) . '</p>');
+            page('Your download is ready.', "<div class=\"access-links\">$links</div><p class=\"fine\">" . implode(' · ', $dates) . "</p><p>When we revise a book, this same page gives you the new version at no extra cost.</p>$note<p class=\"fine\">Payment ID: " . htmlspecialchars((string) $order['payment_id']) . '</p>', 200, Shop::PRODUCTS[$order['product']]['book'] ?? '/books/');
 
         case 'download':
             $order = $shop->paidOrder(text($_GET, 'order', 60), text($_GET, 'key', 64));
-            $file = text($_GET, 'file', 5);
+            $file = text($_GET, 'file', 20);
             if (!$shop->allows($order, $file)) throw new UserError('This edition is not part of your order.', 403);
             $path = $shop->pdf($file);
             if (!is_readable($path)) throw new RuntimeException("Missing course file $path");
@@ -154,6 +155,6 @@ try {
     $isPage ? page('Download not available', '<p>' . htmlspecialchars($e->getMessage()) . '</p>', $e->status) : json(['error' => $e->getMessage()], $e->status);
 } catch (Throwable $e) {
     error_log('courses: ' . $e->getMessage());
-    $message = 'Something went wrong on our side. If you have already paid, your money is safe: email hello@sakthivelraja.ai and we will send your course.';
+    $message = 'Something went wrong on our side. If you have already paid, your money is safe: email hello@sakthivelraja.ai and we will send your book.';
     $isPage ? page('Please try again', "<p>$message</p>", 500) : json(['error' => $message], 500);
 }

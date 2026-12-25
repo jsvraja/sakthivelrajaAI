@@ -1,4 +1,5 @@
-// Course checkout. The page never sees a PDF address: after payment the server checks with Razorpay
+// Book checkout, shared by every book's sales page (its form has data-book and data-title).
+// The page never sees a PDF address: after payment the server checks with Razorpay
 // and only then answers with the buyer's private download page.
 (function () {
   var form = document.getElementById('buyForm');
@@ -8,6 +9,10 @@
   var btn = form.querySelector('button');
   var msg = document.getElementById('buyMsg');
   var open = false;
+
+  // The bundle offer on the Books page links here with ?pick=bundle.
+  var pick = form.querySelector('[value="bundle"]');
+  if (pick && new URLSearchParams(location.search).get('pick') === 'bundle') pick.checked = true;
 
   function say(el, text, isError) { el.textContent = text; el.classList.toggle('err', !!isError); }
   function track(name, data) { if (window.gtag) gtag('event', name, data); }
@@ -38,7 +43,7 @@
   }
 
   call('config' + (test ? '?test=' + encodeURIComponent(test) : '')).then(function (c) {
-    open = c.open;
+    open = Object.keys(c.offers).some(function (id) { return form.querySelector('[value="' + id + '"]'); });
     form.querySelectorAll('[name=product]').forEach(function (r) {
       if (!open) return;
       if (c.offers[r.value]) r.dataset.price = c.offers[r.value];
@@ -60,8 +65,8 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!open || btn.disabled) return;
-    var item = chosen(), price = +item.dataset.price;
-    var ga = { currency: 'INR', value: price, items: [{ item_id: 'ai-zero-to-builder-' + item.value, item_name: 'AI Zero to Builder', price: price }] };
+    var item = chosen(), price = +item.dataset.price, title = item.dataset.title || form.dataset.title;
+    var ga = { currency: 'INR', value: price, items: [{ item_id: item.value === 'bundle' ? 'two-book-bundle' : form.dataset.book + '-' + item.value.split('-').pop(), item_name: title, price: price }] };
     btn.disabled = true;
     say(msg, T.opening);
     track('begin_checkout', ga);
@@ -72,7 +77,7 @@
       var order = r[0];
       var box = new Razorpay({
         key: order.key_id, order_id: order.order_id, amount: order.amount, currency: 'INR',
-        name: 'Sakthivel Raja', description: 'AI Zero to Builder: ' + order.product,
+        name: 'Sakthivel Raja', description: title + ': ' + order.product,
         prefill: { name: form.elements.name.value, email: form.elements.email.value },
         theme: { color: '#0F5C4F' },
         modal: { ondismiss: function () { btn.disabled = false; say(msg, T.cancelled); } },

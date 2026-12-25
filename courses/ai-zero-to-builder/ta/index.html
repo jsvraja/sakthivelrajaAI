@@ -80,6 +80,12 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "புத்தகங்கள்",
+          "item": "https://sakthivelraja.ai/books/ta/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "AI Zero to Builder",
           "item": "https://sakthivelraja.ai/courses/ai-zero-to-builder/ta/"
         }
@@ -92,7 +98,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=2" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=3" />
   <style>:root{--sans:'Inter','Noto Sans Tamil',system-ui,sans-serif;--display:'Inter Tight','Noto Sans Tamil',system-ui,sans-serif;--serif:'Instrument Serif','Noto Sans Tamil',serif}</style>
 </head>
 <body>
@@ -106,7 +112,7 @@
       <a href="/ta/#experiments">சோதனைகள்</a>
       <a href="/ta/#services">சேவைகள்</a>
       <a href="/ta/#why">ஏன் நான்</a>
-      <a href="/courses/ai-zero-to-builder/ta/">AI கோர்ஸ்</a>
+      <a href="/books/ta/">புத்தகங்கள்</a>
       <a href="/courses/ai-zero-to-builder/" lang="en" hreflang="en">English</a>
       <a href="/ta/#contact" class="nav-cta">பேசலாம்</a>
     </nav>
@@ -118,7 +124,7 @@
     <a href="/ta/#experiments" onclick="toggleMenu()">சோதனைகள்</a>
     <a href="/ta/#services" onclick="toggleMenu()">சேவைகள்</a>
     <a href="/ta/#why" onclick="toggleMenu()">ஏன் நான்</a>
-    <a href="/courses/ai-zero-to-builder/ta/">AI கோர்ஸ்</a>
+    <a href="/books/ta/">புத்தகங்கள்</a>
     <a href="/courses/ai-zero-to-builder/" lang="en" hreflang="en">English பக்கம்</a>
     <a href="/ta/#contact" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">பேசலாம்</a>
   </nav>
@@ -130,7 +136,7 @@
   <div class="blob blob-1" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/ta/">முகப்பு</a><span aria-hidden="true">/</span><span aria-current="page">AI Zero to Builder</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/ta/">முகப்பு</a><span aria-hidden="true">/</span><a href="/books/ta/">புத்தகங்கள்</a><span aria-hidden="true">/</span><span aria-current="page">AI Zero to Builder</span></nav>
       <p class="pill"><b>PDF COURSE</b>AI Zero to Builder</p>
       <h1>தமிழில் AI கோர்ஸ், <em>அடிப்படையிலிருந்து</em></h1>
       <p class="hero-lede">AI Zero to Builder, சக்திவேல் ராஜா எழுதிய படிப்படியான PDF கோர்ஸ். ChatGPT, prompt engineering கற்று, தினசரி வேலைகளில் AI-ஐப் பயன்படுத்தி, உங்கள் முதல் digital product-ஐ உருவாக்கி வெளியிடுங்கள். மேம்பட்ட coding அறிவு தேவையில்லை.</p>
@@ -245,6 +251,7 @@
       <a href="/assets/images/courses/sample-ta-5.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/sample-ta-5.webp" width="975" height="1365" alt="" loading="lazy">ஒரு பாடப் பக்கம்</a>
       <a href="/assets/images/courses/sample-ta-7.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/sample-ta-7.webp" width="975" height="1365" alt="" loading="lazy">Prompts பக்கம்</a>
     </div>
+    <p class="sample-dl"><a class="btn btn-line" href="/books/samples/ai-zero-to-builder-tamil-sample.pdf" download>இலவச மாதிரியை download செய்ய (PDF, 8 பக்கங்கள்)</a></p>
   </div>
 </section>
 
@@ -261,12 +268,13 @@
       </ul>
     </div>
     <div class="buy-card">
-      <form id="buyForm">
+      <form id="buyForm" data-book="ai-zero-to-builder" data-title="AI Zero to Builder">
         <fieldset>
           <legend>பதிப்பைத் தேர்ந்தெடுங்கள்</legend>
           <label class="opt"><input type="radio" name="product" value="ta" data-price="149"><span><b>தமிழ்ப் பதிப்பு</b><small>விளக்கம் தமிழில், prompts ஆங்கிலத்தில்</small></span><span class="amt">₹149<small>பின்னர் ₹249</small></span></label>
           <label class="opt"><input type="radio" name="product" value="en" data-price="149"><span><b>ஆங்கிலப் பதிப்பு</b><small>அனைத்தும் ஆங்கிலத்தில்</small></span><span class="amt">₹149<small>பின்னர் ₹249</small></span></label>
           <label class="opt"><input type="radio" name="product" value="both" data-price="199" checked><span><b>தமிழ் + ஆங்கிலம் combo</b><small>இரண்டு PDF-களும் சேர்த்து</small></span><span class="amt">₹199<small>பின்னர் ₹349</small></span></label>
+          <label class="opt"><input type="radio" name="product" value="bundle" data-price="299" data-title="AI Zero to Builder + Claude Made Simple"><span><b>இரண்டு புத்தகங்கள், இரு மொழிகளிலும்</b><small>AI Zero to Builder, Claude Made Simple: 4 PDF-கள்</small></span><span class="amt">₹299<small>இரண்டு combo-வாக ₹398</small></span></label>
         </fieldset>
         <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
         <label class="label">Download link பெற email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
@@ -343,6 +351,6 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script src="/assets/js/course.js" defer></script>
+<script src="/assets/js/course.js?v=2" defer></script>
 </body>
 </html>

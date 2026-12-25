@@ -12,8 +12,9 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `articles/*/index.html` | Articles |
 | `assets/css/site.css` | Shared styles for every English page |
 | `api/lead.php`, `assets/js/lead.js`, `assets/css/lead.css` | Enquiry form, mobile contact bar and lead tracking. Leads are mailed to `SELLER_EMAIL` with the course mail setup and saved to `course-store/leads.csv`, outside `public_html` (see `courses/README.md`). Set `WHATSAPP` at the top of `lead.js` to show the WhatsApp button |
-| `assets/css/course.css` | Course, guide and home course band styles. Browsers keep it for 30 days, so raise `?v=` in every page that links it when it changes |
-| `courses/` | Course sales pages (English, Tamil) and the PHP that takes payment and hands out the paid PDFs; see `courses/README.md` |
+| `assets/css/course.css` | Book list, sales page, guide and home course band styles. Browsers keep it for 30 days, so raise `?v=` in every page that links it when it changes |
+| `books/` | Books list (English, Tamil), the Claude Made Simple sales pages and the free sample PDFs in `books/samples/` |
+| `courses/` | AI Zero to Builder sales pages (English, Tamil) and the PHP that takes payment and hands out the paid PDFs of every book; see `courses/README.md` |
 | `uzhavan/` | Tamil voice demo (PHP): speech to text, Claude, text to speech; see `uzhavan/README.md` |
 | `llms.txt` | Plain-text site summary for AI assistants |
 | `privacy-policy.html`, `terms.html`, `refund-policy.html` | Legal pages |

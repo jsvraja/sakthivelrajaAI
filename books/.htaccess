@@ -1,0 +1,7 @@
+DirectoryIndex index.html
+Options -Indexes
+
+# As in courses/.htaccess: the site-wide policy switches browser payment off; Razorpay's checkout needs it here.
+<IfModule mod_headers.c>
+  Header always set Permissions-Policy "camera=(), geolocation=(), usb=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")"
+</IfModule>

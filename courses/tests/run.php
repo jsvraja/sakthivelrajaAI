@@ -82,11 +82,19 @@ function mails(string $to): int
     return is_file($mail) ? preg_match_all('/^To: ' . preg_quote($to, '/') . '/m', (string) file_get_contents($mail)) : 0;
 }
 
-foreach (['ai-zero-to-builder/index.html', 'ai-zero-to-builder/ta/index.html'] as $f) {
-    $html = file_get_contents(__DIR__ . "/../$f");
-    preg_match_all('/name="product" value="(\w+)" data-price="(\d+)"/', $html, $m);
-    $want = array_map(fn($p) => (string) $p[Shop::LAUNCH_OFFER ? 'launch' : 'regular'], Shop::PRODUCTS);
-    check("$f shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
+$root = dirname(__DIR__, 2);
+$price = Shop::LAUNCH_OFFER ? 'launch' : 'regular';
+foreach (Shop::BOOKS as $url => $title) {
+    $want = array_map(fn($p) => (string) $p[$price], array_filter(Shop::PRODUCTS, fn($p) => in_array($p['book'], [$url, null], true)));
+    foreach (['', 'ta/'] as $lang) {
+        $html = file_get_contents("$root$url{$lang}index.html");
+        preg_match_all('/name="product" value="([\w-]+)" data-price="(\d+)"/', $html, $m);
+        check("$url$lang shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
+        preg_match_all('/"price": (\d+)/', $html, $m);
+        check("$url$lang tells Google the same prices", $m[1] === array_values(array_diff_key($want, ['bundle' => 0])));
+        preg_match('#href="' . $url . $lang . '" data-from="(\d+)"#', file_get_contents("$root/books/{$lang}index.html"), $m);
+        check("/books/$lang lists $title with its lowest price", ($m[1] ?? '') === min($want));
+    }
 }
 
 $c = http('/courses/api/config');
@@ -130,6 +138,7 @@ $d = http($link);
 check('paid: PDF arrives whole', $d['status'] === 200 && $d['body'] === file_get_contents("$store/files/english.pdf"));
 check('PDF is an uncached attachment', str_contains($d['head'], 'attachment; filename="AI-Zero-to-Builder-English.pdf"') && str_contains($d['head'], 'no-store'));
 check('the other edition stays locked', http(str_replace('file=en', 'file=ta', $link))['status'] === 403);
+check('nor does it open another book', http(str_replace('file=en', 'file=claude-en', $link))['status'] === 403);
 check('file names cannot be injected', http(str_replace('file=en', 'file=../', $link))['status'] === 403);
 check('one mail to the buyer, one to the seller', mails('buyer@example.com') === 1 && mails('hello@sakthivelraja.ai') === 1);
 verify($id);
@@ -152,6 +161,29 @@ $id3 = buy('ta', 'late@example.com')['json']['order_id'];
 payments($id3, pay($id3, 14900));
 http('/courses/api/resend', ['email' => 'late@example.com']);
 check('"Already paid?" finds a payment every other step missed', mails('late@example.com') === 1);
+
+check('a book without its PDFs is not sold', buy('claude-en')['status'] === 409);
+file_put_contents("$store/files/claude-english.pdf", '%PDF-claude-english');
+file_put_contents("$store/files/claude-tamil.pdf", '%PDF-claude-tamil');
+check('second book goes on sale once its PDFs are there', array_slice(http('/courses/api/config')['json']['offers'], 3) === ['claude-ta' => 149, 'claude-en' => 149, 'claude-both' => 199, 'bundle' => 299]);
+$o = buy('claude-both', 'claude@example.com')['json'];
+$idc = $o['order_id'];
+payments($idc, pay($idc, $o['amount']));
+$p = http(verify($idc)['json']['url']);
+check('its download page names the right book', $o['amount'] === 19900 && str_contains($p['body'], 'Claude Made Simple') && !str_contains($p['body'], 'AI Zero to Builder'));
+$kc = $shop->token($shop->order($idc));
+$d = http("/courses/api/download?order=$idc&key=$kc&file=claude-ta");
+check('and sends the right file under the right name', $d['body'] === '%PDF-claude-tamil' && str_contains($d['head'], 'filename="Claude-Made-Simple-Tamil.pdf"'));
+check('its buyer cannot open the first book', http("/courses/api/download?order=$idc&key=$kc&file=ta")['status'] === 403);
+check('its mail names the right book', preg_match('/^To: claude@example\.com\R(?:.+\R)*?Subject: Your download: Claude Made Simple/m', (string) file_get_contents($mail)) === 1);
+$o = buy('bundle', 'bundle@example.com')['json'];
+$idb = $o['order_id'];
+payments($idb, pay($idb, $o['amount']));
+$p = http(verify($idb)['json']['url'])['body'];
+$kb = $shop->token($shop->order($idb));
+$got = array_map(fn($f) => http("/courses/api/download?order=$idb&key=$kb&file=$f")['status'], array_keys(Shop::FILES));
+check('the bundle costs 299 and opens all four files', $o['amount'] === 29900 && $got === [200, 200, 200, 200]);
+check('its download page tells the books apart', str_contains($p, 'Download AI Zero to Builder Tamil PDF') && str_contains($p, 'Download Claude Made Simple Tamil PDF'));
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);

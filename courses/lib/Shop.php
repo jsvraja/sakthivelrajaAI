@@ -10,15 +10,28 @@ declare(strict_types=1);
  */
 final class Shop
 {
+    // Folder of each book's sales page => its title.
+    public const BOOKS = [
+        '/courses/ai-zero-to-builder/' => 'AI Zero to Builder',
+        '/books/claude-made-simple/' => 'Claude Made Simple',
+    ];
+    // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
         'en' => ['label' => 'English PDF', 'file' => 'english.pdf', 'name' => 'AI-Zero-to-Builder-English.pdf'],
         'ta' => ['label' => 'Tamil PDF', 'file' => 'tamil.pdf', 'name' => 'AI-Zero-to-Builder-Tamil.pdf'],
+        'claude-en' => ['label' => 'English PDF', 'file' => 'claude-english.pdf', 'name' => 'Claude-Made-Simple-English.pdf'],
+        'claude-ta' => ['label' => 'Tamil PDF', 'file' => 'claude-tamil.pdf', 'name' => 'Claude-Made-Simple-Tamil.pdf'],
     ];
-    // Prices in rupees. The same numbers are printed on the two course pages; tests/run.php checks they match.
+    // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
-        'ta' => ['label' => 'Tamil edition', 'files' => ['ta'], 'launch' => 149, 'regular' => 249],
-        'en' => ['label' => 'English edition', 'files' => ['en'], 'launch' => 149, 'regular' => 249],
-        'both' => ['label' => 'Tamil + English combo', 'files' => ['ta', 'en'], 'launch' => 199, 'regular' => 349],
+        'ta' => ['book' => '/courses/ai-zero-to-builder/', 'label' => 'Tamil edition', 'files' => ['ta'], 'launch' => 149, 'regular' => 249],
+        'en' => ['book' => '/courses/ai-zero-to-builder/', 'label' => 'English edition', 'files' => ['en'], 'launch' => 149, 'regular' => 249],
+        'both' => ['book' => '/courses/ai-zero-to-builder/', 'label' => 'Tamil + English combo', 'files' => ['ta', 'en'], 'launch' => 199, 'regular' => 349],
+        'claude-ta' => ['book' => '/books/claude-made-simple/', 'label' => 'Tamil edition', 'files' => ['claude-ta'], 'launch' => 149, 'regular' => 149],
+        'claude-en' => ['book' => '/books/claude-made-simple/', 'label' => 'English edition', 'files' => ['claude-en'], 'launch' => 149, 'regular' => 149],
+        'claude-both' => ['book' => '/books/claude-made-simple/', 'label' => 'Tamil + English combo', 'files' => ['claude-ta', 'claude-en'], 'launch' => 199, 'regular' => 199],
+        // Sold on every book's page, so it belongs to no single one.
+        'bundle' => ['book' => null, 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
     ];
     public const LAUNCH_OFFER = true; // false = charge the regular price
     public const MAX_DOWNLOADS = 20; // per order, for each revision of a file
@@ -61,6 +74,18 @@ final class Shop
         return $offers;
     }
 
+    public static function title(string $product): string
+    {
+        return self::BOOKS[self::PRODUCTS[$product]['book'] ?? ''] ?? implode(' + ', self::BOOKS);
+    }
+
+    /** What the buyer sees on the download button: the bundle also needs the book's name. */
+    public static function fileLabel(string $file, string $product): string
+    {
+        $label = self::FILES[$file]['label'];
+        return self::PRODUCTS[$product]['book'] ? $label : self::title($file) . ' ' . $label; // file ids are also single-edition product ids
+    }
+
     public function pdf(string $file): string
     {
         return $this->dir . '/files/' . self::FILES[$file]['file'];
@@ -89,7 +114,7 @@ final class Shop
         if ($price === null) throw new UserError('This edition is not on sale right now.', 409);
         $this->linkSecret(); // fail now, not after the buyer has paid, if the folder is not writable
         $amount = $price * 100;
-        $remote = $this->api()->createOrder($amount, ['product' => "AI Zero to Builder, $product", 'email' => $email]);
+        $remote = $this->api()->createOrder($amount, ['product' => self::title($product) . ", $product", 'email' => $email]);
         $order = [
             'id' => (string) $remote['id'],
             'product' => $product,
@@ -272,23 +297,26 @@ final class Shop
 
     private function mailLink(array $order): bool
     {
+        $title = self::title($order['product']);
         $body = "Hi {$order['name']},\n\n"
-            . 'Thank you for buying AI Zero to Builder (' . self::PRODUCTS[$order['product']]['label'] . ").\n\n"
+            . "Thank you for buying $title (" . self::PRODUCTS[$order['product']]['label'] . ").\n\n"
             . "Your download page:\nhttps://sakthivelraja.ai" . $this->accessUrl($order) . "\n\n"
-            . "Keep this mail. When we revise the course, the same link gives you the new version at no extra cost.\n"
+            . "Keep this mail. When we revise a book, the same link gives you the new version at no extra cost.\n"
             . "The link is yours alone, so please do not forward it.\n"
             . "Payment ID: {$order['payment_id']}\n\n"
             . "Any trouble? Just reply to this mail.\n\nSakthivel Raja\nsakthivelraja.ai\n";
-        return $this->mail($order['email'], 'Your download: AI Zero to Builder', $body);
+        return $this->mail($order['email'], "Your download: $title", $body);
     }
 
     private function mailSeller(array $order): void
     {
+        $title = self::title($order['product']);
         $body = ($order['test'] ? "TEST PAYMENT, no real money.\n\n" : '')
+            . "Book: $title\n"
             . 'Edition: ' . self::PRODUCTS[$order['product']]['label'] . "\n"
             . 'Amount: Rs. ' . $order['amount'] / 100 . "\n"
             . "Buyer: {$order['name']} <{$order['email']}>\nPayment ID: {$order['payment_id']}\nOrder ID: {$order['id']}\n";
-        $this->mail($this->seller(), 'Course sold: AI Zero to Builder', $body);
+        $this->mail($this->seller(), "Book sold: $title", $body);
     }
 
     private function from(): string

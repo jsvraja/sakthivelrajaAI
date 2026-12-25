@@ -80,6 +80,12 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Books",
+          "item": "https://sakthivelraja.ai/books/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "AI Zero to Builder",
           "item": "https://sakthivelraja.ai/courses/ai-zero-to-builder/"
         }
@@ -92,7 +98,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=2" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=3" />
 </head>
 <body>
 
@@ -107,7 +113,7 @@
       <a href="/#notes">Lab notes</a>
       <a href="/#reports">Research</a>
       <a href="/#writing">Writing</a>
-      <a href="/courses/ai-zero-to-builder/" aria-current="page">AI course</a>
+      <a href="/books/">Books</a>
       <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
       <a href="/courses/ai-zero-to-builder/ta/" lang="ta" hreflang="ta" aria-label="Tamil version">தமிழ்</a>
       <a href="/#work" class="nav-cta">Work with me</a>
@@ -122,6 +128,7 @@
     <a href="/#notes" onclick="toggleMenu()">Lab notes</a>
     <a href="/#reports" onclick="toggleMenu()">Research</a>
     <a href="/#writing" onclick="toggleMenu()">Writing</a>
+    <a href="/books/">Books</a>
     <a href="https://www.sakthivelraja.com" target="_blank" rel="noopener">About</a>
     <a href="/courses/ai-zero-to-builder/ta/" lang="ta" hreflang="ta">தமிழ் பக்கம்</a>
     <a href="/#work" onclick="toggleMenu()" style="color:var(--accent);font-weight:600">Work with me</a>
@@ -134,7 +141,7 @@
   <div class="blob blob-1" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">AI Zero to Builder</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/books/">Books</a><span aria-hidden="true">/</span><span aria-current="page">AI Zero to Builder</span></nav>
       <p class="pill"><b>PDF COURSE</b>AI Zero to Builder</p>
       <h1>AI course in Tamil &amp; English, <em>from zero to builder</em></h1>
       <p class="hero-lede">AI Zero to Builder is a step-by-step PDF course for beginners by Sakthivel Raja. Learn ChatGPT and prompt engineering, use AI well every day, then build and launch your first small digital product. No advanced coding needed.</p>
@@ -249,6 +256,7 @@
       <a href="/assets/images/courses/sample-en-5.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/sample-en-5.webp" width="975" height="1365" alt="" loading="lazy">A chapter page</a>
       <a href="/assets/images/courses/sample-en-7.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/sample-en-7.webp" width="975" height="1365" alt="" loading="lazy">A prompts page</a>
     </div>
+    <p class="sample-dl"><a class="btn btn-line" href="/books/samples/ai-zero-to-builder-english-sample.pdf" download>Download the free sample (PDF, 8 pages)</a></p>
   </div>
 </section>
 
@@ -265,12 +273,13 @@
       </ul>
     </div>
     <div class="buy-card">
-      <form id="buyForm">
+      <form id="buyForm" data-book="ai-zero-to-builder" data-title="AI Zero to Builder">
         <fieldset>
           <legend>Choose your edition</legend>
           <label class="opt"><input type="radio" name="product" value="ta" data-price="149"><span><b>Tamil edition</b><small>Explained in Tamil, prompts in English</small></span><span class="amt">₹149<small>₹249 after launch</small></span></label>
           <label class="opt"><input type="radio" name="product" value="en" data-price="149"><span><b>English edition</b><small>Everything in English</small></span><span class="amt">₹149<small>₹249 after launch</small></span></label>
           <label class="opt"><input type="radio" name="product" value="both" data-price="199" checked><span><b>Tamil + English combo</b><small>Both PDFs together</small></span><span class="amt">₹199<small>₹349 after launch</small></span></label>
+          <label class="opt"><input type="radio" name="product" value="bundle" data-price="299" data-title="AI Zero to Builder + Claude Made Simple"><span><b>Both books, both languages</b><small>AI Zero to Builder and Claude Made Simple, 4 PDFs</small></span><span class="amt">₹299<small>₹398 as two combos</small></span></label>
         </fieldset>
         <label class="label">Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
         <label class="label">Email for the download link<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
@@ -363,6 +372,6 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script src="/assets/js/course.js" defer></script>
+<script src="/assets/js/course.js?v=2" defer></script>
 </body>
 </html>
