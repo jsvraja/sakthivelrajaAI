@@ -18,6 +18,12 @@ return [
     'RESEND_API_KEY' => '',
     'MAIL_FROM' => 'hello@sakthivelraja.ai',
 
+    // Tamil voice demo (/uzhavan/, see uzhavan/README.md). It stays closed until both keys are set.
+    'SARVAM_API_KEY' => '',
+    'ANTHROPIC_API_KEY' => '',
+    // The most questions answered in one day, for all visitors together. This is what limits the bill.
+    'VOICE_QUESTIONS_PER_DAY' => '50',
+
     // Gets a mail for every sale, and the replies buyers write. Use an inbox that you read.
     'SELLER_EMAIL' => 'hello@sakthivelraja.ai',
 ];

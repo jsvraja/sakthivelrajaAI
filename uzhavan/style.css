@@ -1,0 +1,34 @@
+/* Tamil voice demo (/uzhavan/). Raise ?v= in index.html when this changes: browsers keep it for 30 days. */
+.uz{max-width:860px}
+.uz .page-head{border-bottom:0;margin-bottom:0;padding-bottom:24px}
+.uz .page-head h1{line-height:1.3;font-size:clamp(1.7rem,4.6vw,2.8rem)}
+.uz-box{background:var(--accent);color:#fff;border-radius:28px;padding:44px 28px 30px;text-align:center}
+.uz-mic{width:132px;height:132px;border-radius:50%;border:0;background:var(--lime);color:var(--ink);cursor:pointer;display:inline-grid;place-items:center;transition:background .2s,transform .2s}
+.uz-mic:hover{background:#fff}
+.uz-mic:active{transform:scale(.96)}
+.uz-mic:focus-visible,.uz-chips button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.uz-mic:disabled{background:#5E8F84;color:#fff;cursor:default}
+.uz-mic .stop{display:none}
+.uz-mic.on{background:#fff;color:var(--rust);box-shadow:0 0 0 calc(6px + var(--level,0)*34px) rgba(255,255,255,.22)}
+.uz-mic.on .mic{display:none}.uz-mic.on .stop{display:block}
+.uz-status{margin-top:22px;font-size:19px;font-weight:600;min-height:1.6em}
+.uz-form{display:flex;gap:8px;max-width:560px;margin:22px auto 0}
+.uz-form input{flex:1;min-width:0;min-height:50px;border-radius:999px;border:1px solid transparent;padding:0 18px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.uz-form input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.uz-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.uz-chips button{font:inherit;font-size:14.5px;color:#fff;background:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.uz-chips button:hover{border-color:#fff}
+.uz-chips button:disabled,.uz-form :disabled{opacity:.55;cursor:default}
+.uz-privacy{font-size:14px;color:#D5E6E1;max-width:560px;margin:22px auto 0}
+.uz-privacy a{color:#fff}
+.uz-talk{margin-top:28px}
+.uz-turn{border-bottom:1px solid var(--line);padding:22px 0}
+.uz-turn h2{font-size:18px;line-height:1.5;letter-spacing:0;color:var(--ink)}
+.uz-turn p{font-size:18px;line-height:1.8;margin-top:8px;color:var(--ink2);white-space:pre-line}
+.uz-turn audio{width:100%;max-width:420px;margin-top:14px;display:block}
+.uz-more{margin-top:44px;font-size:17px;line-height:1.8;color:var(--ink2)}
+.uz-more h2{font-size:24px;line-height:1.4;color:var(--ink);margin:32px 0 10px}
+.uz-more ul{padding-left:22px}.uz-more li{margin:6px 0}
+.uz [hidden]{display:none}
+@media(max-width:560px){.uz-box{padding:34px 18px 24px;border-radius:22px;margin:0 -12px}}
+@media(prefers-reduced-motion:reduce){.uz-mic,.uz-mic:active{transition:none;transform:none}.uz-mic.on{box-shadow:0 0 0 8px rgba(255,255,255,.22)}}

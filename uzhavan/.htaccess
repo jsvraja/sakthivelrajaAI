@@ -1,0 +1,14 @@
+# /uzhavan/ -> the Tamil voice demo, /uzhavan/api/<route> -> api.php.
+# Keys and the daily count are in course-store/ next to public_html (see README.md).
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/([a-z]+)$ api.php?r=$1 [QSA,L]
+  RewriteRule ^(lib|tests)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "\.md$">
+  Require all denied
+</FilesMatch>
