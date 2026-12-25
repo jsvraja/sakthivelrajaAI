@@ -94,7 +94,7 @@ foreach (Shop::BOOKS as $url => $title) {
         $html = file_get_contents("$root{$page}index.html");
         preg_match_all('/name="product" value="([\w-]+)" data-price="(\d+)"/', $html, $m);
         check("$page shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
-        preg_match_all('/"price": (\d+)/', $html, $m);
+        preg_match_all('/"price": ([1-9]\d*)/', $html, $m); // a free edition is listed at 0
         check("$page tells Google the same prices", $m[1] === array_values(array_map(fn($p) => (string) $p[$price], $own)));
         $list = file_get_contents("$root/books/{$lang}index.html");
         preg_match('#href="' . $page . '"[^>]* data-from="(\d+)"#', $list, $m);
@@ -214,6 +214,18 @@ check('its page has its Tamil title and one download', str_contains($p, 'கட�
 check('and the right file arrives', $d['body'] === '%PDF-shop-tamil' && str_contains($d['head'], 'filename="Kadaikaararkalukku-AI-Tamil.pdf"'));
 check('its mail subject survives in Tamil', (bool) array_filter(preg_split('/^To: /m', (string) file_get_contents($mail)), fn($x) => str_starts_with($x, 'shop@example.com') && str_contains(iconv_mime_decode_headers("To: $x", ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')['Subject'] ?? '', 'கடைக்காரர்களுக்கு AI')));
 
+file_put_contents("$store/files/localai-tamil.pdf", '%PDF-localai-tamil');
+check('the local AI book is not sold without its code files', buy('localai-ta')['status'] === 409);
+file_put_contents("$store/files/localai-code.zip", 'PK-code');
+$o = buy('localai-ta', 'local@example.com')['json'];
+$ids = $o['order_id'];
+payments($ids, pay($ids, $o['amount']));
+$p = http(verify($ids)['json']['url'])['body'];
+$ks = $shop->token($shop->order($ids));
+$z = http("/courses/api/download?order=$ids&key=$ks&file=localai-code");
+check('it costs 299 and its page offers the PDF and the code', $o['amount'] === 29900 && str_contains($p, 'Download Tamil PDF') && str_contains($p, 'Download Code files'));
+check('the code arrives as a zip', $z['body'] === 'PK-code' && str_contains($z['head'], 'application/zip') && str_contains($z['head'], 'filename="sontha-ai-code.zip"'));
+
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);
 file_put_contents("$store/files/english.pdf", '%PDF-english revised');
@@ -266,6 +278,14 @@ config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@ex
 lead(['name' => "சக்தி\r\nBcc: z@example.com", 'contact' => 'customer@example.com']);
 $m = json_decode((string) array_slice(file("$fake/resend.txt"), -1)[0], true);
 check('lead: mailed to SELLER_EMAIL through Resend, reply goes to the customer', $m['to'] === ['owner@example.com'] && $m['reply_to'] === 'customer@example.com' && $m['subject'] === 'New lead: சக்தி Bcc: z@example.com' && ($all = $leads()) && end($all)[8] === 'resend');
+$free = fn(array $f = []) => lead($f + ['name' => 'Mala', 'contact' => 'mala@example.com', 'book' => 'sontha-kaniniyil-sontha-ai']);
+$readers = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$store/free-readers.csv", FILE_IGNORE_NEW_LINES));
+$before = count($leads());
+$r = $free(['updates' => 'yes']);
+check('free book: details are saved apart from the enquiries, then the PDF opens', $r[0] === 200 && is_file(dirname(__DIR__, 2) . $r[1]['download']) && ($row = $readers()[1])[1] === 'Mala' && end($row) === 'yes' && count($leads()) === $before);
+$free();
+check('free book: no news unless the box is ticked', ($all = $readers()) && ($row = end($all)) && end($row) === 'no');
+check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 3);
 rename("$store/leads.csv", "$store/kept.csv");
 mkdir("$store/leads.csv"); // makes saving fail
 check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 200);

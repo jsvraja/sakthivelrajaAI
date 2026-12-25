@@ -1,0 +1,44 @@
+// The details form in front of a free book. api/lead.php saves the details and answers with the PDF's address.
+(function () {
+  var form = document.getElementById('freeForm'), msg = document.getElementById('freeMsg');
+  if (!form) return;
+  var button = form.querySelector('button'), label = button.textContent;
+  var T = {
+    sending: 'அனுப்புகிறது…', name: 'உங்கள் பெயரை உள்ளிடவும்.', contact: 'சரியான email அல்லது phone எண்ணை உள்ளிடவும்.',
+    done: 'நன்றி! Download தொடங்கவில்லை என்றால் ', link: 'இங்கே அழுத்தவும்',
+    fail: 'அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது hello@sakthivelraja.ai-க்கு எழுதுங்கள்.'
+  };
+  function error(text, field) {
+    msg.className = 'msg err';
+    msg.textContent = text;
+    if (field) form.elements[field].focus();
+  }
+  form.noValidate = true;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    if (!form.elements.name.value.trim()) return error(T.name, 'name');
+    if (!form.elements.contact.value.trim()) return error(T.contact, 'contact');
+    var data = new FormData(form), from = new URLSearchParams(location.search).get('utm_source');
+    try { from = from || (document.referrer && new URL(document.referrer).hostname); } catch (x) {}
+    data.set('page', location.pathname);
+    data.set('source', from || 'direct');
+    msg.textContent = '';
+    button.disabled = true;
+    button.textContent = T.sending;
+    fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.download) return error(T[r.field] || T.fail, r.field);
+        var a = document.createElement('a');
+        a.href = r.download; a.download = ''; a.textContent = T.link;
+        msg.className = 'msg';
+        msg.textContent = T.done;
+        msg.append(a);
+        a.click();
+        if (window.gtag) gtag('event', 'free_book_download', { book: form.elements.book.value });
+      })
+      .catch(function () { error(T.fail); })
+      .then(function () { button.disabled = false; button.textContent = label; });
+  });
+})();

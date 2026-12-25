@@ -57,6 +57,14 @@
 .buy-card input:focus-visible,.again input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .buy-card .btn{width:100%;margin-top:6px}
 .btn:disabled{background:#E4E1D9;color:#565C58;cursor:default;transform:none;box-shadow:none}
+.buy-card h2{font-size:28px;color:var(--ink)}
+.buy-card form{margin-top:18px}
+.buy.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.get-title{font-size:clamp(1.8rem,4vw,3rem);color:#fff;margin-bottom:28px}
+@media(max-width:900px){.buy.two{grid-template-columns:minmax(0,1fr)}}
+.tick{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;margin-bottom:14px;font-size:15px;color:var(--ink2);cursor:pointer}
+.tick input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.hp{position:absolute;left:-9999px}
 .msg{margin-top:14px;font-size:15px;color:var(--ink2)}
 .msg:empty{display:none}
 .msg.err{color:#B42318;font-weight:500}
