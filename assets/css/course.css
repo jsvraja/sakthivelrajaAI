@@ -120,12 +120,12 @@
 .books-page{padding:140px 0 100px}
 .books-page h1{font-size:clamp(2.7rem,5.6vw,4.9rem);max-width:900px}
 .books-page h1 em{color:var(--accent)}
-.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;margin:52px 0 24px}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin:52px 0 24px}
 .book-card{position:relative;display:flex;flex-direction:column;padding:20px 20px 28px;border-radius:28px;background:var(--card);border:1px solid var(--line);transition:border-color .2s}
 .book-card:hover{border-color:var(--accent)}
 .book-art{display:flex;justify-content:center;gap:20px;padding:34px 24px;border-radius:18px;background:var(--paper2)}
 .book-art img{width:min(42%,210px);height:auto;border-radius:8px;box-shadow:0 26px 44px -24px rgba(14,21,18,.6)}
-.book-card h2{font-size:32px;margin:26px 8px 10px}
+.book-card h2{font-size:27px;line-height:1.2;margin:26px 8px 10px}
 .book-card h2 a{color:var(--ink);text-decoration:none}
 .book-card h2 a::after{content:"";position:absolute;inset:0;border-radius:28px}
 .book-card h2 a:focus-visible{outline:0}

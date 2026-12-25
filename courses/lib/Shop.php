@@ -14,6 +14,7 @@ final class Shop
     public const BOOKS = [
         '/courses/ai-zero-to-builder/' => 'AI Zero to Builder',
         '/books/claude-made-simple/' => 'Claude Made Simple',
+        '/books/kadaikaararkalukku-ai/' => 'கடைக்காரர்களுக்கு AI', // Tamil only, so it has no ta/ page
     ];
     // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
@@ -21,6 +22,7 @@ final class Shop
         'ta' => ['label' => 'Tamil PDF', 'file' => 'tamil.pdf', 'name' => 'AI-Zero-to-Builder-Tamil.pdf'],
         'claude-en' => ['label' => 'English PDF', 'file' => 'claude-english.pdf', 'name' => 'Claude-Made-Simple-English.pdf'],
         'claude-ta' => ['label' => 'Tamil PDF', 'file' => 'claude-tamil.pdf', 'name' => 'Claude-Made-Simple-Tamil.pdf'],
+        'shop-ta' => ['label' => 'Tamil PDF', 'file' => 'shop-tamil.pdf', 'name' => 'Kadaikaararkalukku-AI-Tamil.pdf'],
     ];
     // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
@@ -30,8 +32,10 @@ final class Shop
         'claude-ta' => ['book' => '/books/claude-made-simple/', 'label' => 'Tamil edition', 'files' => ['claude-ta'], 'launch' => 149, 'regular' => 149],
         'claude-en' => ['book' => '/books/claude-made-simple/', 'label' => 'English edition', 'files' => ['claude-en'], 'launch' => 149, 'regular' => 149],
         'claude-both' => ['book' => '/books/claude-made-simple/', 'label' => 'Tamil + English combo', 'files' => ['claude-ta', 'claude-en'], 'launch' => 199, 'regular' => 199],
-        // Sold on every book's page, so it belongs to no single one.
-        'bundle' => ['book' => null, 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
+        // 'launch_until' is the last day of the launch price, in India time. The regular price follows by itself.
+        'shop-ta' => ['book' => '/books/kadaikaararkalukku-ai/', 'label' => 'Tamil edition', 'files' => ['shop-ta'], 'launch' => 49, 'regular' => 199, 'launch_until' => '2027-01-15'],
+        // Sold on the pages of both its books, so it belongs to no single one.
+        'bundle' => ['book' => null, 'title' => 'AI Zero to Builder + Claude Made Simple', 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
     ];
     public const LAUNCH_OFFER = true; // false = charge the regular price
     public const MAX_DOWNLOADS = 20; // per order, for each revision of a file
@@ -69,14 +73,21 @@ final class Shop
         $offers = [];
         foreach (self::PRODUCTS as $id => $product) {
             foreach ($product['files'] as $f) if (!is_readable($this->pdf($f))) continue 2;
-            $offers[$id] = $product[self::LAUNCH_OFFER ? 'launch' : 'regular'];
+            $offers[$id] = self::price($id);
         }
         return $offers;
     }
 
+    public static function price(string $product, ?int $now = null): int
+    {
+        $p = self::PRODUCTS[$product];
+        $today = (new DateTime('@' . ($now ?? time())))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('Y-m-d');
+        return $p[self::LAUNCH_OFFER && $today <= ($p['launch_until'] ?? $today) ? 'launch' : 'regular'];
+    }
+
     public static function title(string $product): string
     {
-        return self::BOOKS[self::PRODUCTS[$product]['book'] ?? ''] ?? implode(' + ', self::BOOKS);
+        return self::PRODUCTS[$product]['title'] ?? self::BOOKS[self::PRODUCTS[$product]['book']];
     }
 
     /** What the buyer sees on the download button: the bundle also needs the book's name. */
