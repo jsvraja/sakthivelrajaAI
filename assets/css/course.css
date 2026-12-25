@@ -134,6 +134,7 @@
 .book-card .book-meta{margin-top:12px;font-size:15px;color:var(--muted)}
 .book-card .book-buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px}
 .book-buy strong{font-family:var(--display);font-size:28px;letter-spacing:-.03em;color:var(--ink)}
+.book-buy del{margin-right:4px;font-size:19px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .book-card:hover .btn-solid{background:var(--accent)}
 .home-course.bundle{grid-template-columns:minmax(0,1fr) auto;padding:44px 48px}
 .home-course.bundle h2{font-size:clamp(1.9rem,3.4vw,2.9rem);margin-bottom:12px}
