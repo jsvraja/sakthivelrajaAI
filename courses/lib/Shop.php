@@ -15,6 +15,7 @@ final class Shop
         '/courses/ai-zero-to-builder/' => 'AI Zero to Builder',
         '/books/claude-made-simple/' => 'Claude Made Simple',
         '/books/kadaikaararkalukku-ai/' => 'கடைக்காரர்களுக்கு AI', // Tamil only, so it has no ta/ page
+        '/books/sontha-kaniniyil-sontha-ai/' => 'சொந்த AI: அடுத்த கட்டம்', // the paid edition; the free one on the same page goes through api/lead.php
     ];
     // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
@@ -23,6 +24,8 @@ final class Shop
         'claude-en' => ['label' => 'English PDF', 'file' => 'claude-english.pdf', 'name' => 'Claude-Made-Simple-English.pdf'],
         'claude-ta' => ['label' => 'Tamil PDF', 'file' => 'claude-tamil.pdf', 'name' => 'Claude-Made-Simple-Tamil.pdf'],
         'shop-ta' => ['label' => 'Tamil PDF', 'file' => 'shop-tamil.pdf', 'name' => 'Kadaikaararkalukku-AI-Tamil.pdf'],
+        'localai-ta' => ['label' => 'Tamil PDF', 'file' => 'localai-tamil.pdf', 'name' => 'Sontha-AI-Adutha-Kattam-Tamil.pdf'],
+        'localai-code' => ['label' => 'Code files', 'file' => 'localai-code.zip', 'name' => 'sontha-ai-code.zip'],
     ];
     // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
@@ -34,6 +37,7 @@ final class Shop
         'claude-both' => ['book' => '/books/claude-made-simple/', 'label' => 'Tamil + English combo', 'files' => ['claude-ta', 'claude-en'], 'launch' => 199, 'regular' => 199],
         // 'launch_until' is the last day of the launch price, in India time. The regular price follows by itself.
         'shop-ta' => ['book' => '/books/kadaikaararkalukku-ai/', 'label' => 'Tamil edition', 'files' => ['shop-ta'], 'launch' => 49, 'regular' => 199, 'launch_until' => '2027-01-15'],
+        'localai-ta' => ['book' => '/books/sontha-kaniniyil-sontha-ai/', 'label' => 'Tamil edition', 'files' => ['localai-ta', 'localai-code'], 'launch' => 299, 'regular' => 299],
         // Sold on the pages of both its books, so it belongs to no single one.
         'bundle' => ['book' => null, 'title' => 'AI Zero to Builder + Claude Made Simple', 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
     ];

@@ -141,7 +141,7 @@ try {
             if (!is_readable($path)) throw new RuntimeException("Missing course file $path");
             $head = ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD';
             if (!$head) $shop->countDownload($order, $file);
-            header('Content-Type: application/pdf');
+            header('Content-Type: ' . (str_ends_with($path, '.zip') ? 'application/zip' : 'application/pdf'));
             header('Content-Disposition: attachment; filename="' . Shop::FILES[$file]['name'] . '"');
             header('Content-Length: ' . filesize($path));
             while (ob_get_level()) ob_end_clean();
