@@ -85,17 +85,33 @@ function mails(string $to): int
 $root = dirname(__DIR__, 2);
 $price = Shop::LAUNCH_OFFER ? 'launch' : 'regular';
 foreach (Shop::BOOKS as $url => $title) {
-    $want = array_map(fn($p) => (string) $p[$price], array_filter(Shop::PRODUCTS, fn($p) => in_array($p['book'], [$url, null], true)));
+    $own = array_filter(Shop::PRODUCTS, fn($p) => $p['book'] === $url);
+    $files = array_merge(...array_values(array_column($own, 'files')));
+    $sold = $own + array_filter(Shop::PRODUCTS, fn($p) => $p['book'] === null && array_intersect($p['files'], $files)); // and its bundles
+    $want = array_map(fn($p) => (string) $p[$price], $sold);
     foreach (['', 'ta/'] as $lang) {
-        $html = file_get_contents("$root$url{$lang}index.html");
+        $page = is_file("$root$url{$lang}index.html") ? "$url$lang" : $url; // a Tamil-only book has one page
+        $html = file_get_contents("$root{$page}index.html");
         preg_match_all('/name="product" value="([\w-]+)" data-price="(\d+)"/', $html, $m);
-        check("$url$lang shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
+        check("$page shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
         preg_match_all('/"price": (\d+)/', $html, $m);
-        check("$url$lang tells Google the same prices", $m[1] === array_values(array_diff_key($want, ['bundle' => 0])));
-        preg_match('#href="' . $url . $lang . '" data-from="(\d+)"#', file_get_contents("$root/books/{$lang}index.html"), $m);
+        check("$page tells Google the same prices", $m[1] === array_values(array_map(fn($p) => (string) $p[$price], $own)));
+        $list = file_get_contents("$root/books/{$lang}index.html");
+        preg_match('#href="' . $page . '"[^>]* data-from="(\d+)"#', $list, $m);
         check("/books/$lang lists $title with its lowest price", ($m[1] ?? '') === min($want));
+        foreach ($own as $p) if (isset($p['launch_until'])) {
+            $end = date('Y-m-d', strtotime($p['launch_until'] . ' +1 day')) . 'T00:00:00+05:30';
+            foreach ([$page => $html, "/books/$lang" => $list, "/$lang" => file_get_contents("$root/{$lang}index.html")] as $where => $h) {
+                preg_match_all('/data-until="([^"]*)"/', $h, $m);
+                check("$where changes the printed price of $title on the right day", array_unique($m[1]) === [$end] && preg_match("/data-then=\"[^\"]*₹{$p['regular']}\\b/u", $h) === 1);
+            }
+        }
     }
 }
+$ist = fn(string $t) => strtotime("$t +05:30");
+check('launch price holds to the last minute of 15 January, India time', Shop::price('shop-ta', $ist('2026-12-25 12:00')) === 49 && Shop::price('shop-ta', $ist('2027-01-15 23:59:59')) === 49);
+check('and the regular price starts on 16 January', Shop::price('shop-ta', $ist('2027-01-16 00:00')) === 199 && Shop::price('shop-ta', $ist('2027-06-01 00:00')) === 199);
+check('other books keep their price after that', Shop::price('claude-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('bundle', $ist('2027-01-16 00:00')) === 299);
 
 $c = http('/courses/api/config');
 check('without config the shop is closed', $c['status'] === 200 && $c['json']['open'] === false);
@@ -181,9 +197,22 @@ $idb = $o['order_id'];
 payments($idb, pay($idb, $o['amount']));
 $p = http(verify($idb)['json']['url'])['body'];
 $kb = $shop->token($shop->order($idb));
-$got = array_map(fn($f) => http("/courses/api/download?order=$idb&key=$kb&file=$f")['status'], array_keys(Shop::FILES));
-check('the bundle costs 299 and opens all four files', $o['amount'] === 29900 && $got === [200, 200, 200, 200]);
+$got = array_map(fn($f) => http("/courses/api/download?order=$idb&key=$kb&file=$f")['status'], [...Shop::PRODUCTS['bundle']['files'], 'shop-ta']);
+check('the bundle costs 299 and opens all four files', $o['amount'] === 29900 && $got === [200, 200, 200, 200, 403]);
 check('its download page tells the books apart', str_contains($p, 'Download AI Zero to Builder Tamil PDF') && str_contains($p, 'Download Claude Made Simple Tamil PDF'));
+
+file_put_contents("$store/files/shop-tamil.pdf", '%PDF-shop-tamil');
+$now = Shop::price('shop-ta');
+$o = buy('shop-ta', 'shop@example.com')['json'];
+$ids = $o['order_id'];
+payments($ids, pay($ids, $o['amount']));
+$p = http(verify($ids)['json']['url'])['body'];
+$ks = $shop->token($shop->order($ids));
+$d = http("/courses/api/download?order=$ids&key=$ks&file=shop-ta");
+check('the shopkeeper book is charged at the price of the day', $o['amount'] === $now * 100 && http('/courses/api/config')['json']['offers']['shop-ta'] === $now);
+check('its page has its Tamil title and one download', str_contains($p, 'கடைக்காரர்களுக்கு AI') && substr_count($p, 'file=') === 1);
+check('and the right file arrives', $d['body'] === '%PDF-shop-tamil' && str_contains($d['head'], 'filename="Kadaikaararkalukku-AI-Tamil.pdf"'));
+check('its mail subject survives in Tamil', (bool) array_filter(preg_split('/^To: /m', (string) file_get_contents($mail)), fn($x) => str_starts_with($x, 'shop@example.com') && str_contains(iconv_mime_decode_headers("To: $x", ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')['Subject'] ?? '', 'கடைக்காரர்களுக்கு AI')));
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);

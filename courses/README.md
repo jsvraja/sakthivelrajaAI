@@ -1,6 +1,6 @@
 # Book shop
 
-Sales pages, each with a Tamil version in `ta/`: `/courses/ai-zero-to-builder/` and `/books/claude-made-simple/`. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
+Sales pages: `/courses/ai-zero-to-builder/` and `/books/claude-made-simple/`, each with a Tamil version in `ta/`, and `/books/kadaikaararkalukku-ai/`, a Tamil-only book with one page. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
 
 **This repository is public. Never commit the paid PDFs or any key.** They live on the server in a folder next to `public_html`, which no web address can reach:
 
@@ -13,12 +13,13 @@ domains/sakthivelraja.ai/
     ├── files/tamil.pdf
     ├── files/claude-english.pdf
     ├── files/claude-tamil.pdf
+    ├── files/shop-tamil.pdf   (கடைக்காரர்களுக்கு AI)
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
     ├── orders/           <- created automatically, one file per order
     └── link-secret.txt   <- created automatically; do not delete, old download links depend on it
 ```
 
-Until the config and a book's PDFs are in place, its page shows the prices with "Sales open soon". The two-book bundle needs all four PDFs.
+Until the config and a book's PDFs are in place, its page shows the prices with "Sales open soon". The two-book bundle needs all four PDFs of its books.
 
 ## Setup
 
@@ -49,14 +50,14 @@ Upload the new PDF over the old one in `course-store/files/`, with the same name
 
 ## Adding a book
 
-1. In `lib/Shop.php` add the book to `BOOKS`, its PDFs to `FILES` and its editions to `PRODUCTS`. Never rename an existing id: saved orders use them. `BOOKS` also names the bundle, so give `bundle` its own title before adding a third book.
+1. In `lib/Shop.php` add the book to `BOOKS`, its PDFs to `FILES` and its editions to `PRODUCTS`. Never rename an existing id: saved orders use them.
 2. Copy `books/claude-made-simple/` for the new pages and change `data-book`, `data-title`, the options and the text.
 3. Add a card to `books/index.html` and `books/ta/index.html`, the pages to `sitemap.xml` and `llms.txt`, and a free sample to `books/samples/`.
 4. Upload the paid PDFs to `course-store/files/`. The book goes on sale as soon as they are there.
 
 ## Changing prices
 
-Prices are in `PRODUCTS` in `lib/Shop.php` and printed on the sales pages (the options, the "from" price, the questions and the JSON-LD), the two Books pages, the two home pages and `llms.txt`. To end the launch offer, set `LAUNCH_OFFER` to `false` and change the pages to the regular prices. `php tests/run.php` fails if the options on the sales pages differ from what is charged.
+Prices are in `PRODUCTS` in `lib/Shop.php` and printed on the sales pages (the options, the "from" price, the questions and the JSON-LD), the two Books pages, the two home pages and `llms.txt`. A product with `launch_until` moves to its regular price by itself after that day (India time). On the pages, `data-until` and `data-then` (`assets/js/launch.js`) change the printed price at the same moment, so change the date in both places. To end the launch offer of the other books, set `LAUNCH_OFFER` to `false` and change the pages to the regular prices. `php tests/run.php` fails if the options on the sales pages differ from what is charged.
 
 ## Tests
 
