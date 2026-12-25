@@ -15,6 +15,7 @@ domains/sakthivelraja.ai/
     ├── files/claude-tamil.pdf
     ├── files/shop-tamil.pdf   (கடைக்காரர்களுக்கு AI)
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
+    ├── free-readers.csv  <- created automatically, everyone who filled the form for a free book (api/lead.php)
     ├── orders/           <- created automatically, one file per order
     └── link-secret.txt   <- created automatically; do not delete, old download links depend on it
 ```

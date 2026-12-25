@@ -98,7 +98,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=4" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=6" />
   <style>:root{--sans:'Inter','Noto Sans Tamil',system-ui,sans-serif;--display:'Inter Tight','Noto Sans Tamil',system-ui,sans-serif;--serif:'Instrument Serif','Noto Sans Tamil',serif}</style>
 </head>
 <body>
@@ -142,7 +142,7 @@
       <p class="hero-lede">Open source AI-ஐ install செய்து, Internet இல்லாமலும் பேசி, உங்கள் பெயரில் ஓர் உதவியாளரை உருவாக்குவது வரை படிப்படியாகச் சொல்லும் அடிப்படைத் தமிழ் வழிகாட்டி. எழுதியவர் சக்திவேல் ராஜா.</p>
       <p class="c-price"><strong>இலவசம்</strong><span>PDF, 16 பக்கங்கள்</span></p>
       <div class="hero-ctas">
-        <a class="btn btn-solid" href="/books/free/sontha-kaniniyil-sontha-ai.pdf" download data-free-book>இலவசமாக download செய்ய</a>
+        <a class="btn btn-solid" href="#get">இலவசப் புத்தகத்தைப் பெற</a>
         <a href="#contents" class="btn btn-line">உள்ளே என்ன</a>
       </div>
     </div>
@@ -191,17 +191,48 @@
   </div>
 </section>
 
-<section class="section" id="faq" style="padding-top:0">
+<section class="section dark" id="get">
+  <div class="wrap buy">
+    <div class="buy-card">
+      <h2>இலவச அடிப்படைப் பதிப்பு</h2>
+      <p class="fine">16 பக்கங்கள், 10 பாடங்கள். விவரங்களை நிரப்பியதும் PDF download ஆகும்.</p>
+      <form id="freeForm" action="/api/lead.php" method="post">
+        <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+        <label class="label">Email அல்லது WhatsApp எண்<input type="text" name="contact" maxlength="120" required></label>
+        <label class="tick"><input type="checkbox" name="updates" value="yes"><span>விரிவான பதிப்பும் புதிய புத்தகங்களும் வரும்போது எனக்குச் சொல்லுங்கள்</span></label>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="book" value="sontha-kaniniyil-sontha-ai">
+        <input type="hidden" name="language" value="ta">
+        <button type="submit" class="btn btn-solid">இலவசமாக download செய்ய</button>
+      </form>
+      <p class="msg" id="freeMsg" role="status"></p>
+      <p class="fine">உங்கள் விவரங்களை யாருக்கும் விற்க மாட்டோம். <a href="/privacy-policy.html" lang="en">Privacy policy</a></p>
+    </div>
+    <div>
+      <h2>விரிவான பதிப்பு, <em>விரைவில்.</em></h2>
+      <p>அடிப்படையை முடித்த பிறகு, வேலையிலும் தொழிலிலும் பயன்படுத்த.</p>
+      <ul class="checks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>உங்கள் ஆவணங்களில் தேடிப் பதில் சொல்லும் AI (RAG)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Office முழுவதும் பயன்படுத்தும் Web Chat</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>உங்கள் website, app-உடன் இணைக்கும் API</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>உங்கள் தகவலைக் கொண்டு model-ஐப் பயிற்றுவிப்பது (Fine-tuning)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>GPU தேர்வும் பாதுகாப்பான server-உம்</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
   <div class="wrap">
     <div class="faq">
       <h2>கேள்விகள்</h2>
-      <details><summary>இது உண்மையிலேயே இலவசமா?</summary><p>ஆம். Email, phone எண் எதுவும் கேட்கவில்லை. PDF-ஐ மாற்றாமல் நண்பர்களுக்கும் மாணவர்களுக்கும் பகிரலாம். விற்க வேண்டாம்.</p></details>
+      <details><summary>இது உண்மையிலேயே இலவசமா?</summary><p>ஆம், பணம் எதுவும் இல்லை. உங்கள் பெயரும், email அல்லது phone எண்ணும் மட்டும் கேட்கிறோம். PDF-ஐ மாற்றாமல் நண்பர்களுக்கும் மாணவர்களுக்கும் பகிரலாம். விற்க வேண்டாம்.</p></details>
       <details><summary>என் Computer-இல் ஓடுமா?</summary><p>Windows 10 (22H2) அல்லது macOS 14, அதற்குப் புதியது வேண்டும். குறைந்தது 8 GB RAM; 16 GB இருந்தால் நன்றாக இருக்கும். RAM-ஐப் பார்ப்பது எப்படி என்று பாடம் 2-இல் உள்ளது.</p></details>
       <details><summary>Coding தெரிய வேண்டுமா?</summary><p>வேண்டாம். App-ஐ install செய்து, சில வரிகளை copy செய்து ஒட்டத் தெரிந்தால் போதும்.</p></details>
       <details><summary>ChatGPT அளவுக்கு நன்றாக இருக்குமா?</summary><p>இல்லை. உங்கள் Computer-இல் ஓடும் சிறிய models அதிகம் தவறு செய்யும், தமிழிலும் சில நேரம் தடுமாறும். Privacy, offline பயன்பாடு, கட்டணம் இல்லாதது ஆகியவை இதன் பலம்.</p></details>
       <details><summary>புதிய AI model-ஐப் பயிற்றுவிக்கக் கற்றுத் தருமா?</summary><p>இல்லை. ஏற்கனவே வெளியிடப்பட்ட open source model-ஐ எடுத்து, உங்கள் பெயரும் விதிகளும் கொண்ட உதவியாளராக மாற்றுவதுதான் இந்த அடிப்படைப் புத்தகம்.</p></details>
     </div>
-    <p class="sample-dl"><a class="btn btn-solid" href="/books/free/sontha-kaniniyil-sontha-ai.pdf" download data-free-book>இலவசமாக download செய்ய</a></p>
+    <p class="sample-dl"><a class="btn btn-solid" href="#get">இலவசப் புத்தகத்தைப் பெற</a></p>
     <div class="free-guides">
       <h2>மேலும் படிக்க</h2>
       <ul>
@@ -245,8 +276,6 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script>
-document.querySelectorAll('[data-free-book]').forEach(function(a){a.addEventListener('click',function(){gtag('event','free_book_download',{book:'sontha-kaniniyil-sontha-ai'});});});
-</script>
+<script src="/assets/js/free-book.js" defer></script>
 </body>
 </html>

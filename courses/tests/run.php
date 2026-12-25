@@ -266,6 +266,14 @@ config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@ex
 lead(['name' => "சக்தி\r\nBcc: z@example.com", 'contact' => 'customer@example.com']);
 $m = json_decode((string) array_slice(file("$fake/resend.txt"), -1)[0], true);
 check('lead: mailed to SELLER_EMAIL through Resend, reply goes to the customer', $m['to'] === ['owner@example.com'] && $m['reply_to'] === 'customer@example.com' && $m['subject'] === 'New lead: சக்தி Bcc: z@example.com' && ($all = $leads()) && end($all)[8] === 'resend');
+$free = fn(array $f = []) => lead($f + ['name' => 'Mala', 'contact' => 'mala@example.com', 'book' => 'sontha-kaniniyil-sontha-ai']);
+$readers = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$store/free-readers.csv", FILE_IGNORE_NEW_LINES));
+$before = count($leads());
+$r = $free(['updates' => 'yes']);
+check('free book: details are saved apart from the enquiries, then the PDF opens', $r[0] === 200 && is_file(dirname(__DIR__, 2) . $r[1]['download']) && ($row = $readers()[1])[1] === 'Mala' && end($row) === 'yes' && count($leads()) === $before);
+$free();
+check('free book: no news unless the box is ticked', ($all = $readers()) && ($row = end($all)) && end($row) === 'no');
+check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 3);
 rename("$store/leads.csv", "$store/kept.csv");
 mkdir("$store/leads.csv"); // makes saving fail
 check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 200);

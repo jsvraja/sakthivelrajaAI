@@ -3,9 +3,11 @@
 // Each lead is (1) mailed to SELLER_EMAIL through the course shop's mail setup (Resend) and
 // (2) appended to course-store/leads.csv, NEXT TO public_html, which no web address can reach.
 // The hosting server's own mail can vanish without an error, so it never counts as delivered here.
+// The form in front of a free book comes here too (field "book"). Its readers go to course-store/free-readers.csv
+// and are mailed only if that file cannot be written, so downloads never use up the mail quota the shop needs.
 declare(strict_types=1);
 
-const COLUMNS = ['received_ist', 'name', 'contact', 'business', 'message', 'language', 'page', 'source', 'emailed'];
+const FREE_BOOKS = ['sontha-kaniniyil-sontha-ai' => '/books/free/sontha-kaniniyil-sontha-ai.pdf'];
 
 require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
 require_once __DIR__ . '/../sem/lib/RateLimit.php';
@@ -23,8 +25,10 @@ function reply(int $status, array $body): void
         echo json_encode($body, JSON_UNESCAPED_UNICODE);
     } else { // form sent without JavaScript
         header('Content-Type: text/html; charset=utf-8');
-        $msg = htmlspecialchars($body['error'] ?? 'Thank you. Your enquiry has reached Sakthivel Raja.');
-        echo "<!DOCTYPE html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Enquiry</title><p>$msg</p><p><a href='/'>Back to sakthivelraja.ai</a></p>";
+        $pdf = $body['download'] ?? '';
+        $msg = htmlspecialchars($body['error'] ?? ($pdf ? 'Thank you. Your book is ready.' : 'Thank you. Your enquiry has reached Sakthivel Raja.'));
+        if ($pdf) $msg .= " <a href='$pdf' download>Download the PDF</a>";
+        echo "<!DOCTYPE html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>sakthivelraja.ai</title><p>$msg</p><p><a href='/'>Back to sakthivelraja.ai</a></p>";
     }
     exit;
 }
@@ -43,10 +47,10 @@ function cell(string $v): string
     return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v;
 }
 
-function save(string $dir, array $lead): bool
+function save(string $dir, string $name, array $lead): bool
 {
     if (!is_dir($dir) && !@mkdir($dir, 0700, true)) return false;
-    $file = $dir . '/leads.csv';
+    $file = "$dir/$name";
     $fh = @fopen($file, 'a');
     if (!$fh) return false;
     @chmod($file, 0600);
@@ -54,7 +58,7 @@ function save(string $dir, array $lead): bool
     $ok = true;
     if (fstat($fh)['size'] === 0) {
         fwrite($fh, "\xEF\xBB\xBF"); // so Excel shows Tamil text correctly
-        $ok = fputcsv($fh, COLUMNS, ',', '"', '') !== false;
+        $ok = fputcsv($fh, array_keys($lead), ',', '"', '') !== false;
     }
     $ok = $ok && fputcsv($fh, array_map('cell', array_values($lead)), ',', '"', '') !== false;
     fclose($fh);
@@ -95,8 +99,18 @@ try {
 }
 
 $dir = getenv('COURSE_STORE') ?: dirname((string) realpath(__DIR__), 2) . '/course-store'; // as in courses/api.php
+if (($book = field('book', 60)) !== '') {
+    if (!isset(FREE_BOOKS[$book])) reply(404, ['error' => 'This book is not available.']);
+    $reader = array_diff_key($lead, ['business' => 1, 'message' => 1])
+        + ['book' => $book, 'wants_updates' => field('updates', 5) === 'yes' ? 'yes' : 'no'];
+    if (!save($dir, 'free-readers.csv', $reader)) {
+        error_log('lead.php: could not write free-readers.csv');
+        if (notify($dir, $reader) !== 'resend') reply(500, ['error' => 'Could not save your details.']);
+    }
+    reply(200, ['ok' => true, 'download' => FREE_BOOKS[$book]]);
+}
 $emailed = notify($dir, $lead);
-$saved = save($dir, $lead + ['emailed' => $emailed]);
+$saved = save($dir, 'leads.csv', $lead + ['emailed' => $emailed]);
 if (!$saved) error_log('lead.php: could not write leads.csv');
 if ($emailed !== 'resend' && !$saved) reply(500, ['error' => 'Could not send your enquiry.']);
 reply(200, ['ok' => true]);
