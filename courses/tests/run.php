@@ -84,6 +84,8 @@ function mails(string $to): int
 
 $root = dirname(__DIR__, 2);
 $price = Shop::LAUNCH_OFFER ? 'launch' : 'regular';
+// Books whose Tamil page has an address of its own: each list of books links to the page in its language.
+$listed = ['/books/your-own-ai/' => ['ta/' => '/books/sontha-kaniniyil-sontha-ai/'], '/books/sontha-kaniniyil-sontha-ai/' => ['' => '/books/your-own-ai/']];
 foreach (Shop::BOOKS as $url => $title) {
     $own = array_filter(Shop::PRODUCTS, fn($p) => $p['book'] === $url);
     $files = array_merge(...array_values(array_column($own, 'files')));
@@ -97,7 +99,7 @@ foreach (Shop::BOOKS as $url => $title) {
         preg_match_all('/"price": ([1-9]\d*)/', $html, $m); // a free edition is listed at 0
         check("$page tells Google the same prices", $m[1] === array_values(array_map(fn($p) => (string) $p[$price], $own)));
         $list = file_get_contents("$root/books/{$lang}index.html");
-        preg_match('#href="' . $page . '"[^>]* data-from="(\d+)"#', $list, $m);
+        preg_match('#href="' . ($listed[$url][$lang] ?? $page) . '"[^>]* data-from="(\d+)"#', $list, $m);
         check("/books/$lang lists $title with its lowest price", ($m[1] ?? '') === min($want));
         foreach ($own as $p) if (isset($p['launch_until'])) {
             $end = date('Y-m-d', strtotime($p['launch_until'] . ' +1 day')) . 'T00:00:00+05:30';
@@ -225,6 +227,24 @@ $ks = $shop->token($shop->order($ids));
 $z = http("/courses/api/download?order=$ids&key=$ks&file=localai-code");
 check('it costs 299 and its page offers the PDF and the code', $o['amount'] === 29900 && str_contains($p, 'Download Tamil PDF') && str_contains($p, 'Download Code files'));
 check('the code arrives as a zip', $z['body'] === 'PK-code' && str_contains($z['head'], 'application/zip') && str_contains($z['head'], 'filename="sontha-ai-code.zip"'));
+check('English edition and combo wait for the English files', buy('localai-en')['status'] === 409 && buy('localai-both')['status'] === 409);
+file_put_contents("$store/files/localai-english.pdf", '%PDF-localai-english');
+file_put_contents("$store/files/localai-code-en.zip", 'PK-code-en');
+$o = buy('localai-en', 'local-en@example.com')['json'];
+$ids = $o['order_id'];
+payments($ids, pay($ids, $o['amount']));
+verify($ids);
+$ks = $shop->token($shop->order($ids));
+$got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f")['status'], Shop::PRODUCTS['localai-both']['files']);
+check('the English edition costs 299 and opens only the English files', $o['amount'] === 29900 && $got === [403, 403, 200, 200]);
+$o = buy('localai-both', 'local-both@example.com')['json'];
+$ids = $o['order_id'];
+payments($ids, pay($ids, $o['amount']));
+$p = http(verify($ids)['json']['url'])['body'];
+$ks = $shop->token($shop->order($ids));
+$got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f")['body'], Shop::PRODUCTS['localai-both']['files']);
+check('the combo costs 399 and opens all four files', $o['amount'] === 39900 && $got === ['%PDF-localai-tamil', 'PK-code', '%PDF-localai-english', 'PK-code-en']);
+check('its download page tells the languages apart', str_contains($p, 'Download சொந்த AI: அடுத்த கட்டம் Code files') && str_contains($p, 'Download Your Own AI: The Next Step Code files'));
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);
@@ -283,9 +303,14 @@ $readers = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$stor
 $before = count($leads());
 $r = $free(['updates' => 'yes']);
 check('free book: details are saved apart from the enquiries, then the PDF opens', $r[0] === 200 && is_file(dirname(__DIR__, 2) . $r[1]['download']) && ($row = $readers()[1])[1] === 'Mala' && end($row) === 'yes' && count($leads()) === $before);
+foreach (['sontha-kaniniyil-sontha-ai', 'your-own-ai'] as $b) {
+    preg_match('/id="freeForm".*?name="book" value="([\w-]+)"/s', file_get_contents("$root/books/$b/index.html"), $m);
+    $pdf = $free(['book' => $m[1]])[1]['download'];
+    check("free book: the form on /books/$b/ gives that page's own PDF", $pdf === "/books/free/$b.pdf" && is_file($root . $pdf));
+}
 $free();
 check('free book: no news unless the box is ticked', ($all = $readers()) && ($row = end($all)) && end($row) === 'no');
-check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 3);
+check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 5);
 rename("$store/leads.csv", "$store/kept.csv");
 mkdir("$store/leads.csv"); // makes saving fail
 check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 200);

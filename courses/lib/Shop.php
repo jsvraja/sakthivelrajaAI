@@ -16,6 +16,7 @@ final class Shop
         '/books/claude-made-simple/' => 'Claude Made Simple',
         '/books/kadaikaararkalukku-ai/' => 'கடைக்காரர்களுக்கு AI', // Tamil only, so it has no ta/ page
         '/books/sontha-kaniniyil-sontha-ai/' => 'சொந்த AI: அடுத்த கட்டம்', // the paid edition; the free one on the same page goes through api/lead.php
+        '/books/your-own-ai/' => 'Your Own AI: The Next Step', // the same in English
     ];
     // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
@@ -26,6 +27,8 @@ final class Shop
         'shop-ta' => ['label' => 'Tamil PDF', 'file' => 'shop-tamil.pdf', 'name' => 'Kadaikaararkalukku-AI-Tamil.pdf'],
         'localai-ta' => ['label' => 'Tamil PDF', 'file' => 'localai-tamil.pdf', 'name' => 'Sontha-AI-Adutha-Kattam-Tamil.pdf'],
         'localai-code' => ['label' => 'Code files', 'file' => 'localai-code.zip', 'name' => 'sontha-ai-code.zip'],
+        'localai-en' => ['label' => 'English PDF', 'file' => 'localai-english.pdf', 'name' => 'Your-Own-AI-The-Next-Step.pdf'],
+        'localai-code-en' => ['label' => 'Code files', 'file' => 'localai-code-en.zip', 'name' => 'your-own-ai-code.zip'],
     ];
     // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
@@ -38,8 +41,10 @@ final class Shop
         // 'launch_until' is the last day of the launch price, in India time. The regular price follows by itself.
         'shop-ta' => ['book' => '/books/kadaikaararkalukku-ai/', 'label' => 'Tamil edition', 'files' => ['shop-ta'], 'launch' => 49, 'regular' => 199, 'launch_until' => '2027-01-15'],
         'localai-ta' => ['book' => '/books/sontha-kaniniyil-sontha-ai/', 'label' => 'Tamil edition', 'files' => ['localai-ta', 'localai-code'], 'launch' => 299, 'regular' => 299],
-        // Sold on the pages of both its books, so it belongs to no single one.
+        'localai-en' => ['book' => '/books/your-own-ai/', 'label' => 'English edition', 'files' => ['localai-en', 'localai-code-en'], 'launch' => 299, 'regular' => 299],
+        // These are sold on the pages of both their books, so they belong to no single one.
         'bundle' => ['book' => null, 'title' => 'AI Zero to Builder + Claude Made Simple', 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
+        'localai-both' => ['book' => null, 'title' => 'Your Own AI: The Next Step / சொந்த AI: அடுத்த கட்டம்', 'label' => 'Tamil + English combo', 'files' => ['localai-ta', 'localai-code', 'localai-en', 'localai-code-en'], 'launch' => 399, 'regular' => 399],
     ];
     public const LAUNCH_OFFER = true; // false = charge the regular price
     public const MAX_DOWNLOADS = 20; // per order, for each revision of a file
@@ -98,7 +103,9 @@ final class Shop
     public static function fileLabel(string $file, string $product): string
     {
         $label = self::FILES[$file]['label'];
-        return self::PRODUCTS[$product]['book'] ? $label : self::title($file) . ' ' . $label; // file ids are also single-edition product ids
+        if (self::PRODUCTS[$product]['book']) return $label;
+        foreach (self::PRODUCTS as $p) if ($p['book'] && in_array($file, $p['files'], true)) return self::BOOKS[$p['book']] . ' ' . $label;
+        return $label;
     }
 
     public function pdf(string $file): string
