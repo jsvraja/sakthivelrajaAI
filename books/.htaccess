@@ -5,3 +5,10 @@ Options -Indexes
 <IfModule mod_headers.c>
   Header always set Permissions-Policy "camera=(), geolocation=(), usb=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")"
 </IfModule>
+
+# Google should list the book pages, not the PDFs: a sample has no buy button, and a free book is given after its form.
+<IfModule mod_headers.c>
+  <FilesMatch "\.pdf$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>
