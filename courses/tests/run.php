@@ -113,6 +113,7 @@ foreach (Shop::BOOKS as $url => $title) {
 $ist = fn(string $t) => strtotime("$t +05:30");
 check('launch price holds to the last minute of 15 January, India time', Shop::price('shop-ta', $ist('2026-12-25 12:00')) === 49 && Shop::price('shop-ta', $ist('2027-01-15 23:59:59')) === 49);
 check('and the regular price starts on 16 January', Shop::price('shop-ta', $ist('2027-01-16 00:00')) === 199 && Shop::price('shop-ta', $ist('2027-06-01 00:00')) === 199);
+check('the job search book moves from 49 to 149 at the same moment', Shop::price('job-ta', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('job-en', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('job-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('job-en', $ist('2027-01-16 00:00')) === 149);
 check('other books keep their price after that', Shop::price('claude-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('bundle', $ist('2027-01-16 00:00')) === 299);
 
 $c = http('/courses/api/config');
@@ -245,6 +246,19 @@ $ks = $shop->token($shop->order($ids));
 $got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f")['body'], Shop::PRODUCTS['localai-both']['files']);
 check('the combo costs 399 and opens all four files', $o['amount'] === 39900 && $got === ['%PDF-localai-tamil', 'PK-code', '%PDF-localai-english', 'PK-code-en']);
 check('its download page tells the languages apart', str_contains($p, 'Download சொந்த AI: அடுத்த கட்டம் Code files') && str_contains($p, 'Download Your Own AI: The Next Step Code files'));
+
+file_put_contents("$store/files/job-tamil.pdf", '%PDF-job-tamil');
+check('the English job search book waits for its own file', buy('job-en')['status'] === 409);
+file_put_contents("$store/files/job-english.pdf", '%PDF-job-english');
+foreach (['job-ta' => '%PDF-job-tamil', 'job-en' => '%PDF-job-english'] as $product => $pdf) {
+    $o = buy($product, "$product@example.com")['json'];
+    $ids = $o['order_id'];
+    payments($ids, pay($ids, $o['amount']));
+    verify($ids);
+    $ks = $shop->token($shop->order($ids));
+    $got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f"), ['job-ta', 'job-en']);
+    check("$product is charged at the price of the day and opens only its own PDF", $o['amount'] === Shop::price($product) * 100 && array_values(array_filter(array_map(fn($g) => $g['status'] === 200 ? $g['body'] : null, $got))) === [$pdf]);
+}
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);
