@@ -17,6 +17,7 @@ final class Shop
         '/books/kadaikaararkalukku-ai/' => 'கடைக்காரர்களுக்கு AI', // Tamil only, so it has no ta/ page
         '/books/sontha-kaniniyil-sontha-ai/' => 'சொந்த AI: அடுத்த கட்டம்', // the paid edition; the free one on the same page goes through api/lead.php
         '/books/your-own-ai/' => 'Your Own AI: The Next Step', // the same in English
+        '/books/ai-for-your-job-search/' => 'AI for Your Job Search / வேலை தேட AI',
     ];
     // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
@@ -29,6 +30,8 @@ final class Shop
         'localai-code' => ['label' => 'Code files', 'file' => 'localai-code.zip', 'name' => 'sontha-ai-code.zip'],
         'localai-en' => ['label' => 'English PDF', 'file' => 'localai-english.pdf', 'name' => 'Your-Own-AI-The-Next-Step.pdf'],
         'localai-code-en' => ['label' => 'Code files', 'file' => 'localai-code-en.zip', 'name' => 'your-own-ai-code.zip'],
+        'job-ta' => ['label' => 'Tamil PDF', 'file' => 'job-tamil.pdf', 'name' => 'Velai-Theda-AI-Tamil.pdf'],
+        'job-en' => ['label' => 'English PDF', 'file' => 'job-english.pdf', 'name' => 'AI-for-Your-Job-Search-English.pdf'],
     ];
     // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
@@ -42,6 +45,8 @@ final class Shop
         'shop-ta' => ['book' => '/books/kadaikaararkalukku-ai/', 'label' => 'Tamil edition', 'files' => ['shop-ta'], 'launch' => 49, 'regular' => 199, 'launch_until' => '2027-01-15'],
         'localai-ta' => ['book' => '/books/sontha-kaniniyil-sontha-ai/', 'label' => 'Tamil edition', 'files' => ['localai-ta', 'localai-code'], 'launch' => 299, 'regular' => 299],
         'localai-en' => ['book' => '/books/your-own-ai/', 'label' => 'English edition', 'files' => ['localai-en', 'localai-code-en'], 'launch' => 299, 'regular' => 299],
+        'job-ta' => ['book' => '/books/ai-for-your-job-search/', 'label' => 'Tamil edition', 'files' => ['job-ta'], 'launch' => 49, 'regular' => 149, 'launch_until' => '2027-01-15'],
+        'job-en' => ['book' => '/books/ai-for-your-job-search/', 'label' => 'English edition', 'files' => ['job-en'], 'launch' => 49, 'regular' => 149, 'launch_until' => '2027-01-15'],
         // These are sold on the pages of both their books, so they belong to no single one.
         'bundle' => ['book' => null, 'title' => 'AI Zero to Builder + Claude Made Simple', 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
         'localai-both' => ['book' => null, 'title' => 'Your Own AI: The Next Step / சொந்த AI: அடுத்த கட்டம்', 'label' => 'Tamil + English combo', 'files' => ['localai-ta', 'localai-code', 'localai-en', 'localai-code-en'], 'launch' => 399, 'regular' => 399],
