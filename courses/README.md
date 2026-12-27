@@ -1,6 +1,6 @@
 # Book shop
 
-Sales pages: `/courses/ai-zero-to-builder/`, `/books/claude-made-simple/` and `/books/ai-for-your-job-search/`, each with a Tamil version in `ta/`, and `/books/kadaikaararkalukku-ai/`, a Tamil-only book with one page. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
+Sales pages: `/courses/ai-zero-to-builder/`, `/books/claude-made-simple/`, `/books/ai-for-your-job-search/` and `/books/make-videos-with-ai/`, each with a Tamil version in `ta/`, and `/books/kadaikaararkalukku-ai/`, a Tamil-only book with one page. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
 
 **This repository is public. Never commit the paid PDFs or any key.** They live on the server in a folder next to `public_html`, which no web address can reach:
 
@@ -20,6 +20,8 @@ domains/sakthivelraja.ai/
     ├── files/localai-code-en.zip   (its code files; the combo needs all four localai files)
     ├── files/job-tamil.pdf   (வேலை தேட AI)
     ├── files/job-english.pdf   (AI for Your Job Search)
+    ├── files/video-tamil.pdf   (AI வீடியோ உருவாக்குவது எப்படி)
+    ├── files/video-english.pdf   (Make Videos with AI)
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
     ├── free-readers.csv  <- created automatically, everyone who filled the form for a free book (api/lead.php)
     ├── orders/           <- created automatically, one file per order
