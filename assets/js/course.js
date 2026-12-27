@@ -1,6 +1,8 @@
 // Book checkout, shared by every book's sales page (its form has data-book and data-title).
 // The page never sees a PDF address: after payment the server checks with Razorpay
 // and only then answers with the buyer's private download page.
+// Meta (Facebook) hears about a checkout only if the buyer ticked #bookMetaOptIn; the paid order is
+// reported by courses/meta-worker.php, never from here.
 (function () {
   var form = document.getElementById('buyForm');
   var again = document.getElementById('againForm');
@@ -8,14 +10,33 @@
   var test = new URLSearchParams(location.search).get('test') || '';
   var btn = form.querySelector('button');
   var msg = document.getElementById('buyMsg');
-  var open = false;
+  var open = false, testMode = true;
 
   // The bundle offer on the Books page links here with ?pick=bundle.
   var pick = form.querySelector('[value="bundle"]');
   if (pick && new URLSearchParams(location.search).get('pick') === 'bundle') pick.checked = true;
 
   function say(el, text, isError) { el.textContent = text; el.classList.toggle('err', !!isError); }
-  function track(name, data) { if (window.gtag) gtag('event', name, data); }
+  function track(name, data) {
+    try { if (window.gtag) window.gtag('event', name, data); } catch (ignore) {}
+  }
+  function optedIn() {
+    try {
+      var opt = document.getElementById("bookMetaOptIn");
+      return !test && !testMode && (window.bookMetaConsent === true ||
+        (window.bookMetaConsent === undefined && opt && opt.checked === true)) === true;
+    } catch (ignore) { return false; }
+  }
+  function started(order, sku, consent) {
+    try {
+      if (!consent || !optedIn() || !/^rzp_live_/.test(order.key_id) ||
+          typeof window.fbq !== 'function' || !(order.amount > 0)) return;
+      window.fbq('trackSingle', '2561940687633370', 'InitiateCheckout', {
+        content_ids: [sku], content_type: 'product', num_items: 1,
+        value: Number(order.amount) / 100, currency: 'INR'
+      });
+    } catch (ignore) {}
+  }
   function chosen() { return form.querySelector('[name=product]:checked'); }
   function label() { btn.textContent = open ? T.pay.replace('{price}', '₹' + chosen().dataset.price) : T.soon; }
 
@@ -41,8 +62,8 @@
       document.head.appendChild(s);
     });
   }
-
   call('config' + (test ? '?test=' + encodeURIComponent(test) : '')).then(function (c) {
+    testMode = c.test !== false;
     open = Object.keys(c.offers).some(function (id) { return form.querySelector('[value="' + id + '"]'); });
     form.querySelectorAll('[name=product]').forEach(function (r) {
       if (!open) return;
@@ -59,19 +80,19 @@
     label();
     if (!open) say(msg, T.closed);
   }).catch(function () { say(msg, T.closed); });
-
   form.addEventListener('change', label);
-
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!open || btn.disabled) return;
     var item = chosen(), price = +item.dataset.price, title = item.dataset.title || form.dataset.title;
-    var ga = { currency: 'INR', value: price, items: [{ item_id: item.value === 'bundle' ? 'two-book-bundle' : form.dataset.book + '-' + item.value.split('-').pop(), item_name: title, price: price }] };
+    var sku = item.value, consent = optedIn();
+    var ga = { currency: 'INR', value: price, items: [{ item_id: sku === 'bundle' ? 'two-book-bundle' : form.dataset.book + '-' + sku.split('-').pop(), item_name: title, price: price }] };
     btn.disabled = true;
     say(msg, T.opening);
     track('begin_checkout', ga);
     Promise.all([
-      call('order', { product: item.value, name: form.elements.name.value, email: form.elements.email.value, test: test }),
+      call('order', { product: sku, name: form.elements.name.value, email: form.elements.email.value,
+        test: test, meta_opt_in: consent, meta_path: consent ? location.pathname : '' }),
       loadCheckout()
     ]).then(function (r) {
       var order = r[0];
@@ -85,6 +106,7 @@
       });
       say(msg, '');
       box.open();
+      started(order, sku, consent);
     }).catch(function (e) { btn.disabled = false; say(msg, errorText(e), true); });
   });
 

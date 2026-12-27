@@ -147,7 +147,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=4" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=8" />
   <style>:root{--sans:'Inter','Noto Sans Tamil',system-ui,sans-serif;--display:'Inter Tight','Noto Sans Tamil',system-ui,sans-serif;--serif:'Instrument Serif','Noto Sans Tamil',serif}</style>
 </head>
 <body>
@@ -323,6 +323,7 @@
         </fieldset>
         <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
         <label class="label">Download link பெற email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
+        <label class="tick"><input type="checkbox" id="bookMetaOptIn"><span>விருப்பம் இருந்தால் மட்டும்: எங்கள் விளம்பரங்களின் பலனை அளக்க, இந்த வாங்குதலின் விவரத்தை Meta-வுடன் (Facebook, Instagram) பகிரலாம். <a href="/privacy-policy.html" target="_blank" rel="noopener" lang="en">Privacy policy</a></span></label>
         <button type="submit" class="btn btn-solid" disabled>விற்பனை விரைவில்</button>
       </form>
       <p class="msg" id="buyMsg" role="status"></p>
@@ -396,6 +397,6 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script src="/assets/js/course.js?v=2" defer></script>
+<script src="/assets/js/course.js?v=3" defer></script>
 </body>
 </html>

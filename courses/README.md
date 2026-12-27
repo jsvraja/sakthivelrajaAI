@@ -22,6 +22,8 @@ domains/sakthivelraja.ai/
     ├── files/job-english.pdf   (AI for Your Job Search)
     ├── files/video-tamil.pdf   (AI வீடியோ உருவாக்குவது எப்படி)
     ├── files/video-english.pdf   (Make Videos with AI)
+    ├── meta-config.php   <- optional, the Meta token (see Meta ads tracking)
+    ├── meta-events/      <- created automatically, purchases waiting to be sent to Meta
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
     ├── free-readers.csv  <- created automatically, everyone who filled the form for a free book (api/lead.php)
     ├── orders/           <- created automatically, one file per order
@@ -42,6 +44,15 @@ Until the config and a book's PDFs are in place, its page shows the prices with 
 ## Emails
 
 With `RESEND_API_KEY` set in `course-store/config.php`, mail goes through Resend; if Resend refuses it, or no key is set, the hosting server sends it. In Resend the domain must show **Verified**, which needs every DNS record listed there, including the `send` TXT record. Refusals are written to the PHP error log.
+
+## Meta ads tracking
+
+Only for buyers who tick the optional box in the order form (`#bookMetaOptIn`). The page sends `InitiateCheckout` through the Meta Pixel, which Tag Manager loads. The order's browser details wait in `course-store/meta-events/`, and once the order is paid `meta-worker.php` sends `Purchase` to Meta. Do not add a `Purchase` or `InitiateCheckout` tag in Tag Manager as well, or sales are counted twice.
+
+1. Create `course-store/meta-config.php` with `<?php return ['token' => 'YOUR_CONVERSIONS_API_TOKEN'];`. Never commit it.
+2. In DirectAdmin, add a cron job that runs every 5 minutes: `php /full/path/to/public_html/courses/meta-worker.php`. It must run as the same user as the website, with PHP 8.1 or newer and cURL.
+
+A purchase not sent within 24 hours of payment is dropped. Failures are written to the PHP error log as `MetaBooks:`. Without the token or the cron job sales work as usual; only the Meta purchase events are missing.
 
 ## How a sale works
 

@@ -91,6 +91,19 @@ try {
             $name = text($in, 'name', 100);
             if ($name === '') throw new UserError('Please enter your name.', 422);
             $order = $shop->createOrder(text($in, 'product', 20), $name, email($in), text($in, 'test', 100));
+            // Optional, separate from fulfilment. Keep the public source path free of query strings.
+            if (($in['meta_opt_in'] ?? false) === true && !$order['test'] && empty($in['test'])) {
+                try {
+                    require_once __DIR__.'/lib/MetaBooks.php';
+                    $path = $in['meta_path'] ?? '';
+                    if (!is_string($path) || !isset(Shop::BOOKS[$path])) {
+                        $path = Shop::PRODUCTS[$order['product']]['book'] ?? '/books/';
+                    }
+                    MetaBooks::remember($order, $path);
+                } catch (Throwable $e) {
+                    error_log('MetaBooks: skipped tracking, check private store permissions');
+                }
+            }
             json(['order_id' => $order['id'], 'amount' => $order['amount'], 'product' => Shop::PRODUCTS[$order['product']]['label'], 'key_id' => $shop->setting('RAZORPAY_KEY_ID')]);
 
         case 'verify':
