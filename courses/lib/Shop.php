@@ -186,6 +186,17 @@ final class Shop
         return is_array($order) ? $order : null;
     }
 
+    /** @return list<array> every saved order, paid or not, newest first */
+    public function orders(): array
+    {
+        $all = [];
+        foreach (glob($this->dir . '/orders/order_*.json') ?: [] as $path) {
+            if ($order = $this->order(basename($path, '.json'))) $all[] = $order;
+        }
+        usort($all, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
+        return $all;
+    }
+
     /** Changes an order under a lock. $change gets the latest copy and returns the new one. */
     private function update(string $id, callable $change): array
     {
@@ -268,6 +279,12 @@ final class Shop
         }
         fclose($fh);
         return $secret;
+    }
+
+    /** Signs the admin login. It changes with the password, so a new password ends every open login. */
+    public function adminSignature(string $data): string
+    {
+        return hash_hmac('sha256', "admin|$data|" . $this->setting('ADMIN_PASSWORD'), $this->linkSecret());
     }
 
     public function token(array $order): string
