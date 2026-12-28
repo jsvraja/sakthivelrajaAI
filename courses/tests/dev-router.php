@@ -8,4 +8,5 @@ if (preg_match('#^/courses/api/([a-z]+)$#', $path, $m)) {
     return true;
 }
 if (preg_match('#^/courses/((lib|tests)/|config\.sample\.php|.*\.md$)#', $path)) { http_response_code(403); return true; }
+if ($path === '/admin/') { require dirname(__DIR__, 2) . '/admin/index.php'; return true; }
 return false;

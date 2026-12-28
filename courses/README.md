@@ -62,6 +62,16 @@ A purchase not sent within 24 hours of payment is dropped. Failures are written 
 4. If the buyer closes the browser early, the webhook does step 2 and the email still goes out.
 5. A full refund in Razorpay closes the download link.
 
+## Admin page
+
+`https://sakthivelraja.ai/admin/` shows who bought or took a free book, the counts per book, and gives both lists as Excel (CSV) files. It only reads `course-store/`; nothing can be changed there.
+
+To open it, add `'ADMIN_PASSWORD' => 'a long password',` (12 characters or more) to `course-store/config.php`. A login lasts 12 hours. Changing the password ends every open login.
+
+- Downloads of paid books are counted by the server. For a free book it counts the forms sent, which is when its PDF is handed out. Sample PDFs are direct links and are not counted.
+- Free readers who did not tick the updates box are shown without contact links: the privacy policy promises not to write to them about new books.
+- Test payments are listed but never counted.
+
 ## Releasing a revision
 
 Upload the new PDF over the old one in `course-store/files/`, with the same name. Everyone who bought that edition gets the new file from their existing link, and the download count starts again. No code change is needed. Buyers are not notified automatically.
@@ -81,4 +91,4 @@ Prices are in `PRODUCTS` in `lib/Shop.php` and printed on the sales pages (the o
 
 ## Tests
 
-`php courses/tests/run.php` runs the whole flow against a stand-in for Razorpay, with no network or real keys.
+`php courses/tests/run.php` runs the whole flow against a stand-in for Razorpay, with no network or real keys. `php courses/tests/admin.php` does the same for the admin page; the two can run side by side.

@@ -15,6 +15,7 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `assets/css/course.css` | Book list, sales page, guide and home course band styles. Browsers keep it for 30 days, so raise `?v=` in every page that links it when it changes |
 | `books/` | Books list (English, Tamil), the Claude Made Simple sales pages and the free sample PDFs in `books/samples/`. Free books are in `books/free/`, linked from their own page |
 | `courses/` | AI Zero to Builder sales pages (English, Tamil) and the PHP that takes payment and hands out the paid PDFs of every book; see `courses/README.md` |
+| `admin/` | Private page for the owner: buyers, free book readers, download counts and Excel files. Opens with `ADMIN_PASSWORD` from `course-store/config.php`; see `courses/README.md` |
 | `uzhavan/` | Tamil voice demo (PHP): speech to text, Claude, text to speech; see `uzhavan/README.md` |
 | `llms.txt` | Plain-text site summary for AI assistants |
 | `privacy-policy.html`, `terms.html`, `refund-policy.html` | Legal pages |

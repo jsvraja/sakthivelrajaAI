@@ -26,4 +26,8 @@ return [
 
     // Gets a mail for every sale, and the replies buyers write. Use an inbox that you read.
     'SELLER_EMAIL' => 'hello@sakthivelraja.ai',
+
+    // Opens https://sakthivelraja.ai/admin/ (buyers, free book readers, download counts). At least 12 characters,
+    // used nowhere else. The page stays closed while this is empty or shorter.
+    'ADMIN_PASSWORD' => '',
 ];
