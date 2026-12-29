@@ -152,3 +152,22 @@
       .then(function () { b.disabled = false; });
   });
 })();
+
+// Phones: the price and buy button stay at the bottom of the screen (.buy-bar in course.css) while neither
+// the hero's own button nor a form is in view. It only links to the form, so checkout and tracking are the same.
+(function () {
+  var price = document.querySelector('.c-price strong'), cta = document.querySelector('.hero-ctas .btn-solid');
+  if (!price || !cta || !('IntersectionObserver' in window)) return;
+  var bar = document.createElement('div'), text = document.createElement('strong'), link = cta.cloneNode(true);
+  bar.className = 'buy-bar';
+  text.textContent = price.textContent; // after launch.js, so it is today's price
+  bar.append(text, link);
+  document.body.append(bar);
+  var inView = new Set();
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { inView[e.isIntersecting ? 'add' : 'delete'](e.target); });
+    bar.classList.toggle('on', !inView.size);
+  });
+  [cta, document.getElementById('get') || document.getElementById('buy'), document.getElementById('again')]
+    .forEach(function (el) { if (el) watch.observe(el); });
+})();
