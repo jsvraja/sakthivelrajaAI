@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../sem/lib/Http.php';
 require_once __DIR__ . '/../lib/Razorpay.php';
 require_once __DIR__ . '/../lib/Shop.php';
+require_once __DIR__ . '/../lib/FakeEntry.php';
 
 $tmp = sys_get_temp_dir() . '/course-test-' . getmypid();
 $store = getenv('COURSE_STORE') ?: "$tmp/store";
@@ -52,9 +53,9 @@ function config(string $key = 'rzp_live_x', array $more = []): void
     if (function_exists('opcache_invalidate')) opcache_invalidate("$store/config.php", true);
     sleep(3); // longer than PHP's file cache, so the server sees the new config
 }
-function buy(string $product, string $email = 'buyer@example.com', array $more = []): array
+function buy(string $product, string $email = 'buyer@mail.sakthivelraja.ai', array $more = []): array
 {
-    return http('/courses/api/order', ['product' => $product, 'name' => 'Test Buyer', 'email' => $email] + $more);
+    return http('/courses/api/order', ['product' => $product, 'name' => 'Meena R', 'email' => $email] + $more);
 }
 function payments(string $order, array ...$items): void
 {
@@ -120,6 +121,17 @@ check('the job search book moves from 49 to 149 at the same moment', Shop::price
 check('the video book moves from 49 to 149 at the same moment', Shop::price('video-ta', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('video-en', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('video-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('video-en', $ist('2027-01-16 00:00')) === 149);
 check('other books keep their price after that', Shop::price('claude-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('bundle', $ist('2027-01-16 00:00')) === 299);
 
+foreach (['test', 'Test', 'TEST 1', 'test123', 'testing', 'Test User', 'test sakthi', 'example', 'Example Name', 'Sample', 'demo', 'dummy', 'abc', 'xyz',
+    'asdf', 'asdfgh', 'qwerty', 'asdasd', 'aaaa', '12345', '...', 'your name', 'first last', 'டெஸ்ட்', 'சோதனை', 'உங்கள் பெயர்'] as $n) check("fake name: $n", FakeEntry::name($n));
+foreach (['A', 'S', 'Vi', 'My', 'Om', 'R. K.', 'Raj', 'Abi', 'Sakthi', 'Meena R', "D'Souza", 'Testa', 'Demi', 'Fakeer', 'Fakhruddin', 'Aadhi', 'SSS', 'Ng', 'Ramesh Test',
+    'Kumar ABC Traders', 'Namitha', 'Asha 2', 'Dr. Anbu', 'அ', 'ரா', 'மு. கவின்', 'அபி', 'சக்திவேல் ராஜா', 'செல்வி', 'रवि', '李'] as $n) check("real name: $n", !FakeEntry::name($n));
+foreach (['test@test.com', 'test@gmail.com', 'Test123@gmail.com', 'testing@yahoo.com', 'example@gmail.com', 'raja@example.com', 'a@b.com', 'abc@gmail.com', 'abc123@yahoo.com',
+    'abcd1234@gmail.com', 'xyz@xyz.com', 'asdf@asdf.com', 'asdfgh@gmail.com', 'raja@gmail.com', 'yourname@gmail.com', 'me@site.test', 'sample@mail.com'] as $m) check("fake email: $m", FakeEntry::email($m));
+foreach (['sakthi@gmail.com', 'r.kumar@gmail.com', 'raj@yahoo.com', 'a@zoho.in', 'abc2004@yahoo.com', 'abcstores@gmail.com', 'info@test-lab.in', 'info@abc.co.in', 'admin@textiles.in',
+    'sakthi+test@gmail.com', 'testamentraj@gmail.com', 'meena123@gmail.com', 'demetrius@outlook.com', 'user@company.com'] as $m) check("real email: $m", !FakeEntry::email($m));
+foreach (['9999999999', '+91 99999 99999', '0000000000', '1234567890', '+91 1234567890', '9876543210', '09876543210', '0123456789', '123456789012'] as $p) check("fake phone: $p", FakeEntry::phone($p));
+foreach (['9843012345', '+91 98430 12345', '09843012345', '9999999990', '9898989898', '9000000001', '044 2345 6789', '1123456789', '+1 415 555 2671', '+65 9123 4567 00'] as $p) check("real phone: $p", !FakeEntry::phone($p));
+
 $c = http('/courses/api/config');
 check('without config the shop is closed', $c['status'] === 200 && $c['json']['open'] === false);
 check('without config an order is refused', buy('en')['status'] === 409);
@@ -131,6 +143,10 @@ file_put_contents("$store/files/tamil.pdf", "%PDF-tamil\n" . str_repeat('t', 500
 check('with keys and PDFs it opens at 149 / 149 / 199', http('/courses/api/config')['json']['offers'] === ['ta' => 149, 'en' => 149, 'both' => 199]);
 
 check('bad email refused', buy('en', 'nope')['status'] === 422);
+$r = http('/courses/api/order', ['product' => 'en', 'name' => 'test', 'email' => 'meena@mail.sakthivelraja.ai']);
+check('fake name refused before payment', $r['status'] === 422 && $r['json']['field'] === 'name' && $r['json']['fake'] === true);
+$r = buy('en', 'example@gmail.com');
+check('fake email refused before payment', $r['status'] === 422 && $r['json']['field'] === 'email' && !glob("$store/orders/*.json"));
 check('unknown product refused', buy('free')['status'] === 409);
 $o = buy('en', more: ['amount' => 1]);
 $id = $o['json']['order_id'] ?? '';
@@ -163,33 +179,33 @@ check('PDF is an uncached attachment', str_contains($d['head'], 'attachment; fil
 check('the other edition stays locked', http(str_replace('file=en', 'file=ta', $link))['status'] === 403);
 check('nor does it open another book', http(str_replace('file=en', 'file=claude-en', $link))['status'] === 403);
 check('file names cannot be injected', http(str_replace('file=en', 'file=../', $link))['status'] === 403);
-check('one mail to the buyer, one to the seller', mails('buyer@example.com') === 1 && mails('hello@sakthivelraja.ai') === 1);
+check('one mail to the buyer, one to the seller', mails('buyer@mail.sakthivelraja.ai') === 1 && mails('hello@sakthivelraja.ai') === 1);
 verify($id);
 hook($id);
-check('repeated confirmations send no second mail', mails('buyer@example.com') === 1);
+check('repeated confirmations send no second mail', mails('buyer@mail.sakthivelraja.ai') === 1);
 
-$id2 = buy('both', 'closed@example.com')['json']['order_id'];
+$id2 = buy('both', 'closed@mail.sakthivelraja.ai')['json']['order_id'];
 payments($id2, pay($id2, 19900));
 check('webhook with a wrong signature refused', hook($id2, 'nope')['status'] === 400 && $shop->order($id2)['status'] === 'created');
-check('browser closed: webhook marks it paid and mails the link', hook($id2)['status'] === 200 && $shop->order($id2)['status'] === 'paid' && mails('closed@example.com') === 1);
+check('browser closed: webhook marks it paid and mails the link', hook($id2)['status'] === 200 && $shop->order($id2)['status'] === 'paid' && mails('closed@mail.sakthivelraja.ai') === 1);
 check('webhook for an unknown order is ignored', hook('order_unknown123')['status'] === 200);
 $k2 = $shop->token($shop->order($id2));
 check('combo opens both files', http("/courses/api/download?order=$id2&key=$k2&file=en")['status'] === 200 && http("/courses/api/download?order=$id2&key=$k2&file=ta")['status'] === 200);
 check('a link for one order does not open another', http("/courses/api/download?order=$id2&key=$key&file=en")['status'] === 403);
 
-http('/courses/api/resend', ['email' => 'CLOSED@example.com']);
-check('"Already paid?" mails the link again', mails('closed@example.com') === 2);
-check('and says the same for strangers', http('/courses/api/resend', ['email' => 'x@example.com'])['json'] === ['ok' => true] && mails('x@example.com') === 0);
-$id3 = buy('ta', 'late@example.com')['json']['order_id'];
+http('/courses/api/resend', ['email' => 'CLOSED@mail.sakthivelraja.ai']);
+check('"Already paid?" mails the link again', mails('closed@mail.sakthivelraja.ai') === 2);
+check('and says the same for strangers', http('/courses/api/resend', ['email' => 'x@mail.sakthivelraja.ai'])['json'] === ['ok' => true] && mails('x@mail.sakthivelraja.ai') === 0);
+$id3 = buy('ta', 'late@mail.sakthivelraja.ai')['json']['order_id'];
 payments($id3, pay($id3, 14900));
-http('/courses/api/resend', ['email' => 'late@example.com']);
-check('"Already paid?" finds a payment every other step missed', mails('late@example.com') === 1);
+http('/courses/api/resend', ['email' => 'late@mail.sakthivelraja.ai']);
+check('"Already paid?" finds a payment every other step missed', mails('late@mail.sakthivelraja.ai') === 1);
 
 check('a book without its PDFs is not sold', buy('claude-en')['status'] === 409);
 file_put_contents("$store/files/claude-english.pdf", '%PDF-claude-english');
 file_put_contents("$store/files/claude-tamil.pdf", '%PDF-claude-tamil');
 check('second book goes on sale once its PDFs are there', array_slice(http('/courses/api/config')['json']['offers'], 3) === ['claude-ta' => 149, 'claude-en' => 149, 'claude-both' => 199, 'bundle' => 299]);
-$o = buy('claude-both', 'claude@example.com')['json'];
+$o = buy('claude-both', 'claude@mail.sakthivelraja.ai')['json'];
 $idc = $o['order_id'];
 payments($idc, pay($idc, $o['amount']));
 $p = http(verify($idc)['json']['url']);
@@ -198,8 +214,8 @@ $kc = $shop->token($shop->order($idc));
 $d = http("/courses/api/download?order=$idc&key=$kc&file=claude-ta");
 check('and sends the right file under the right name', $d['body'] === '%PDF-claude-tamil' && str_contains($d['head'], 'filename="Claude-Made-Simple-Tamil.pdf"'));
 check('its buyer cannot open the first book', http("/courses/api/download?order=$idc&key=$kc&file=ta")['status'] === 403);
-check('its mail names the right book', preg_match('/^To: claude@example\.com\R(?:.+\R)*?Subject: Your download: Claude Made Simple/m', (string) file_get_contents($mail)) === 1);
-$o = buy('bundle', 'bundle@example.com')['json'];
+check('its mail names the right book', preg_match('/^To: claude@mail\.sakthivelraja\.ai\R(?:.+\R)*?Subject: Your download: Claude Made Simple/m', (string) file_get_contents($mail)) === 1);
+$o = buy('bundle', 'bundle@mail.sakthivelraja.ai')['json'];
 $idb = $o['order_id'];
 payments($idb, pay($idb, $o['amount']));
 $p = http(verify($idb)['json']['url'])['body'];
@@ -210,7 +226,7 @@ check('its download page tells the books apart', str_contains($p, 'Download AI Z
 
 file_put_contents("$store/files/shop-tamil.pdf", '%PDF-shop-tamil');
 $now = Shop::price('shop-ta');
-$o = buy('shop-ta', 'shop@example.com')['json'];
+$o = buy('shop-ta', 'shop@mail.sakthivelraja.ai')['json'];
 $ids = $o['order_id'];
 payments($ids, pay($ids, $o['amount']));
 $p = http(verify($ids)['json']['url'])['body'];
@@ -219,12 +235,12 @@ $d = http("/courses/api/download?order=$ids&key=$ks&file=shop-ta");
 check('the shopkeeper book is charged at the price of the day', $o['amount'] === $now * 100 && http('/courses/api/config')['json']['offers']['shop-ta'] === $now);
 check('its page has its Tamil title and one download', str_contains($p, 'கடைக்காரர்களுக்கு AI') && substr_count($p, 'file=') === 1);
 check('and the right file arrives', $d['body'] === '%PDF-shop-tamil' && str_contains($d['head'], 'filename="Kadaikaararkalukku-AI-Tamil.pdf"'));
-check('its mail subject survives in Tamil', (bool) array_filter(preg_split('/^To: /m', (string) file_get_contents($mail)), fn($x) => str_starts_with($x, 'shop@example.com') && str_contains(iconv_mime_decode_headers("To: $x", ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')['Subject'] ?? '', 'கடைக்காரர்களுக்கு AI')));
+check('its mail subject survives in Tamil', (bool) array_filter(preg_split('/^To: /m', (string) file_get_contents($mail)), fn($x) => str_starts_with($x, 'shop@mail.sakthivelraja.ai') && str_contains(iconv_mime_decode_headers("To: $x", ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')['Subject'] ?? '', 'கடைக்காரர்களுக்கு AI')));
 
 file_put_contents("$store/files/localai-tamil.pdf", '%PDF-localai-tamil');
 check('the local AI book is not sold without its code files', buy('localai-ta')['status'] === 409);
 file_put_contents("$store/files/localai-code.zip", 'PK-code');
-$o = buy('localai-ta', 'local@example.com')['json'];
+$o = buy('localai-ta', 'local@mail.sakthivelraja.ai')['json'];
 $ids = $o['order_id'];
 payments($ids, pay($ids, $o['amount']));
 $p = http(verify($ids)['json']['url'])['body'];
@@ -235,14 +251,14 @@ check('the code arrives as a zip', $z['body'] === 'PK-code' && str_contains($z['
 check('English edition and combo wait for the English files', buy('localai-en')['status'] === 409 && buy('localai-both')['status'] === 409);
 file_put_contents("$store/files/localai-english.pdf", '%PDF-localai-english');
 file_put_contents("$store/files/localai-code-en.zip", 'PK-code-en');
-$o = buy('localai-en', 'local-en@example.com')['json'];
+$o = buy('localai-en', 'local-en@mail.sakthivelraja.ai')['json'];
 $ids = $o['order_id'];
 payments($ids, pay($ids, $o['amount']));
 verify($ids);
 $ks = $shop->token($shop->order($ids));
 $got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f")['status'], Shop::PRODUCTS['localai-both']['files']);
 check('the English edition costs 299 and opens only the English files', $o['amount'] === 29900 && $got === [403, 403, 200, 200]);
-$o = buy('localai-both', 'local-both@example.com')['json'];
+$o = buy('localai-both', 'local-both@mail.sakthivelraja.ai')['json'];
 $ids = $o['order_id'];
 payments($ids, pay($ids, $o['amount']));
 $p = http(verify($ids)['json']['url'])['body'];
@@ -255,7 +271,7 @@ file_put_contents("$store/files/job-tamil.pdf", '%PDF-job-tamil');
 check('the English job search book waits for its own file', buy('job-en')['status'] === 409);
 file_put_contents("$store/files/job-english.pdf", '%PDF-job-english');
 foreach (['job-ta' => '%PDF-job-tamil', 'job-en' => '%PDF-job-english'] as $product => $pdf) {
-    $o = buy($product, "$product@example.com")['json'];
+    $o = buy($product, "$product@mail.sakthivelraja.ai")['json'];
     $ids = $o['order_id'];
     payments($ids, pay($ids, $o['amount']));
     verify($ids);
@@ -268,7 +284,7 @@ file_put_contents("$store/files/video-tamil.pdf", '%PDF-video-tamil');
 check('the English video book waits for its own file', buy('video-en')['status'] === 409);
 file_put_contents("$store/files/video-english.pdf", '%PDF-video-english');
 foreach (['video-ta' => '%PDF-video-tamil', 'video-en' => '%PDF-video-english'] as $product => $pdf) {
-    $o = buy($product, "$product@example.com")['json'];
+    $o = buy($product, "$product@mail.sakthivelraja.ai")['json'];
     $ids = $o['order_id'];
     payments($ids, pay($ids, $o['amount']));
     verify($ids);
@@ -292,25 +308,25 @@ check('a refund closes the link', http("/courses/api/download?order=$id2&key=$k2
 config('rzp_test_x');
 check('test keys: closed to the public', http('/courses/api/config')['json']['open'] === false && buy('en')['status'] === 409);
 check('test keys: open with the code', http('/courses/api/config?test=letmein')['json']['test'] === true);
-$id4 = buy('en', 'tester@example.com', ['test' => 'letmein'])['json']['order_id'];
+$id4 = buy('en', 'tester@mail.sakthivelraja.ai', ['test' => 'letmein'])['json']['order_id'];
 payments($id4, pay($id4, 14900));
 $url = verify($id4)['json']['url'];
 check('test purchase opens during testing', http($url)['status'] === 200);
 config();
 check('test purchase stops working once live', http($url)['status'] === 403);
 
-config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@example.com']);
-$id5 = buy('en', 'resend@example.com')['json']['order_id'];
+config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@mail.sakthivelraja.ai']);
+$id5 = buy('en', 'resend@mail.sakthivelraja.ai')['json']['order_id'];
 payments($id5, pay($id5, 14900));
 verify($id5);
 $sent = array_map(fn($l) => json_decode($l, true), file("$fake/resend.txt", FILE_IGNORE_NEW_LINES));
-check('with a Resend key, buyer and seller mails go through Resend', array_merge(...array_column($sent, 'to')) === ['resend@example.com', 'owner@example.com'] && mails('resend@example.com') === 0);
-check('Resend mail: domain sender, replies to the seller, working link', str_contains($sent[0]['from'], '<hello@sakthivelraja.ai>') && $sent[0]['reply_to'] === 'owner@example.com' && str_contains($sent[0]['text'], $shop->accessUrl($shop->order($id5))));
+check('with a Resend key, buyer and seller mails go through Resend', array_merge(...array_column($sent, 'to')) === ['resend@mail.sakthivelraja.ai', 'owner@mail.sakthivelraja.ai'] && mails('resend@mail.sakthivelraja.ai') === 0);
+check('Resend mail: domain sender, replies to the seller, working link', str_contains($sent[0]['from'], '<hello@sakthivelraja.ai>') && $sent[0]['reply_to'] === 'owner@mail.sakthivelraja.ai' && str_contains($sent[0]['text'], $shop->accessUrl($shop->order($id5))));
 config('rzp_live_x', ['RESEND_API_KEY' => 're_bad']);
-$id6 = buy('en', 'fallback@example.com')['json']['order_id'];
+$id6 = buy('en', 'fallback@mail.sakthivelraja.ai')['json']['order_id'];
 payments($id6, pay($id6, 14900));
 verify($id6);
-check('if Resend refuses, the hosting server sends the mail', mails('fallback@example.com') === 1);
+check('if Resend refuses, the hosting server sends the mail', mails('fallback@mail.sakthivelraja.ai') === 1);
 
 // The enquiry form (api/lead.php) shares the mail setup and the private folder.
 function lead(array $fields): array
@@ -322,14 +338,14 @@ function lead(array $fields): array
     return [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $json];
 }
 $leads = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$store/leads.csv", FILE_IGNORE_NEW_LINES));
-check('lead: saved even when Resend refuses the mail', lead(['name' => 'Ravi', 'contact' => '9876543210', 'business' => '=1+1'])[1] === ['ok' => true] && ($r = $leads()[1])[1] === 'Ravi' && $r[3] === "'=1+1" && end($r) === 'server');
+check('lead: saved even when Resend refuses the mail', lead(['name' => 'Ravi', 'contact' => '9843012345', 'business' => '=1+1'])[1] === ['ok' => true] && ($r = $leads()[1])[1] === 'Ravi' && $r[3] === "'=1+1" && end($r) === 'server');
 check('lead: needs a real phone number or email', lead(['name' => 'Ravi', 'contact' => '123'])[0] === 422 && count($leads()) === 2);
-check('lead: bots that fill the hidden field are ignored', lead(['name' => 'Bot', 'contact' => 'b@example.com', 'website' => 'x'])[0] === 200 && count($leads()) === 2);
-config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@example.com']);
-lead(['name' => "சக்தி\r\nBcc: z@example.com", 'contact' => 'customer@example.com']);
+check('lead: bots that fill the hidden field are ignored', lead(['name' => 'Bot', 'contact' => 'b@mail.sakthivelraja.ai', 'website' => 'x'])[0] === 200 && count($leads()) === 2);
+config('rzp_live_x', ['RESEND_API_KEY' => 're_good', 'SELLER_EMAIL' => 'owner@mail.sakthivelraja.ai']);
+lead(['name' => "சக்தி\r\nBcc: z@example.com", 'contact' => 'customer@mail.sakthivelraja.ai']);
 $m = json_decode((string) array_slice(file("$fake/resend.txt"), -1)[0], true);
-check('lead: mailed to SELLER_EMAIL through Resend, reply goes to the customer', $m['to'] === ['owner@example.com'] && $m['reply_to'] === 'customer@example.com' && $m['subject'] === 'New lead: சக்தி Bcc: z@example.com' && ($all = $leads()) && end($all)[8] === 'resend');
-$free = fn(array $f = []) => lead($f + ['name' => 'Mala', 'contact' => 'mala@example.com', 'book' => 'sontha-kaniniyil-sontha-ai']);
+check('lead: mailed to SELLER_EMAIL through Resend, reply goes to the customer', $m['to'] === ['owner@mail.sakthivelraja.ai'] && $m['reply_to'] === 'customer@mail.sakthivelraja.ai' && $m['subject'] === 'New lead: சக்தி Bcc: z@example.com' && ($all = $leads()) && end($all)[8] === 'resend');
+$free = fn(array $f = []) => lead($f + ['name' => 'Mala', 'contact' => 'mala@mail.sakthivelraja.ai', 'book' => 'sontha-kaniniyil-sontha-ai']);
 $readers = fn() => array_map(fn($l) => str_getcsv($l, ',', '"', ''), file("$store/free-readers.csv", FILE_IGNORE_NEW_LINES));
 $before = count($leads());
 $r = $free(['updates' => 'yes']);
@@ -341,12 +357,16 @@ foreach (['sontha-kaniniyil-sontha-ai', 'your-own-ai'] as $b) {
 }
 $free();
 check('free book: no news unless the box is ticked', ($all = $readers()) && ($row = end($all)) && end($row) === 'no');
+$fakes = [$free(['name' => 'test']), $free(['contact' => 'example@gmail.com']), $free(['contact' => '9999999999'])];
+check('free book: test and example entries get no PDF and are not saved', array_column($fakes, 0) === [422, 422, 422] && !str_contains(json_encode($fakes), '.pdf') && count($readers()) === 5);
+$n = count(file("$store/leads.csv"));
+check('lead: fake entry refused and not saved', lead(['name' => 'Test', 'contact' => '9843012345'])[0] === 422 && count(file("$store/leads.csv")) === $n);
 check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 5);
 rename("$store/leads.csv", "$store/kept.csv");
 mkdir("$store/leads.csv"); // makes saving fail
-check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 200);
+check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@mail.sakthivelraja.ai'])[0] === 200);
 config('rzp_live_x', ['RESEND_API_KEY' => 're_bad']);
-check('lead: visitor is told when neither works', lead(['name' => 'A', 'contact' => 'a@example.com'])[0] === 500);
+check('lead: visitor is told when neither works', lead(['name' => 'A', 'contact' => 'a@mail.sakthivelraja.ai'])[0] === 500);
 
 foreach (['config.sample.php', 'lib/Shop.php', 'tests/run.php', 'README.md'] as $f) check("$f is not served", http("/courses/$f")['status'] === 403);
 echo $failed ? "\n$failed FAILED\n" : "\nAll passed\n";

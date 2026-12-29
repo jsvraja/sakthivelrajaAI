@@ -50,12 +50,16 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     } : undefined).then(function (r) {
       return r.json().then(function (d) {
-        if (!r.ok) { var e = new Error(d.error); e.fromServer = true; throw e; }
+        if (!r.ok) { var e = new Error(d.error); e.fromServer = true; e.fake = d.fake && d.field; throw e; }
         return d;
       });
     });
   }
-  function errorText(e) { return e.fromServer ? e.message : T.offline; }
+  var FAKE_TA = { name: 'உங்கள் உண்மையான பெயரை உள்ளிடவும்.', email: 'உங்கள் சொந்த email-ஐ உள்ளிடவும். Download link அங்கேதான் வரும்.' };
+  function errorText(e) {
+    if (e.fake && document.documentElement.lang === 'ta') return FAKE_TA[e.fake];
+    return e.fromServer ? e.message : T.offline;
+  }
 
   var checkoutScript;
   function loadCheckout() {
@@ -124,7 +128,11 @@
       say(msg, '');
       box.open();
       started(order, sku, consent);
-    }).catch(function (e) { btn.disabled = false; say(msg, errorText(e), true); });
+    }).catch(function (e) {
+      btn.disabled = false;
+      say(msg, errorText(e), true);
+      if (e.fake) form.elements[e.fake].focus();
+    });
   }
 
   // The bank can confirm a few seconds late, so ask a few times before pointing to the email.

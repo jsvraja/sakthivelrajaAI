@@ -15,6 +15,7 @@ const FREE_BOOKS = [
 require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
 require_once __DIR__ . '/../sem/lib/RateLimit.php';
 require_once __DIR__ . '/../courses/lib/Shop.php';
+require_once __DIR__ . '/../courses/lib/FakeEntry.php';
 
 ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
@@ -94,6 +95,9 @@ $isEmail = filter_var($lead['contact'], FILTER_VALIDATE_EMAIL) !== false;
 $isPhone = preg_match('/^[\d\s+().\-]+$/', $lead['contact']) && preg_match('/^\d{10,15}$/', preg_replace('/\D/', '', $lead['contact']));
 if ($lead['name'] === '') reply(422, ['error' => 'Please enter your name.', 'field' => 'name']);
 if (!$isEmail && !$isPhone) reply(422, ['error' => 'Please enter a valid phone number or email.', 'field' => 'contact']);
+if ($fake = FakeEntry::find($lead['name'], $lead['contact'])) {
+    reply(422, ['error' => $fake === 'name' ? 'Please enter your real name.' : 'Please enter your own phone number or email.', 'field' => $fake, 'fake' => true]);
+}
 
 try {
     RateLimit::hit('lead', 30);
