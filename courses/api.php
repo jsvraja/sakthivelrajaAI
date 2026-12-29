@@ -7,6 +7,7 @@ require_once __DIR__ . '/../sem/lib/Http.php'; // UserError
 require_once __DIR__ . '/../sem/lib/RateLimit.php';
 require_once __DIR__ . '/lib/Razorpay.php';
 require_once __DIR__ . '/lib/Shop.php';
+require_once __DIR__ . '/lib/FakeEntry.php';
 
 ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
@@ -90,7 +91,13 @@ try {
             RateLimit::hit('course-order', 60);
             $name = text($in, 'name', 100);
             if ($name === '') throw new UserError('Please enter your name.', 422);
-            $order = $shop->createOrder(text($in, 'product', 20), $name, email($in), text($in, 'test', 100));
+            $email = email($in);
+            // The download link goes to this email, so a made-up one would lose the buyer their book. Test payments may use any.
+            if (!$shop->testMode() && ($fake = FakeEntry::find($name, $email))) {
+                json(['error' => $fake === 'name' ? 'Please enter your real name.' : 'Please enter your own email. The download link is sent there.',
+                    'field' => $fake === 'name' ? 'name' : 'email', 'fake' => true], 422);
+            }
+            $order = $shop->createOrder(text($in, 'product', 20), $name, $email, text($in, 'test', 100));
             // Optional, separate from fulfilment. Keep the public source path free of query strings.
             if (($in['meta_opt_in'] ?? false) === true && !$order['test'] && empty($in['test'])) {
                 try {

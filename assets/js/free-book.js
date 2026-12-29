@@ -5,10 +5,12 @@
   var button = form.querySelector('button'), label = button.textContent;
   var T = document.documentElement.lang === 'en' ? {
     sending: 'Sending…', name: 'Please enter your name.', contact: 'Please enter a valid email or phone number.',
+    fake_name: 'Please enter your real name.', fake_contact: 'Please enter your own email or phone number.',
     done: 'Thank you! If the download did not start, ', link: 'click here',
     fail: 'Could not send your details. Please try again, or write to hello@sakthivelraja.ai.'
   } : {
     sending: 'அனுப்புகிறது…', name: 'உங்கள் பெயரை உள்ளிடவும்.', contact: 'சரியான email அல்லது phone எண்ணை உள்ளிடவும்.',
+    fake_name: 'உங்கள் உண்மையான பெயரை உள்ளிடவும்.', fake_contact: 'உங்கள் சொந்த email அல்லது phone எண்ணை உள்ளிடவும்.',
     done: 'நன்றி! Download தொடங்கவில்லை என்றால் ', link: 'இங்கே அழுத்தவும்',
     fail: 'அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது hello@sakthivelraja.ai-க்கு எழுதுங்கள்.'
   };
@@ -33,7 +35,7 @@
     fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        if (!r.download) return error(T[r.field] || T.fail, r.field);
+        if (!r.download) return error(T[(r.fake ? 'fake_' : '') + r.field] || T.fail, r.field);
         var a = document.createElement('a');
         a.href = r.download; a.download = ''; a.textContent = T.link;
         msg.className = 'msg';

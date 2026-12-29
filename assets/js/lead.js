@@ -7,11 +7,13 @@
   var T = ta ? {
     sending: 'அனுப்புகிறது…', call: 'அழைப்பை பதிவு செய்ய', ask: 'இலவச ஆலோசனை',
     name: 'உங்கள் பெயரை உள்ளிடவும்.', contact: 'சரியான போன் எண் அல்லது இமெயில் உள்ளிடவும்.',
+    fake_name: 'உங்கள் உண்மையான பெயரை உள்ளிடவும்.', fake_contact: 'உங்கள் சொந்த போன் எண் அல்லது இமெயிலை உள்ளிடவும்.',
     fail: 'அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது hello@sakthivelraja.ai-க்கு எழுதவும்.',
     wa: 'வணக்கம், என் தொழிலுக்கு AI பற்றி பேச வேண்டும்.'
   } : {
     sending: 'Sending…', call: 'Book a call', ask: 'Free consultation',
     name: 'Please enter your name.', contact: 'Please enter a valid phone number or email.',
+    fake_name: 'Please enter your real name.', fake_contact: 'Please enter your own phone number or email.',
     fail: "That didn't go through. Please try again, or write to hello@sakthivelraja.ai.",
     wa: 'Hi, I want to discuss AI for my business.'
   };
@@ -74,7 +76,7 @@
       fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (r) {
-          if (!r.ok) return showError(T[r.field] || T.fail, r.field);
+          if (!r.ok) return showError(T[(r.fake ? 'fake_' : '') + r.field] || T.fail, r.field);
           form.classList.add('is-sent');
           form.querySelector('.lead-done').focus({ preventScroll: true });
           // The form just got much shorter, so bring the thank-you message back into view.

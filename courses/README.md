@@ -62,6 +62,10 @@ A purchase not sent within 24 hours of payment is dropped. Failures are written 
 4. If the buyer closes the browser early, the webhook does step 2 and the email still goes out.
 5. A full refund in Razorpay closes the download link.
 
+## Fake entries
+
+`lib/FakeEntry.php` refuses placeholders such as "test", `example@gmail.com` or 9999999999 in the free book form, the order form and the enquiry form, before anything is saved. Add words there; keep the rules narrow, because `tests/run.php` also lists real names that must pass. To try a form yourself, use your own name and email. Test payments (test keys and `TEST_CODE`) accept anything.
+
 ## Admin page
 
 `https://sakthivelraja.ai/admin/` shows who bought or took a free book, the counts per book, and gives both lists as Excel (CSV) files. It only reads `course-store/`; nothing can be changed there.
