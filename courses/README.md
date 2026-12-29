@@ -30,7 +30,7 @@ domains/sakthivelraja.ai/
     └── link-secret.txt   <- created automatically; do not delete, old download links depend on it
 ```
 
-Until the config and a book's PDFs are in place, its page shows the prices with "Sales open soon". The two-book bundle needs all four PDFs of its books.
+Until the config and a book's PDFs are in place, its page changes to "Sales open soon" once the server has answered, and no order can be made. So upload a new book's PDFs before its page goes live. The two-book bundle needs all four PDFs of its books.
 
 ## Setup
 

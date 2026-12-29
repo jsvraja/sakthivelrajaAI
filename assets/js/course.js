@@ -10,7 +10,12 @@
   var test = new URLSearchParams(location.search).get('test') || '';
   var btn = form.querySelector('button');
   var msg = document.getElementById('buyMsg');
-  var open = false, testMode = true;
+  // The page is written as on sale, so the button works at once instead of saying "Sales open soon" for the
+  // second or two the server takes to answer. A submit still waits for that answer (ready).
+  var open = true, opening = false, testMode = true;
+  form.querySelectorAll('[name=product]').forEach(function (r) { // launch.js may have changed the printed price
+    r.dataset.price = r.closest('.opt').querySelector('.amt').textContent.match(/\d+/)[0];
+  });
 
   // The bundle offer on the Books page links here with ?pick=bundle.
   var pick = form.querySelector('[value="bundle"]');
@@ -62,7 +67,7 @@
       document.head.appendChild(s);
     });
   }
-  call('config' + (test ? '?test=' + encodeURIComponent(test) : '')).then(function (c) {
+  var ready = call('config' + (test ? '?test=' + encodeURIComponent(test) : '')).then(function (c) {
     testMode = c.test !== false;
     open = Object.keys(c.offers).some(function (id) { return form.querySelector('[value="' + id + '"]'); });
     form.querySelectorAll('[name=product]').forEach(function (r) {
@@ -76,19 +81,31 @@
       bar.className = 'testbar'; bar.textContent = 'Test mode: no real money is taken.';
       form.prepend(bar);
     }
-    btn.disabled = !open;
+    btn.disabled = !open || opening;
     label();
     if (!open) say(msg, T.closed);
-  }).catch(function () { say(msg, T.closed); });
+  }).catch(function () {}); // no answer: the order call checks again and says what is wrong
+  btn.disabled = false;
+  label();
   form.addEventListener('change', label);
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!open || btn.disabled) return;
+    var item = chosen(), shown = item.dataset.price;
+    btn.disabled = opening = true;
+    say(msg, T.opening);
+    ready.then(function () {
+      opening = false;
+      if (!open) return; // the button and message already say so
+      if (chosen() !== item || item.dataset.price !== shown) { btn.disabled = false; return say(msg, ''); } // the offer changed: let the buyer see it first
+      pay();
+    });
+  });
+
+  function pay() {
     var item = chosen(), price = +item.dataset.price, title = item.dataset.title || form.dataset.title;
     var sku = item.value, consent = optedIn();
     var ga = { currency: 'INR', value: price, items: [{ item_id: sku === 'bundle' ? 'two-book-bundle' : form.dataset.book + '-' + sku.split('-').pop(), item_name: title, price: price }] };
-    btn.disabled = true;
-    say(msg, T.opening);
     track('begin_checkout', ga);
     Promise.all([
       call('order', { product: sku, name: form.elements.name.value, email: form.elements.email.value,
@@ -108,7 +125,7 @@
       box.open();
       started(order, sku, consent);
     }).catch(function (e) { btn.disabled = false; say(msg, errorText(e), true); });
-  });
+  }
 
   // The bank can confirm a few seconds late, so ask a few times before pointing to the email.
   function confirmPayment(p, ga, tries) {
