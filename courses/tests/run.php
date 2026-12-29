@@ -96,6 +96,9 @@ foreach (Shop::BOOKS as $url => $title) {
         $html = file_get_contents("$root{$page}index.html");
         preg_match_all('/name="product" value="([\w-]+)" data-price="(\d+)"/', $html, $m);
         check("$page shows the prices that are charged", array_combine($m[1], $m[2]) === $want);
+        preg_match('/data-price="(\d+)"[^>]* checked>/', $html, $c);
+        preg_match('#<button type="submit" class="btn btn-solid" disabled>(.*?)</button>#', $html, $b);
+        check("$page starts with the chosen edition's price on the button", preg_match('/₹(\d+)/u', strip_tags($b[1] ?? ''), $b) === 1 && $b[1] === ($c[1] ?? ''));
         preg_match_all('/"price": ([1-9]\d*)/', $html, $m); // a free edition is listed at 0
         check("$page tells Google the same prices", $m[1] === array_values(array_map(fn($p) => (string) $p[$price], $own)));
         $list = file_get_contents("$root/books/{$lang}index.html");
