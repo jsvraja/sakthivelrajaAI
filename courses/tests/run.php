@@ -71,6 +71,21 @@ function verify(string $order, ?string $signature = null): array
     $pay = 'pay_' . substr($order, 6);
     return http('/courses/api/verify', ['order_id' => $order, 'payment_id' => $pay, 'signature' => $signature ?? hash_hmac('sha256', "$order|$pay", 'test-key-secret')]);
 }
+/** What Razorpay posts from inside the Instagram and Facebook apps: a form, not JSON. */
+function callback(array $form): array
+{
+    global $base;
+    $ch = curl_init("$base/courses/api/callback");
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_PROXY => '', CURLOPT_POSTFIELDS => http_build_query($form)]);
+    $raw = (string) curl_exec($ch);
+    preg_match('/^Location: (\S+)/mi', $raw, $m);
+    return ['status' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'to' => $m[1] ?? '', 'body' => $raw];
+}
+function paidForm(string $order): array
+{
+    $pay = 'pay_' . substr($order, 6);
+    return ['razorpay_order_id' => $order, 'razorpay_payment_id' => $pay, 'razorpay_signature' => hash_hmac('sha256', "$order|$pay", 'test-key-secret')];
+}
 function hook(string $order, ?string $signature = null): array
 {
     $body = json_encode(['event' => 'payment.captured', 'payload' => ['payment' => ['entity' => ['order_id' => $order]]]]);
@@ -180,6 +195,18 @@ check('the other edition stays locked', http(str_replace('file=en', 'file=ta', $
 check('nor does it open another book', http(str_replace('file=en', 'file=claude-en', $link))['status'] === 403);
 check('file names cannot be injected', http(str_replace('file=en', 'file=../', $link))['status'] === 403);
 check('one mail to the buyer, one to the seller', mails('buyer@mail.sakthivelraja.ai') === 1 && mails('hello@sakthivelraja.ai') === 1);
+
+$idi = buy('en', 'insta@mail.sakthivelraja.ai')['json']['order_id'];
+$r = callback(['razorpay_signature' => str_repeat('a', 64)] + paidForm($idi));
+check('in-app browser: forged signature refused', $r['status'] === 403 && $r['to'] === '' && $shop->order($idi)['status'] === 'created');
+$r = callback(paidForm($idi));
+check('in-app browser: not paid at Razorpay, so no download link', $r['status'] === 200 && $r['to'] === '' && !str_contains($r['body'], 'key=') && str_contains($r['body'], 'being confirmed'));
+payments($idi, pay($idi, 14900));
+$r = callback(paidForm($idi));
+check('in-app browser: a paid order opens the download page', $r['status'] === 303 && str_starts_with($r['to'], '/courses/api/access?') && str_contains(http($r['to'])['body'], 'Download English PDF'));
+$r = callback(['error' => ['code' => 'BAD_REQUEST_ERROR', 'metadata' => json_encode(['order_id' => $idi, 'payment_id' => 'pay_x'])]]);
+check('in-app browser: a failed payment leads back to the book', $r['status'] === 200 && str_contains($r['body'], 'href="/courses/ai-zero-to-builder/#buy"') && !str_contains($r['body'], 'key='));
+check('in-app browser: callback opened by hand goes to the books page', callback([])['to'] === '/books/' && callback(['error' => 'x', 'razorpay_order_id' => ['a']])['status'] === 200);
 verify($id);
 hook($id);
 check('repeated confirmations send no second mail', mails('buyer@mail.sakthivelraja.ai') === 1);

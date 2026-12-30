@@ -59,6 +59,7 @@ A purchase not sent within 24 hours of payment is dropped. Failures are written 
 1. The server creates the Razorpay order, so the browser cannot change the price.
 2. After payment, the browser's signature is checked, then the server asks Razorpay whether the money was captured. Only that answer marks the order paid.
 3. The buyer gets a private, signed download page, also sent by email. Each revision can be downloaded 20 times per order.
+   In the Instagram and Facebook apps' own browser Razorpay's pop-ups do not open, so there Razorpay posts the result to `/courses/api/callback`, which makes the same two checks and opens the download page. Google Analytics gets no `purchase` event for those sales.
 4. If the buyer closes the browser early, the webhook does step 2 and the email still goes out.
 5. A full refund in Razorpay closes the download link.
 
