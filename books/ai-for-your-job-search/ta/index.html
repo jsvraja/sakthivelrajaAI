@@ -137,7 +137,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=9" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=10" />
   <style>:root{--sans:'Inter','Noto Sans Tamil',system-ui,sans-serif;--display:'Inter Tight','Noto Sans Tamil',system-ui,sans-serif;--serif:'Instrument Serif','Noto Sans Tamil',serif}</style>
 </head>
 <body>
@@ -201,6 +201,18 @@
     <div><strong>39</strong>பக்கங்கள், ஒவ்வொரு பதிப்பிலும்</div><div><strong>13</strong>சிறிய பாடங்கள்</div><div><strong>36</strong>copy செய்ய prompts</div><div><strong>6</strong>உங்கள் நிலைக்கான தொகுப்புகள்</div>
   </div>
 </div>
+
+<section class="section" id="example" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="sec-top"><h2>அதே வேலை, வலுவான வரி</h2><p>புத்தகத்தில் உள்ள மூன்று Resume வரிகள். எதையும் புதிதாகச் சேர்க்கவில்லை. உண்மையில் செய்ததைத் தெளிவாகச் சொல்கிறது.</p></div>
+    <div class="b4">
+      <div><p><small>முன்பு</small><span lang="en">Responsible for billing</span></p><p><small>பின்பு</small><strong lang="en">Entered about 60 bills a day in Tally Prime</strong></p><p class="why">எவ்வளவு, எதில் என்று சொல்கிறது</p></div>
+      <div><p><small>முன்பு</small><span lang="en">Good in Excel</span></p><p><small>பின்பு</small><strong lang="en">Organised survey results from 40 shops in Excel</strong></p><p class="why">சான்று தருகிறது</p></div>
+      <div><p><small>முன்பு</small><span lang="en">Team player</span></p><p><small>பின்பு</small><strong lang="en">Wrote the questionnaire in a team of 4</strong></p><p class="why">உங்கள் பங்கைக் காட்டுகிறது</p></div>
+    </div>
+    <p class="fine">புத்தகத்தின் பாடம் 4-இலிருந்து. எடுத்துக்காட்டில் வருபவர் கற்பனை நபர்.</p>
+  </div>
+</section>
 
 <section class="section" id="contents">
   <div class="wrap">
@@ -285,6 +297,27 @@
       <a href="/assets/images/courses/job-sample-ta-22.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/job-sample-ta-22.webp" width="975" height="1365" alt="" loading="lazy">போலி வேலையைக் கண்டுபிடிப்பது</a>
     </div>
     <p class="sample-dl"><a class="btn btn-line" href="/books/samples/ai-for-your-job-search-tamil-sample.pdf" download>இலவச மாதிரியை download செய்ய (PDF, 8 பக்கங்கள்)</a></p>
+  </div>
+</section>
+
+<section class="section" id="checklist" style="padding-top:0">
+  <div class="wrap">
+    <div class="ck">
+      <div><h2>இப்போது வாங்க வேண்டாமா? இலவச Resume checklist எடுத்துக்கொள்ளுங்கள்</h2><p>ஒரே பக்கம், Resume அனுப்பும் முன் செய்ய வேண்டிய 15 சரிபார்ப்புகள். விவரங்களை நிரப்பியதும் PDF download ஆகும்.</p></div>
+      <div class="buy-card">
+        <form id="freeForm" action="/api/lead.php" method="post">
+          <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label class="label">Email<input type="email" name="contact" autocomplete="email" maxlength="120" required></label>
+          <label class="tick"><input type="checkbox" name="updates" value="yes"><span>விருப்பம் இருந்தால் மட்டும்: வேலை தேடல் குறிப்புகளையும் புதிய புத்தகச் செய்திகளையும் email-இல் அனுப்புங்கள். hello@sakthivelraja.ai-க்கு எழுதி எப்போது வேண்டுமானாலும் நிறுத்தலாம்.</span></label>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="book" value="resume-checklist-ta">
+          <input type="hidden" name="language" value="ta">
+          <button type="submit" class="btn btn-solid">Checklist-ஐ download செய்ய</button>
+        </form>
+        <p class="msg" id="freeMsg" role="status"></p>
+        <p class="fine">உங்கள் விவரங்களை யாருக்கும் விற்க மாட்டோம். <a href="/privacy-policy.html" lang="en">Privacy policy</a></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -384,6 +417,7 @@
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
 <script src="/assets/js/launch.js?v=2" defer></script>
+<script src="/assets/js/free-book.js?v=3" defer></script>
 <script src="/assets/js/course.js?v=7" defer></script>
 </body>
 </html>

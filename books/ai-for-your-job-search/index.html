@@ -136,7 +136,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=9" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=10" />
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -205,6 +205,18 @@
     <div><strong>39</strong>pages in each edition</div><div><strong>13</strong>short chapters</div><div><strong>36</strong>prompts to copy</div><div><strong>6</strong>kits for your situation</div>
   </div>
 </div>
+
+<section class="section" id="example" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="sec-top"><h2>The same work, a stronger line</h2><p>Three resume lines from the book. Nothing is invented; each one just says what was really done.</p></div>
+    <div class="b4">
+      <div><p><small>Before</small><span lang="en">Responsible for billing</span></p><p><small>After</small><strong lang="en">Entered about 60 bills a day in Tally Prime</strong></p><p class="why">Says how much, and with what</p></div>
+      <div><p><small>Before</small><span lang="en">Good in Excel</span></p><p><small>After</small><strong lang="en">Organised survey results from 40 shops in Excel</strong></p><p class="why">Gives proof</p></div>
+      <div><p><small>Before</small><span lang="en">Team player</span></p><p><small>After</small><strong lang="en">Wrote the questionnaire in a team of 4</strong></p><p class="why">Shows your own part</p></div>
+    </div>
+    <p class="fine">From Chapter 4 of the book. The person in the example is fictional.</p>
+  </div>
+</section>
 
 <section class="section" id="contents">
   <div class="wrap">
@@ -289,6 +301,27 @@
       <a href="/assets/images/courses/job-sample-en-22.webp" target="_blank" rel="noopener"><img src="/assets/images/courses/job-sample-en-22.webp" width="975" height="1365" alt="" loading="lazy">Spotting a fake job</a>
     </div>
     <p class="sample-dl"><a class="btn btn-line" href="/books/samples/ai-for-your-job-search-english-sample.pdf" download>Download the free sample (PDF, 8 pages)</a></p>
+  </div>
+</section>
+
+<section class="section" id="checklist" style="padding-top:0">
+  <div class="wrap">
+    <div class="ck">
+      <div><h2>Not ready to buy? Take the free resume checklist</h2><p>One page, 15 checks to do before you send your resume. The PDF downloads as soon as you fill this in.</p></div>
+      <div class="buy-card">
+        <form id="freeForm" action="/api/lead.php" method="post">
+          <label class="label">Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label class="label">Email<input type="email" name="contact" autocomplete="email" maxlength="120" required></label>
+          <label class="tick"><input type="checkbox" name="updates" value="yes"><span>Optional: email me job search tips and news of new books. I can stop them at any time by writing to hello@sakthivelraja.ai.</span></label>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="book" value="resume-checklist-en">
+          <input type="hidden" name="language" value="en">
+          <button type="submit" class="btn btn-solid">Download the checklist</button>
+        </form>
+        <p class="msg" id="freeMsg" role="status"></p>
+        <p class="fine">We never sell your details. <a href="/privacy-policy.html">Privacy policy</a></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -404,6 +437,7 @@
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
 <script src="/assets/js/launch.js?v=2" defer></script>
+<script src="/assets/js/free-book.js?v=3" defer></script>
 <script src="/assets/js/course.js?v=7" defer></script>
 </body>
 </html>
