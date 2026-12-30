@@ -1,5 +1,5 @@
 <?php
-// Book shop. Routes (see .htaccess): config, order, verify, resend, webhook, access, download.
+// Book shop. Routes (see .htaccess): config, order, verify, callback, resend, webhook, access, download.
 // A PDF is only ever sent by "download", and only for an order Razorpay itself reports as paid.
 declare(strict_types=1);
 
@@ -16,7 +16,7 @@ header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer'); // download links must not leak to other sites
 
 $route = is_string($_GET['r'] ?? null) ? $_GET['r'] : '';
-$isPage = in_array($route, ['access', 'download'], true);
+$isPage = in_array($route, ['access', 'download', 'callback'], true);
 
 function json(array $body, int $status = 200): never
 {
@@ -123,6 +123,28 @@ try {
             }
             $order = $shop->sync($order);
             json($order['status'] === 'paid' ? ['paid' => true, 'url' => $shop->accessUrl($order)] : ['paid' => false]);
+
+        // Razorpay sends the buyer here with a form post when they pay inside the Instagram or Facebook app (course.js).
+        case 'callback':
+            $id = text($_POST, 'razorpay_order_id', 60);
+            $payment = text($_POST, 'razorpay_payment_id', 60);
+            if ($id === '' || $payment === '') { // opened by hand, or the payment failed
+                if (!isset($_POST['error'])) { header('Location: /books/', true, 303); exit; }
+                $meta = is_array($_POST['error']) ? json_decode(text($_POST['error'], 'metadata', 500), true) : null;
+                $failed = is_array($meta) ? text($meta, 'order_id', 60) : '';
+                $order = $failed !== '' ? $shop->order($failed) : null;
+                $book = Shop::PRODUCTS[$order['product'] ?? '']['book'] ?? '/books/';
+                page('Payment was not completed.', '<p>You have not bought the book yet. If your bank shows a deduction, email us and we will check it.</p><div class="access-links"><a class="btn btn-solid" href="' . $book . '#buy">Try again</a></div>', 200, $book);
+            }
+            RateLimit::hit('course-verify', 120);
+            $order = $shop->order($id);
+            if (!$order || !$shop->validCheckout($id, $payment, text($_POST, 'razorpay_signature', 128))) {
+                throw new UserError('We could not confirm this payment. If you have paid, your money is safe: email us and we will send your book.', 403);
+            }
+            $order = $shop->sync($order);
+            for ($i = 0; $i < 2 && $order['status'] !== 'paid'; $i++) { sleep(2); $order = $shop->sync($order); } // the bank can be a few seconds late
+            if ($order['status'] === 'paid') { header('Location: ' . $shop->accessUrl($order), true, 303); exit; }
+            page('Your payment is being confirmed.', '<p>Your download link will come by email to <strong>' . htmlspecialchars($order['email']) . '</strong>. If it does not arrive, write to us with payment ID ' . htmlspecialchars($payment) . '.</p>', 200, Shop::PRODUCTS[$order['product']]['book'] ?? '/books/');
 
         case 'resend':
             post();

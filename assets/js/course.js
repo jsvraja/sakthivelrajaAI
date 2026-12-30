@@ -61,6 +61,10 @@
     return e.fromServer ? e.message : T.offline;
   }
 
+  // Razorpay's pop-ups do not open inside the Instagram and Facebook apps' own browser. There, payment runs in the
+  // same window and Razorpay posts the result to /courses/api/callback, which opens the download page.
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
+
   var checkoutScript;
   function loadCheckout() {
     return checkoutScript = checkoutScript || new Promise(function (ok, fail) {
@@ -117,14 +121,18 @@
       loadCheckout()
     ]).then(function (r) {
       var order = r[0];
-      var box = new Razorpay({
+      var options = {
         key: order.key_id, order_id: order.order_id, amount: order.amount, currency: 'INR',
         name: 'Sakthivel Raja', description: title + ': ' + order.product,
         prefill: { name: form.elements.name.value, email: form.elements.email.value },
         theme: { color: '#0F5C4F' },
-        modal: { ondismiss: function () { btn.disabled = false; say(msg, T.cancelled); } },
-        handler: function (p) { confirmPayment(p, ga, 0); }
-      });
+        modal: { ondismiss: function () { btn.disabled = false; say(msg, T.cancelled); } }
+      };
+      if (inApp) { // with a handler, Razorpay would ignore the callback
+        options.callback_url = location.origin + '/courses/api/callback';
+        options.redirect = true;
+      } else options.handler = function (p) { confirmPayment(p, ga, 0); };
+      var box = new Razorpay(options);
       say(msg, '');
       box.open();
       started(order, sku, consent);
