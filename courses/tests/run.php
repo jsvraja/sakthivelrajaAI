@@ -382,13 +382,18 @@ foreach (['sontha-kaniniyil-sontha-ai', 'your-own-ai'] as $b) {
     $pdf = $free(['book' => $m[1]])[1]['download'];
     check("free book: the form on /books/$b/ gives that page's own PDF", $pdf === "/books/free/$b.pdf" && is_file($root . $pdf));
 }
+foreach (['' => 'english', 'ta/' => 'tamil'] as $dir => $l) {
+    preg_match('/id="freeForm".*?name="book" value="([\w-]+)"/s', file_get_contents("$root/books/ai-for-your-job-search/{$dir}index.html"), $m);
+    $pdf = $free(['book' => $m[1]])[1]['download'];
+    check("free checklist: the $l job search page gives the $l PDF", $pdf === "/books/free/resume-checklist-$l.pdf" && is_file($root . $pdf));
+}
 $free();
 check('free book: no news unless the box is ticked', ($all = $readers()) && ($row = end($all)) && end($row) === 'no');
 $fakes = [$free(['name' => 'test']), $free(['contact' => 'example@gmail.com']), $free(['contact' => '9999999999'])];
-check('free book: test and example entries get no PDF and are not saved', array_column($fakes, 0) === [422, 422, 422] && !str_contains(json_encode($fakes), '.pdf') && count($readers()) === 5);
+check('free book: test and example entries get no PDF and are not saved', array_column($fakes, 0) === [422, 422, 422] && !str_contains(json_encode($fakes), '.pdf') && count($readers()) === 7);
 $n = count(file("$store/leads.csv"));
 check('lead: fake entry refused and not saved', lead(['name' => 'Test', 'contact' => '9843012345'])[0] === 422 && count(file("$store/leads.csv")) === $n);
-check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 5);
+check('free book: needs a real phone number or email, and a known book', $free(['contact' => '12'])[0] === 422 && $free(['book' => '../x'])[0] === 404 && count($readers()) === 7);
 rename("$store/leads.csv", "$store/kept.csv");
 mkdir("$store/leads.csv"); // makes saving fail
 check('lead: still accepted when only Resend works', lead(['name' => 'A', 'contact' => 'a@mail.sakthivelraja.ai'])[0] === 200);

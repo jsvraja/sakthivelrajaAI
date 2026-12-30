@@ -10,6 +10,9 @@ declare(strict_types=1);
 const FREE_BOOKS = [
     'sontha-kaniniyil-sontha-ai' => '/books/free/sontha-kaniniyil-sontha-ai.pdf',
     'your-own-ai' => '/books/free/your-own-ai.pdf', // the same book in English
+    // the free checklist on the job search book's pages
+    'resume-checklist-en' => '/books/free/resume-checklist-english.pdf',
+    'resume-checklist-ta' => '/books/free/resume-checklist-tamil.pdf',
 ];
 
 require_once __DIR__ . '/../sem/lib/Http.php'; // UserError

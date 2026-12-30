@@ -8,6 +8,8 @@ final class Report
     private const FREE_TITLES = [
         'sontha-kaniniyil-sontha-ai' => 'சொந்தக் கணினியில் சொந்த AI',
         'your-own-ai' => 'Your Own AI',
+        'resume-checklist-en' => 'Resume checklist, English',
+        'resume-checklist-ta' => 'Resume checklist, Tamil',
     ];
 
     /** @var list<array> paid and refunded orders */
