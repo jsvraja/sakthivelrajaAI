@@ -19,12 +19,22 @@
     msg.textContent = text;
     if (field) form.elements[field].focus();
   }
+  // Meta (Facebook) hears about a reader only if they ticked #freeMetaOptIn, once per visit to the page, and never gets the details typed here.
+  var told = false;
+  function tellMeta(book, consent) {
+    try {
+      if (told || !consent || typeof window.fbq !== 'function') return;
+      told = true;
+      window.fbq('trackSingle', '2561940687633370', 'Lead', { content_name: book, content_category: 'Free book' });
+    } catch (ignore) {}
+  }
   form.noValidate = true;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (button.disabled) return;
     if (!form.elements.name.value.trim()) return error(T.name, 'name');
     if (!form.elements.contact.value.trim()) return error(T.contact, 'contact');
+    var opt = document.getElementById('freeMetaOptIn'), consent = !!opt && opt.checked;
     var data = new FormData(form), from = new URLSearchParams(location.search).get('utm_source');
     try { from = from || (document.referrer && new URL(document.referrer).hostname); } catch (x) {}
     data.set('page', location.pathname);
@@ -43,6 +53,7 @@
         msg.append(a);
         a.click();
         if (window.gtag) gtag('event', 'free_book_download', { book: form.elements.book.value });
+        tellMeta(form.elements.book.value, consent);
       })
       .catch(function () { error(T.fail); })
       .then(function () { button.disabled = false; button.textContent = label; });

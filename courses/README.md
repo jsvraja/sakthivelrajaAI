@@ -52,6 +52,8 @@ Only for buyers who tick the optional box in the order form (`#bookMetaOptIn`). 
 1. Create `course-store/meta-config.php` with `<?php return ['token' => 'YOUR_CONVERSIONS_API_TOKEN'];`. Never commit it.
 2. In DirectAdmin, add a cron job that runs every 5 minutes: `php /full/path/to/public_html/courses/meta-worker.php`. It must run as the same user as the website, with PHP 8.1 or newer and cURL.
 
+The free book form works the same way: `Lead` is sent through the Pixel only if the reader ticks `#freeMetaOptIn` (`assets/js/free-book.js`). Do not add a `Lead` tag in Tag Manager as well.
+
 A purchase not sent within 24 hours of payment is dropped. Failures are written to the PHP error log as `MetaBooks:`. Without the token or the cron job sales work as usual; only the Meta purchase events are missing.
 
 ## How a sale works

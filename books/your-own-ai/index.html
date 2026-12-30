@@ -303,6 +303,7 @@
           <label class="label">Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
           <label class="label">Email or WhatsApp number<input type="text" name="contact" maxlength="120" required></label>
           <label class="tick"><input type="checkbox" name="updates" value="yes"><span>Tell me when new books come out</span></label>
+          <label class="tick"><input type="checkbox" id="freeMetaOptIn"><span>Optional: tell Meta (Facebook, Instagram) that I took this book, so you can measure your ads</span></label>
           <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <input type="hidden" name="book" value="your-own-ai">
           <input type="hidden" name="language" value="en">
@@ -414,7 +415,7 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
-<script src="/assets/js/free-book.js?v=3" defer></script>
+<script src="/assets/js/free-book.js?v=4" defer></script>
 <script src="/assets/js/course.js?v=6" defer></script>
 </body>
 </html>
