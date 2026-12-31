@@ -41,7 +41,7 @@ function page(string $title, string $html, int $status = 200, string $book = '/b
       <title>$title | $name</title>
       <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
       <link rel="stylesheet" href="/assets/css/site.css">
-      <link rel="stylesheet" href="/assets/css/course.css?v=4">
+      <link rel="stylesheet" href="/assets/css/course.css?v=11">
     </head>
     <body>
     <main class="access">
@@ -166,8 +166,8 @@ try {
             $dates = [];
             foreach (Shop::PRODUCTS[$order['product']]['files'] as $f) {
                 $href = htmlspecialchars('/courses/api/download?' . http_build_query(['order' => $order['id'], 'key' => $shop->token($order), 'file' => $f]));
-                $links .= "<a class=\"btn btn-solid\" href=\"$href\">Download " . htmlspecialchars(Shop::fileLabel($f, $order['product'])) . '</a>';
-                $dates[] = Shop::fileLabel($f, $order['product']) . ' updated ' . (new DateTime('@' . filemtime($shop->pdf($f))))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y');
+                $links .= "<a class=\"btn btn-solid\" href=\"$href\">" . (Shop::opens($f) ? 'Open the ' : 'Download ') . htmlspecialchars(Shop::fileLabel($f, $order['product'])) . '</a>';
+                $dates[] = ucfirst(Shop::fileLabel($f, $order['product'])) . ' updated ' . (new DateTime('@' . filemtime($shop->pdf($f))))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('j F Y');
             }
             $email = htmlspecialchars($order['email']);
             $note = $order['emailed']
@@ -183,8 +183,13 @@ try {
             if (!is_readable($path)) throw new RuntimeException("Missing course file $path");
             $head = ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD';
             if (!$head) $shop->countDownload($order, $file);
-            header('Content-Type: ' . (str_ends_with($path, '.zip') ? 'application/zip' : 'application/pdf'));
-            header('Content-Disposition: attachment; filename="' . Shop::FILES[$file]['name'] . '"');
+            header('Content-Type: ' . match (pathinfo($path, PATHINFO_EXTENSION)) {
+                'zip' => 'application/zip',
+                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'html' => 'text/html; charset=utf-8',
+                default => 'application/pdf',
+            });
+            header('Content-Disposition: ' . (Shop::opens($file) ? 'inline' : 'attachment') . '; filename="' . Shop::FILES[$file]['name'] . '"');
             header('Content-Length: ' . filesize($path));
             while (ob_get_level()) ob_end_clean();
             if (!$head) readfile($path);

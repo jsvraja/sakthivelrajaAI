@@ -36,7 +36,7 @@ function page(string $body, int $status = 200): never
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Admin | sakthivelraja.ai</title>
       <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
-      <link rel="stylesheet" href="/admin/admin.css?v=1">
+      <link rel="stylesheet" href="/admin/admin.css?v=2">
       <script src="/admin/admin.js?v=1" defer></script>
     </head>
     <body>
@@ -139,6 +139,21 @@ try {
             remember('', 1);
             home();
         }
+        if (isset($_POST['give'])) { // the cookie is SameSite=Strict, so another site cannot send this form
+            if (!signedIn($shop)) login('', 403);
+            $in = fn(string $k, int $max) => is_string($_POST[$k] ?? null) ? mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', mb_scrub($_POST[$k], 'UTF-8'))), 0, $max) : '';
+            [$product, $name, $email, $reference] = [$in('product', 20), $in('name', 100), $in('email', 150), $in('reference', 60)];
+            if (!isset(Shop::PRODUCTS[$product]) || $name === '' || $reference === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                page('<main class="login"><h1>அனுப்பவில்லை</h1><p>பெயர், சரியான email, payment விவரம் மூன்றும் வேண்டும்.</p><p><a href="/admin/#give">திரும்பப் போ</a></p></main>', 422);
+            }
+            try {
+                $order = $shop->give($product, $name, $email, $reference);
+            } catch (UserError $e) {
+                page('<main class="login"><h1>அனுப்பவில்லை</h1><p>இந்த book-இன் files இன்னும் server-ல் இல்லை.</p><p><a href="/admin/#give">திரும்பப் போ</a></p></main>', $e->status);
+            }
+            header('Location: /admin/?given=' . $order['id'] . '#give', true, 303);
+            exit;
+        }
         try {
             RateLimit::hit('admin-login', 10);
         } catch (UserError $e) {
@@ -190,10 +205,15 @@ try {
         array_map(fn($r) => [...$order($r), $r['test'] ? '<span class="tag">Test</span>' : '<span class="tag warn">கட்டவில்லை</span>'], $report->unpaid),
         'யாரும் இல்லை.', ['unpaid' => 'Excel download'], [4]);
 
+    $options = '';
+    foreach (Shop::PRODUCTS as $id => $p) $options .= '<option value="' . $id . '"' . ($id === 'toolkit' ? ' selected' : '') . '>' . h(Shop::title($id) . ', ' . $p['label']) . '</option>';
+    $given = is_string($_GET['given'] ?? null) && preg_match('/^order_hand\w+$/', $_GET['given']) ? $shop->order($_GET['given']) : null;
+    $done = $given ? '<p class="note" role="status"><strong>' . ($given['emailed'] ? h($given['email']) . '-க்கு link அனுப்பியாச்சு.' : 'Mail போகவில்லை. இந்த link-ஐ நீயே அனுப்பு:') . '</strong> <a href="' . h($shop->accessUrl($given)) . '">அவர்களுடைய download page</a></p>' : '';
+
     page(<<<HTML
     <header>
       <h1>Book admin</h1>
-      <nav><a href="#buyers">Buyers</a><a href="#readers">Free readers</a><a href="#unpaid">Unpaid</a></nav>
+      <nav><a href="#buyers">Buyers</a><a href="#readers">Free readers</a><a href="#unpaid">Unpaid</a><a href="#give">Link அனுப்பு</a></nav>
       <form method="post" action="/admin/"><button name="logout" value="1" class="plain">Logout</button></form>
     </header>
     <main>
@@ -207,6 +227,17 @@ try {
       $buyers
       $readers
       $unpaid
+      <section id="give"><h2>பணம் வந்த பிறகு link அனுப்பு</h2>
+        <p class="note">Razorpay இல்லாமல் (வெளிநாட்டிலிருந்து dollar-ல்) பணம் கட்டியவர்களுக்கு மட்டும். பணம் உன் account-க்கு வந்ததைப் பார்த்த பிறகு அனுப்பு. இது Buyers list-ல் ₹0 என்று சேரும்.</p>
+        $done
+        <form method="post" action="/admin/" class="give">
+          <label>Book<select name="product">$options</select></label>
+          <label>பெயர்<input name="name" maxlength="100" required></label>
+          <label>Email<input name="email" type="email" maxlength="150" required></label>
+          <label>Payment விவரம்<input name="reference" maxlength="60" placeholder="$5, transaction ID" required></label>
+          <button name="give" value="1">Link அனுப்பு</button>
+        </form>
+      </section>
     </main>
     HTML);
 } catch (Throwable $e) {

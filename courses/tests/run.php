@@ -134,6 +134,7 @@ check('launch price holds to the last minute of 15 January, India time', Shop::p
 check('and the regular price starts on 16 January', Shop::price('shop-ta', $ist('2027-01-16 00:00')) === 199 && Shop::price('shop-ta', $ist('2027-06-01 00:00')) === 199);
 check('the job search book moves from 49 to 149 at the same moment', Shop::price('job-ta', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('job-en', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('job-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('job-en', $ist('2027-01-16 00:00')) === 149);
 check('the video book moves from 49 to 149 at the same moment', Shop::price('video-ta', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('video-en', $ist('2027-01-15 23:59:59')) === 49 && Shop::price('video-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('video-en', $ist('2027-01-16 00:00')) === 149);
+check('the toolkit moves from 1 to 499 at the same moment', Shop::price('toolkit', $ist('2027-01-15 23:59:59')) === 1 && Shop::price('toolkit', $ist('2027-01-16 00:00')) === 499);
 check('other books keep their price after that', Shop::price('claude-ta', $ist('2027-01-16 00:00')) === 149 && Shop::price('bundle', $ist('2027-01-16 00:00')) === 299);
 
 foreach (['test', 'Test', 'TEST 1', 'test123', 'testing', 'Test User', 'test sakthi', 'example', 'Example Name', 'Sample', 'demo', 'dummy', 'abc', 'xyz',
@@ -319,6 +320,27 @@ foreach (['video-ta' => '%PDF-video-tamil', 'video-en' => '%PDF-video-english'] 
     $got = array_map(fn($f) => http("/courses/api/download?order=$ids&key=$ks&file=$f"), ['video-ta', 'video-en']);
     check("$product is charged at the price of the day and opens only its own PDF", $o['amount'] === Shop::price($product) * 100 && array_values(array_filter(array_map(fn($g) => $g['status'] === 200 ? $g['body'] : null, $got))) === [$pdf]);
 }
+
+$kit = ['toolkit-app' => '<!DOCTYPE html><title>Toolkit</title>', 'toolkit-ta' => '%PDF-toolkit-tamil', 'toolkit-en' => '%PDF-toolkit-english', 'toolkit-xls-ta' => 'PK-sheets-ta', 'toolkit-xls-en' => 'PK-sheets-en'];
+foreach ($kit as $f => $body) {
+    check("the toolkit is not sold before $f is there", buy('toolkit')['status'] === 409);
+    file_put_contents($shop->pdf($f), $body);
+}
+$o = buy('toolkit', 'toolkit@mail.sakthivelraja.ai')['json'];
+$ids = $o['order_id'];
+$ks = $shop->token($shop->order($ids));
+$url = "/courses/api/download?order=$ids&key=$ks&file=";
+check('its search page stays closed until it is paid', http($url . 'toolkit-app')['status'] === 403);
+payments($ids, pay($ids, $o['amount']));
+$p = http(verify($ids)['json']['url'])['body'];
+$got = array_map(fn($f) => http($url . $f), array_combine(array_keys($kit), array_keys($kit)));
+check('the toolkit is charged at the price of the day and opens all five files', $o['amount'] === Shop::price('toolkit') * 100 && array_map(fn($g) => $g['body'], $got) === $kit);
+check('its download page opens the search page and downloads the rest', substr_count($p, '>Open the search page<') === 1 && substr_count($p, '>Download ') === 4);
+check('the search page opens in the browser, uncached', str_contains($got['toolkit-app']['head'], 'text/html') && str_contains($got['toolkit-app']['head'], 'inline;') && str_contains($got['toolkit-app']['head'], 'no-store'));
+check('the sheets arrive as an Excel file', str_contains($got['toolkit-xls-ta']['head'], 'spreadsheetml') && str_contains($got['toolkit-xls-ta']['head'], 'attachment; filename="AI-Toolkit-Sheets-Tamil.xlsx"'));
+check('a stranger without the key cannot open it', http(str_replace($ks, str_repeat('0', 64), $url) . 'toolkit-app')['status'] === 403);
+for ($i = 0; $i <= Shop::MAX_DOWNLOADS; $i++) $last = http($url . 'toolkit-app');
+check('the search page can be opened as often as the buyer likes', $last['status'] === 200);
 
 for ($i = 0; $i < Shop::MAX_DOWNLOADS; $i++) $last = http($link);
 check('download limit holds', $last['status'] === 429);

@@ -67,3 +67,6 @@ small{display:block;font-size:13px;color:var(--muted)}
   td small{grid-column:2}
   .tag{justify-self:start}
 }
+.give{display:grid;gap:12px;max-width:460px}
+.give label{display:grid;gap:4px}
+.give input,.give select{width:100%;min-height:44px;padding:8px 12px;font:inherit;border:1px solid #8C938E;border-radius:10px;background:#fff}

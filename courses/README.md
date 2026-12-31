@@ -1,6 +1,6 @@
 # Book shop
 
-Sales pages: `/courses/ai-zero-to-builder/`, `/books/claude-made-simple/`, `/books/ai-for-your-job-search/` and `/books/make-videos-with-ai/`, each with a Tamil version in `ta/`, and `/books/kadaikaararkalukku-ai/`, a Tamil-only book with one page. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
+Sales pages: `/courses/ai-zero-to-builder/`, `/books/claude-made-simple/`, `/books/ai-for-your-job-search/` and `/books/make-videos-with-ai/`, each with a Tamil version in `ta/`, `/books/which-ai-for-my-work/`, an AI toolkit sold as one product in both languages, also with a `ta/` page, and `/books/kadaikaararkalukku-ai/`, a Tamil-only book with one page. `/books/` lists them. AI Zero to Builder keeps its first address, because buyers and Google already have it. `api.php` takes payment through Razorpay and sends the PDF only for a paid order.
 
 **This repository is public. Never commit the paid PDFs or any key.** They live on the server in a folder next to `public_html`, which no web address can reach:
 
@@ -22,6 +22,9 @@ domains/sakthivelraja.ai/
     ├── files/job-english.pdf   (AI for Your Job Search)
     ├── files/video-tamil.pdf   (AI வீடியோ உருவாக்குவது எப்படி)
     ├── files/video-english.pdf   (Make Videos with AI)
+    ├── files/toolkit-app.html   (Which AI for My Work?: the search page, opened in the browser from the buyer's link)
+    ├── files/toolkit-tamil.pdf, toolkit-english.pdf   (the same content as PDFs)
+    ├── files/toolkit-tamil.xlsx, toolkit-english.xlsx   (its Excel sheets; the toolkit is not sold until all five files are there)
     ├── meta-config.php   <- optional, the Meta token (see Meta ads tracking)
     ├── meta-events/      <- created automatically, purchases waiting to be sent to Meta
     ├── leads.csv         <- created automatically, every website enquiry (api/lead.php)
@@ -79,9 +82,13 @@ To open it, add `'ADMIN_PASSWORD' => 'a long password',` (12 characters or more)
 - Free readers who did not tick the updates box are shown without contact links: the privacy policy promises not to write to them about new books.
 - Test payments are listed but never counted.
 
+## Buyers outside India
+
+Razorpay charges in rupees only, and international cards are not switched on. The toolkit's page therefore asks visitors whose clock is not on India time whether they have an Indian account (`assets/js/abroad.js`); in India the same choice is behind a link. With an account they use the normal checkout. Without one they send a request through `api/lead.php`, which arrives as an enquiry with "Buyer outside India". Reply with the payment details. When the money has arrived, open `/admin/`, "Link அனுப்பு", and enter the name, email and transaction ID: the buyer gets a normal download link by email, and the order is saved as ₹0. The dollar price is printed on the two sales pages only.
+
 ## Releasing a revision
 
-Upload the new PDF over the old one in `course-store/files/`, with the same name. Everyone who bought that edition gets the new file from their existing link, and the download count starts again. No code change is needed. Buyers are not notified automatically.
+Upload the new PDF over the old one in `course-store/files/`, with the same name. Everyone who bought that edition gets the new file from their existing link, and the download count starts again. No code change is needed. The toolkit's search page works the same way: upload a new `toolkit-app.html` and every buyer sees it the next time they open it. It has no download limit. Buyers are not notified automatically.
 
 `orders/` is the record of who bought, so include `course-store/` in the hosting backups.
 
