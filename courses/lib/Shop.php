@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Orders and paid downloads. Everything private sits in one folder next to public_html:
  *   course-store/config.php       Razorpay keys
- *   course-store/files/*.pdf      the paid PDFs
+ *   course-store/files/*          the paid files
  *   course-store/orders/*.json    one file per order
  *   course-store/link-secret.txt  signs download links (created automatically)
  */
@@ -19,6 +19,7 @@ final class Shop
         '/books/your-own-ai/' => 'Your Own AI: The Next Step', // the same in English
         '/books/ai-for-your-job-search/' => 'AI for Your Job Search / வேலை தேட AI',
         '/books/make-videos-with-ai/' => 'Make Videos with AI / AI வீடியோ உருவாக்குவது எப்படி',
+        '/books/which-ai-for-my-work/' => 'Which AI for My Work? / என் வேலைக்கு எந்த AI?',
     ];
     // Saved orders hold the product and file ids below, so never rename or reuse an id.
     public const FILES = [
@@ -35,6 +36,12 @@ final class Shop
         'job-en' => ['label' => 'English PDF', 'file' => 'job-english.pdf', 'name' => 'AI-for-Your-Job-Search-English.pdf'],
         'video-ta' => ['label' => 'Tamil PDF', 'file' => 'video-tamil.pdf', 'name' => 'AI-Video-Uruvakkuvathu-Eppadi-Tamil.pdf'],
         'video-en' => ['label' => 'English PDF', 'file' => 'video-english.pdf', 'name' => 'Make-Videos-with-AI-English.pdf'],
+        // 'opens': a page the buyer uses in the browser, as often as they like, instead of a file to save.
+        'toolkit-app' => ['label' => 'search page', 'file' => 'toolkit-app.html', 'name' => 'which-ai-for-my-work.html', 'opens' => true],
+        'toolkit-ta' => ['label' => 'Tamil PDF', 'file' => 'toolkit-tamil.pdf', 'name' => 'En-Velaikku-Entha-AI-Tamil.pdf'],
+        'toolkit-en' => ['label' => 'English PDF', 'file' => 'toolkit-english.pdf', 'name' => 'Which-AI-for-My-Work-English.pdf'],
+        'toolkit-xls-ta' => ['label' => 'Tamil Excel sheets', 'file' => 'toolkit-tamil.xlsx', 'name' => 'AI-Toolkit-Sheets-Tamil.xlsx'],
+        'toolkit-xls-en' => ['label' => 'English Excel sheets', 'file' => 'toolkit-english.xlsx', 'name' => 'AI-Toolkit-Sheets-English.xlsx'],
     ];
     // Prices in rupees. The same numbers are printed on the sales pages; tests/run.php checks they match.
     public const PRODUCTS = [
@@ -52,6 +59,7 @@ final class Shop
         'job-en' => ['book' => '/books/ai-for-your-job-search/', 'label' => 'English edition', 'files' => ['job-en'], 'launch' => 49, 'regular' => 149, 'launch_until' => '2027-01-15'],
         'video-ta' => ['book' => '/books/make-videos-with-ai/', 'label' => 'Tamil edition', 'files' => ['video-ta'], 'launch' => 49, 'regular' => 149, 'launch_until' => '2027-01-15'],
         'video-en' => ['book' => '/books/make-videos-with-ai/', 'label' => 'English edition', 'files' => ['video-en'], 'launch' => 49, 'regular' => 149, 'launch_until' => '2027-01-15'],
+        'toolkit' => ['book' => '/books/which-ai-for-my-work/', 'label' => 'Tamil + English', 'files' => ['toolkit-app', 'toolkit-ta', 'toolkit-en', 'toolkit-xls-ta', 'toolkit-xls-en'], 'launch' => 1, 'regular' => 499, 'launch_until' => '2027-01-15'],
         // These are sold on the pages of both their books, so they belong to no single one.
         'bundle' => ['book' => null, 'title' => 'AI Zero to Builder + Claude Made Simple', 'label' => 'both books, Tamil + English', 'files' => ['ta', 'en', 'claude-ta', 'claude-en'], 'launch' => 299, 'regular' => 299],
         'localai-both' => ['book' => null, 'title' => 'Your Own AI: The Next Step / சொந்த AI: அடுத்த கட்டம்', 'label' => 'Tamil + English combo', 'files' => ['localai-ta', 'localai-code', 'localai-en', 'localai-code-en'], 'launch' => 399, 'regular' => 399],
@@ -314,12 +322,19 @@ final class Shop
         return in_array($file, self::PRODUCTS[$order['product']]['files'], true);
     }
 
+    /** True for a page that is used in the browser: it has no download limit. */
+    public static function opens(string $file): bool
+    {
+        return self::FILES[$file]['opens'] ?? false;
+    }
+
     public function countDownload(array $order, string $file): void
     {
         $revision = $this->revision($file); // a new revision starts a new count
-        $this->update($order['id'], function (array $o) use ($revision) {
+        $limited = !self::opens($file);
+        $this->update($order['id'], function (array $o) use ($revision, $limited) {
             $n = $o['downloads'][$revision] ?? 0;
-            if ($n >= self::MAX_DOWNLOADS) {
+            if ($limited && $n >= self::MAX_DOWNLOADS) {
                 throw new UserError('This link has reached its download limit. Please email us and we will help.', 429);
             }
             $o['downloads'][$revision] = $n + 1;
