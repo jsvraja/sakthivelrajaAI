@@ -116,7 +116,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=9" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=11" />
   <style>:root{--sans:'Inter','Noto Sans Tamil',system-ui,sans-serif;--display:'Inter Tight','Noto Sans Tamil',system-ui,sans-serif;--serif:'Instrument Serif','Noto Sans Tamil',serif}</style>
 </head>
 <body>
@@ -162,7 +162,7 @@
       <p class="pill"><b>PDF BOOK</b>கடைக்காரர்களுக்கு AI</p>
       <h1>கடை வேலையை <em>எளிதாக்கும் AI</em></h1>
       <p class="hero-lede">WhatsApp-இல் "விலை என்ன?" என்று வரும் கேள்விகள், poster, Google review, stock, தினசரிக் கணக்கு: ஒவ்வொன்றையும் phone-இலேயே எப்படி முடிப்பது என்று படிப்படியாகச் சொல்லும் தமிழ் வழிகாட்டி. எழுதியவர் சக்திவேல் ராஜா. Computer தேவையில்லை.</p>
-      <p class="c-price"><strong data-until="2027-01-16T00:00:00+05:30" data-then="₹199">₹49</strong><span data-until="2027-01-16T00:00:00+05:30" data-then="ஒருமுறை மட்டும்">அறிமுக விலை, 2027 ஜனவரி 15 வரை. ஜனவரி 16 முதல் ₹199.</span></p>
+      <p class="c-price"><strong data-until="2027-01-16T00:00:00+05:30" data-then="₹199">₹49</strong><span data-until="2027-01-16T00:00:00+05:30" data-then="ஒருமுறை செலுத்தினால் போதும். பிறகு எதுவும் பிடிக்கப்படாது.">ஒருமுறை செலுத்தினால் போதும். பிறகு எதுவும் பிடிக்கப்படாது. 2027 ஜனவரி 15-க்குள் வாங்கும் அனைவருக்கும் இந்த விலை. ஜனவரி 16 முதல் புதிதாக வாங்குபவர்களுக்கு ₹199.</span></p>
       <div class="hero-ctas">
         <a href="#buy" class="btn btn-solid">புத்தகத்தை வாங்க</a>
         <a href="#sample" class="btn btn-line">இலவசப் பக்கங்கள்</a>
@@ -285,11 +285,12 @@
       <form id="buyForm" data-book="kadaikaararkalukku-ai" data-title="கடைக்காரர்களுக்கு AI">
         <fieldset>
           <legend>உங்கள் புத்தகம்</legend>
-          <label class="opt"><input type="radio" name="product" value="shop-ta" data-price="49" checked><span><b>தமிழ்ப் பதிப்பு</b><small>விளக்கமும் prompts-உம் தமிழில்</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹199">₹49</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">பிறகு ₹199</small></span></label>
+          <label class="opt"><input type="radio" name="product" value="shop-ta" data-price="49" checked><span><b>தமிழ்ப் பதிப்பு</b><small>விளக்கமும் prompts-உம் தமிழில்</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹199">₹49</span><small>ஒருமுறை மட்டும்</small></span></label>
         </fieldset>
         <label class="label">உங்கள் பெயர்<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
         <label class="label">Download link பெற email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
         <label class="tick"><input type="checkbox" id="bookMetaOptIn"><span>விருப்பம் இருந்தால் மட்டும்: எங்கள் விளம்பரங்களின் பலனை அளக்க, இந்த வாங்குதலின் விவரத்தை Meta-வுடன் (Facebook, Instagram) பகிரலாம். <a href="/privacy-policy.html" target="_blank" rel="noopener" lang="en">Privacy policy</a></span></label>
+        <p class="once">ஒருமுறை செலுத்தினால் போதும். பிறகு எதுவும் பிடிக்கப்படாது.</p>
         <button type="submit" class="btn btn-solid" disabled><span data-until="2027-01-16T00:00:00+05:30" data-then="₹199 செலுத்தி download செய்ய">₹49 செலுத்தி download செய்ய</span></button>
       </form>
       <p class="msg" id="buyMsg" role="status"></p>
@@ -303,7 +304,7 @@
     <div class="faq">
       <h2>கேள்விகள்</h2>
       <details><summary>இந்தப் புத்தகம் யாருக்கு?</summary><p>மளிகை, டீக்கடை, ஹோட்டல், ஜவுளி, mobile, parlour, tailor, பேக்கரி போன்ற சிறு கடை நடத்துபவர்களுக்கு. WhatsApp பயன்படுத்தத் தெரிந்தால் போதும்.</p></details>
-      <details><summary>விலை எவ்வளவு?</summary><p>அறிமுக விலை ₹49, 2027 ஜனவரி 15 வரை. ஜனவரி 16 முதல் ₹199. Razorpay வழியாக UPI, card, netbanking அல்லது wallet மூலம் ஒருமுறை செலுத்தினால் போதும். பணம் உறுதியானதும் download திறக்கும்.</p></details>
+      <details><summary>விலை எவ்வளவு?</summary><p>2027 ஜனவரி 15-க்குள் வாங்கினால் ₹49, ஒருமுறை மட்டும். அவ்வளவுதான்: இது trial அல்லது subscription இல்லை, பிறகு உங்களிடம் ₹199 கேட்க மாட்டோம். ஜனவரி 16 முதல் புதிதாக வாங்குபவர்களுக்கு மட்டுமே ₹199, அதுவும் ஒருமுறைதான். Razorpay வழியாக UPI, card, netbanking அல்லது wallet மூலம் செலுத்தலாம். பணம் உறுதியானதும் download திறக்கும்.</p></details>
       <details><summary>என்னென்ன தேவை?</summary><p>Internet உள்ள ஒரு smartphone, WhatsApp Business app, மேலும் ChatGPT, Gemini, Claude ஆகியவற்றில் ஏதாவது ஒன்று. AI app-இன் இலவச account-இலேயே தொடங்கலாம்.</p></details>
       <details><summary>முழுவதும் தமிழிலா?</summary><p>ஆம். விளக்கமும் prompts-உம் தமிழில் உள்ளன. App-இல் நீங்கள் பார்க்கும் menu பெயர்களும் பழக்கமான சொற்களும் ஆங்கிலத்தில் இருக்கும். ஆங்கிலப் பதிப்பு இல்லை.</p></details>
       <details><summary>AI சொல்லும் பதிலை அப்படியே அனுப்பலாமா?</summary><p>வேண்டாம். AI சில நேரம் தவறான விலையோ நேரமோ எழுதும். அனுப்பும் முன் எதைச் சரிபார்க்க வேண்டும் என்று ஒவ்வொரு பாடத்திலும் உள்ளது.</p></details>
