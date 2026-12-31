@@ -340,6 +340,14 @@
       </ul>
     </div>
     <div class="buy-card">
+      <p class="abroad-link" id="abroadOpen" hidden><button type="button">Paying from outside India?</button></p>
+      <fieldset id="abroad" hidden>
+        <legend>Do you have an Indian account?</legend>
+        <label class="opt"><input type="radio" name="account" value="yes"><span><b>I have an Indian account</b><small>UPI, Indian card or netbanking. Pay in rupees now</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">then ₹499</small></span></label>
+        <label class="opt"><input type="radio" name="account" value="no"><span><b>I don’t have an Indian account</b><small>Send a request. We email you how to pay in US dollars</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="$9">$5</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">then $9</small></span></label>
+        <p class="fine">The rupee price is for payment from an Indian account.</p>
+      </fieldset>
+      <div id="buyPart">
       <form id="buyForm" data-book="which-ai-for-my-work" data-title="Which AI for My Work?">
         <fieldset>
           <legend>What you are buying</legend>
@@ -352,6 +360,20 @@
       </form>
       <p class="msg" id="buyMsg" role="status"></p>
       <p class="fine">By paying you agree to the <a href="/terms.html">terms</a> and the <a href="/refund-policy.html">delivery and refund policy</a>.</p>
+      </div>
+      <div id="askPart" hidden>
+        <form id="askForm" action="/api/lead.php" method="post" data-item="Which AI for My Work?">
+          <label class="label">Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label class="label">Email<input type="email" name="contact" autocomplete="email" maxlength="100" required></label>
+          <label class="label">Country<input type="text" name="country" autocomplete="country-name" maxlength="60" required></label>
+          <label class="label">Message (optional)<input type="text" name="message" autocomplete="off" maxlength="500"></label>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="language" value="en">
+          <button type="submit" class="btn btn-solid">Send my request</button>
+        </form>
+        <p class="msg" id="askMsg" role="status"></p>
+        <p class="fine">We use these details only to reply to you. <a href="/privacy-policy.html">Privacy policy</a></p>
+      </div>
     </div>
   </div>
 </section>
@@ -362,7 +384,7 @@
       <h2>Questions</h2>
       <details><summary>Who is this for?</summary><p>Anyone who wants to use AI at work and does not know which tool to open. There are pages for 51 jobs, from teachers, shop owners and accountants to nurses, farmers, drivers and job seekers. If yours is not there, one page works for any job.</p></details>
       <details><summary>How much does it cost, and how do I pay?</summary><p>The launch price is ₹1 until 15 January 2027. From 16 January it is ₹499. You pay once through Razorpay with UPI, card, netbanking or a wallet. It is not a subscription and nothing is charged later.</p></details>
-      <details><summary>Can I buy it from outside India?</summary><p>The toolkit is written for use in any country, with dollar prices as well as rupees. Payment is in Indian rupees for now, and a card issued outside India may be refused. If that happens, email hello@sakthivelraja.ai.</p></details>
+      <details><summary>Can I buy it from outside India?</summary><p>The toolkit is written for use in any country, with dollar prices as well as rupees. If you have an Indian account, pay in rupees on this page. If not, choose “I don’t have an Indian account” and send a request: the price is $5 until 15 January 2027, then $9, and we email you how to pay. Your toolkit link comes after the payment is confirmed.</p></details>
       <details><summary>Are the AI tools included?</summary><p>No. The toolkit tells you which tool to use and gives you the prompts. You open the tools yourself. Many have a free plan, and we say how much it allows.</p></details>
       <details><summary>How fresh are the prices?</summary><p>We read them in December 2026, a few from pages saved in October and November. For some tools the company’s page did not show a price, so we used published reports and say so. Prices differ by country, so check the tool’s own page before you pay.</p></details>
       <details><summary>Were the prompts tested?</summary><p>Not yet. We wrote and checked them by hand, but have not run them in ChatGPT, Gemini or Claude. Read every answer before you use it.</p></details>
@@ -438,6 +460,8 @@
 <script>
 function toggleMenu(){var m=document.getElementById('mobileMenu'),b=document.querySelector('.menu-btn');var open=m.classList.toggle('open');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 </script>
+<script type="application/json" id="askText">{"sending": "Sending…", "name": "Please enter your name.", "contact": "Please enter a valid email address.", "country": "Please enter your country.", "fake_name": "Please enter your real name.", "fake_contact": "Please enter your own email.", "done": "Thank you. Your request has reached us. We will reply to your email with payment details. You have not paid anything yet.", "fail": "Could not send your request. Please try again, or write to hello@sakthivelraja.ai."}</script>
+<script src="/assets/js/abroad.js" defer></script>
 <script src="/assets/js/launch.js?v=2" defer></script>
 <script src="/assets/js/course.js?v=7" defer></script>
 </body>

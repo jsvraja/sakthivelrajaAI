@@ -73,6 +73,8 @@ html[lang=ta] .ck h2{font-size:clamp(1.45rem,2.4vw,2.1rem);line-height:1.4}
 .btn:disabled{background:#E4E1D9;color:#565C58;cursor:default;transform:none;box-shadow:none}
 .buy-card h2{font-size:28px;color:var(--ink)}
 .buy-card form{margin-top:18px}
+.buy-card [hidden]{display:none}
+.abroad-link{margin:0 0 4px}.abroad-link button{background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:15px;color:var(--accent);text-decoration:underline;cursor:pointer}
 .buy.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .get-title{font-size:clamp(1.8rem,4vw,3rem);color:#fff;margin-bottom:28px}
 @media(max-width:900px){.buy.two{grid-template-columns:minmax(0,1fr)}}

@@ -98,6 +98,18 @@ check('Excel: only those who want updates', count($rows = $csv('updates')[1]) ==
 check('Excel: buyers', count($rows = $csv('buyers')[1]) === 5 && in_array('test', array_column($rows, 6), true));
 check('Excel: unpaid', count($csv('unpaid')[1]) === 2);
 check('an unknown list goes back to the page', http('/admin/?export=../config', null, $cookie)['status'] === 303);
+$give = ['give' => '1', 'product' => 'job-ta', 'name' => 'John', 'email' => 'john@example.com', 'reference' => '$5 TX9'];
+check('sending a link by hand needs a login', http('/admin/', $give)['status'] === 403 && !glob("$store/orders/order_hand*"));
+check('and the files on the server', http('/admin/', $give, $cookie)['status'] === 409 && !glob("$store/orders/order_hand*"));
+@mkdir("$store/files");
+file_put_contents("$store/files/job-tamil.pdf", '%PDF-job');
+check('and an email', http('/admin/', ['email' => 'x'] + $give, $cookie)['status'] === 422);
+$r = http('/admin/', $give, $cookie);
+preg_match('/given=(order_hand\w+)/', $r['head'], $m);
+$given = (new Shop($store))->order($m[1] ?? 'order_missing');
+$body = http('/admin/?given=' . ($m[1] ?? ''), null, $cookie)['body'];
+check('a buyer who paid by hand gets a paid order for that book only', $r['status'] === 303 && $given['status'] === 'paid' && $given['amount'] === 0 && $given['payment_id'] === '$5 TX9' && (new Shop($store))->allows($given, 'job-ta') && !(new Shop($store))->allows($given, 'job-en'));
+check('and the page shows the link', preg_match('#href="(/courses/api/access[^"]+)"#', $body, $m) === 1 && str_contains($body, 'john@example.com'));
 check('logging out clears the cookie', str_contains(http('/admin/', ['logout' => '1'], $cookie)['head'], 'book_admin=deleted'));
 
 password('another password 2');

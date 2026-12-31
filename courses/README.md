@@ -82,6 +82,10 @@ To open it, add `'ADMIN_PASSWORD' => 'a long password',` (12 characters or more)
 - Free readers who did not tick the updates box are shown without contact links: the privacy policy promises not to write to them about new books.
 - Test payments are listed but never counted.
 
+## Buyers outside India
+
+Razorpay charges in rupees only, and international cards are not switched on. The toolkit's page therefore asks visitors whose clock is not on India time whether they have an Indian account (`assets/js/abroad.js`); in India the same choice is behind a link. With an account they use the normal checkout. Without one they send a request through `api/lead.php`, which arrives as an enquiry with "Buyer outside India". Reply with the payment details. When the money has arrived, open `/admin/`, "Link அனுப்பு", and enter the name, email and transaction ID: the buyer gets a normal download link by email, and the order is saved as ₹0. The dollar price is printed on the two sales pages only.
+
 ## Releasing a revision
 
 Upload the new PDF over the old one in `course-store/files/`, with the same name. Everyone who bought that edition gets the new file from their existing link, and the download count starts again. No code change is needed. The toolkit's search page works the same way: upload a new `toolkit-app.html` and every buyer sees it the next time they open it. It has no download limit. Buyers are not notified automatically.

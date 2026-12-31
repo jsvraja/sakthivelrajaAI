@@ -177,6 +177,31 @@ final class Shop
         return $order;
     }
 
+    /** For a buyer who paid outside the checkout, such as in dollars: saves a paid order and mails its link. Admin page only. */
+    public function give(string $product, string $name, string $email, string $reference): array
+    {
+        foreach (self::PRODUCTS[$product]['files'] as $f) if (!is_readable($this->pdf($f))) throw new UserError('This product has no files on the server yet.', 409);
+        $order = [
+            'id' => 'order_hand' . bin2hex(random_bytes(8)),
+            'product' => $product,
+            'amount' => 0, // no rupees came through Razorpay
+            'name' => $name,
+            'email' => $email,
+            'test' => $this->testMode(),
+            'status' => 'paid',
+            'payment_id' => $reference,
+            'created_at' => date('c'),
+            'paid_at' => date('c'),
+            'emailed' => false,
+            'downloads' => [],
+        ];
+        $path = $this->orderPath($order['id']);
+        if (!is_dir(dirname($path))) @mkdir(dirname($path), 0700, true);
+        if (@file_put_contents($path, json_encode($order, JSON_PRETTY_PRINT), LOCK_EX) === false) throw new RuntimeException("Cannot write $path");
+        $sent = $this->mailLink($order);
+        return $this->update($order['id'], fn(array $o) => ['emailed' => $sent] + $o);
+    }
+
     private function orderPath(string $id): string
     {
         if (!preg_match('/^order_[A-Za-z0-9]{6,40}$/', $id)) throw new UserError('Order not found.', 404);
