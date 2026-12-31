@@ -101,7 +101,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/course.css?v=10" />
+  <link rel="stylesheet" href="/assets/css/course.css?v=11" />
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -152,7 +152,7 @@
       <p class="pill"><b>AI TOOLKIT</b>Which AI for My Work?</p>
       <h1>Which AI should I use <em>for my work?</em></h1>
       <p class="hero-lede">Not a book to read through. Open it on your phone, pick your job, and see which AI tools fit, how much you get free, and prompts you can fill in and copy. For 51 jobs, in Tamil and English.</p>
-      <p class="c-price"><strong data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</strong><span data-until="2027-01-16T00:00:00+05:30" data-then="one payment">Launch price until 15 January 2027. ₹499 from 16 January.</span></p>
+      <p class="c-price"><strong data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</strong><span data-until="2027-01-16T00:00:00+05:30" data-then="One payment. Nothing is charged later.">One payment. Nothing is charged later. This is the price for everyone who buys by 15 January 2027. New buyers from 16 January pay ₹499.</span></p>
       <div class="hero-ctas">
         <a href="#buy" class="btn btn-solid">Get the toolkit</a>
         <a href="#sample" class="btn btn-line">Try free pages</a>
@@ -343,19 +343,20 @@
       <p class="abroad-link" id="abroadOpen" hidden><button type="button">Paying from outside India?</button></p>
       <fieldset id="abroad" hidden>
         <legend>Do you have an Indian account?</legend>
-        <label class="opt"><input type="radio" name="account" value="yes"><span><b>I have an Indian account</b><small>UPI, Indian card or netbanking. Pay in rupees now</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">then ₹499</small></span></label>
-        <label class="opt"><input type="radio" name="account" value="no"><span><b>I don’t have an Indian account</b><small>Send a request. We email you how to pay in US dollars</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="$9">$5</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">then $9</small></span></label>
+        <label class="opt"><input type="radio" name="account" value="yes"><span><b>I have an Indian account</b><small>UPI, Indian card or netbanking. Pay in rupees now</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</span><small>one time</small></span></label>
+        <label class="opt"><input type="radio" name="account" value="no"><span><b>I don’t have an Indian account</b><small>Send a request. We email you how to pay in US dollars</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="$9">$5</span><small>one time</small></span></label>
         <p class="fine">The rupee price is for payment from an Indian account.</p>
       </fieldset>
       <div id="buyPart">
       <form id="buyForm" data-book="which-ai-for-my-work" data-title="Which AI for My Work?">
         <fieldset>
           <legend>What you are buying</legend>
-          <label class="opt"><input type="radio" name="product" value="toolkit" data-price="1" checked><span><b>Complete toolkit</b><small>Search page, 2 PDFs and Excel sheets, Tamil + English</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</span><small data-until="2027-01-16T00:00:00+05:30" data-then="">then ₹499</small></span></label>
+          <label class="opt"><input type="radio" name="product" value="toolkit" data-price="1" checked><span><b>Complete toolkit</b><small>Search page, 2 PDFs and Excel sheets, Tamil + English</small></span><span class="amt"><span data-until="2027-01-16T00:00:00+05:30" data-then="₹499">₹1</span><small>one time</small></span></label>
         </fieldset>
         <label class="label">Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
         <label class="label">Email for your toolkit link<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
         <label class="tick"><input type="checkbox" id="bookMetaOptIn"><span>Optional: share this checkout and purchase with Meta (Facebook, Instagram), so we can measure our ads. <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a></span></label>
+        <p class="once">One payment. Nothing is charged later.</p>
         <button type="submit" class="btn btn-solid" disabled><span data-until="2027-01-16T00:00:00+05:30" data-then="Pay ₹499 and open">Pay ₹1 and open</span></button>
       </form>
       <p class="msg" id="buyMsg" role="status"></p>
@@ -369,6 +370,7 @@
           <label class="label">Message (optional)<input type="text" name="message" autocomplete="off" maxlength="500"></label>
           <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <input type="hidden" name="language" value="en">
+          <p class="once">One payment. Nothing is charged later.</p>
           <button type="submit" class="btn btn-solid">Send my request</button>
         </form>
         <p class="msg" id="askMsg" role="status"></p>
@@ -383,8 +385,8 @@
     <div class="faq">
       <h2>Questions</h2>
       <details><summary>Who is this for?</summary><p>Anyone who wants to use AI at work and does not know which tool to open. There are pages for 51 jobs, from teachers, shop owners and accountants to nurses, farmers, drivers and job seekers. If yours is not there, one page works for any job.</p></details>
-      <details><summary>How much does it cost, and how do I pay?</summary><p>The launch price is ₹1 until 15 January 2027. From 16 January it is ₹499. You pay once through Razorpay with UPI, card, netbanking or a wallet. It is not a subscription and nothing is charged later.</p></details>
-      <details><summary>Can I buy it from outside India?</summary><p>The toolkit is written for use in any country, with dollar prices as well as rupees. If you have an Indian account, pay in rupees on this page. If not, choose “I don’t have an Indian account” and send a request: the price is $5 until 15 January 2027, then $9, and we email you how to pay. Your toolkit link comes after the payment is confirmed.</p></details>
+      <details><summary>How much does it cost, and how do I pay?</summary><p>If you buy by 15 January 2027, you pay ₹1, once. That is all you pay: it is not a trial or a subscription, and we will not ask you for ₹499 later. Only new buyers from 16 January pay ₹499, also once. Payment is through Razorpay with UPI, card, netbanking or a wallet.</p></details>
+      <details><summary>Can I buy it from outside India?</summary><p>The toolkit is written for use in any country, with dollar prices as well as rupees. If you have an Indian account, pay in rupees on this page. If not, choose “I don’t have an Indian account” and send a request: you pay $5, once, if you send it by 15 January 2027. New requests from 16 January are $9, also once. We email you how to pay. Your toolkit link comes after the payment is confirmed.</p></details>
       <details><summary>Are the AI tools included?</summary><p>No. The toolkit tells you which tool to use and gives you the prompts. You open the tools yourself. Many have a free plan, and we say how much it allows.</p></details>
       <details><summary>How fresh are the prices?</summary><p>We read them in December 2026, a few from pages saved in October and November. For some tools the company’s page did not show a price, so we used published reports and say so. Prices differ by country, so check the tool’s own page before you pay.</p></details>
       <details><summary>Were the prompts tested?</summary><p>Partly, and we want to be clear about it. We ran 53 of the 156, at least one for every job, on a small free AI model, then rewrote the 22 that gave weak answers. We did not run them in ChatGPT, Gemini or Claude, so your answers there will look different. Read every answer before you use it.</p></details>

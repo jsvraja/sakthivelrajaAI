@@ -41,7 +41,7 @@ function page(string $title, string $html, int $status = 200, string $book = '/b
       <title>$title | $name</title>
       <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
       <link rel="stylesheet" href="/assets/css/site.css">
-      <link rel="stylesheet" href="/assets/css/course.css?v=10">
+      <link rel="stylesheet" href="/assets/css/course.css?v=11">
     </head>
     <body>
     <main class="access">
