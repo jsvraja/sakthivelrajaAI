@@ -23,6 +23,8 @@
 .solutions .service h3{font-size:23px}
 .solutions .service p{font-size:16px}
 .solutions .service a{margin-top:auto;padding-top:6px;font-weight:600;font-size:15px}
+/* A last card alone on its row fills the row. */
+.solutions .service:last-child:nth-child(3n+1){grid-column:1/-1}
 .section-cta{margin-top:28px}
 .t-hero .tile-links{display:flex;flex-wrap:wrap;gap:4px 28px}
 .tile .also{font-size:14px;color:var(--muted)}
