@@ -3,9 +3,16 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const glen = (s) => [...String(s ?? "")].length;
-const fmt = (n, cur) => (n == null || isNaN(n) ? "–" : (cur ? cur + " " : "") + Math.round(n).toLocaleString("en-IN"));
+const fmt = (n, cur) => (n == null || isNaN(n) ? "–" : (cur ? cur + " " : "") + Math.round(n).toLocaleString(cur === "INR" ? "en-IN" : "en-US"));
 
-const state = { lang: localStorage.getItem("thedal.lang") || "en", audit: null, advice: null, brief: null, snapshot: null, plan: null, health: null, serpOverride: {} };
+/* ───────── where the visitor is (from the browser's language setting; only used to pre-fill the forms) ───────── */
+const CURRENCIES = ["USD", "EUR", "GBP", "INR", "AED", "AUD", "CAD", "LKR", "MYR", "NZD", "SAR", "SGD", "ZAR"];
+const REGION_CUR = { US: "USD", GB: "GBP", IN: "INR", AE: "AED", AU: "AUD", CA: "CAD", LK: "LKR", MY: "MYR", NZ: "NZD", SA: "SAR", SG: "SGD", ZA: "ZAR", AT: "EUR", BE: "EUR", DE: "EUR", ES: "EUR", FI: "EUR", FR: "EUR", GR: "EUR", IE: "EUR", IT: "EUR", NL: "EUR", PT: "EUR" };
+const homeCur = REGION_CUR[(navigator.language || "").split("-").pop().toUpperCase()] || "USD";
+for (const id of ["#sem-cur", "#c-currency"]) $(id).innerHTML = CURRENCIES.map((c) => `<option${c === homeCur ? " selected" : ""}>${c}</option>`).join("");
+$("#sem-budget").value = { INR: 30000, LKR: 100000 }[homeCur] || 1000;
+
+const state = { lang: localStorage.getItem("thedal.lang2") || "en", audit: null, advice: null, brief: null, snapshot: null, plan: null, health: null, serpOverride: {} };
 
 /* ───────── basics ───────── */
 function toast(msg, err = false) {
@@ -98,16 +105,16 @@ $$(".tab").forEach((t) => t.addEventListener("click", () => showView(t.dataset.v
 
 function setLang(l) {
   state.lang = l;
-  localStorage.setItem("thedal.lang", l);
-  $$(".lang button").forEach((b) => b.classList.toggle("active", b.dataset.lang === l));
+  localStorage.setItem("thedal.lang2", l);
+  $("#lang-sel").value = l;
   document.body.classList.toggle("lang-ta", l === "ta");
 }
-$$(".lang button").forEach((b) => b.addEventListener("click", () => {
-  setLang(b.dataset.lang);
-  if ($("#view-leak").classList.contains("active")) return; // Leak Finder has all three languages built in
-  if (state.health?.mode === "rules" && b.dataset.lang !== "en") return toast("Tanglish/Tamil explanations need AI mode. Smart templates mode explains in English (Leak Finder works in all three).");
-  toast(b.dataset.lang === "en" ? "AI will explain in English" : b.dataset.lang === "ta" ? "AI இனி தமிழில் விளக்கும்" : "AI ippo Tanglish la explain pannum");
-}));
+$("#lang-sel").addEventListener("change", (e) => {
+  setLang(e.target.value);
+  if ($("#view-leak").classList.contains("active")) return; // Leak Finder has its languages built in
+  if (state.health?.mode === "rules" && state.lang !== "en") return toast("Other languages need AI mode here. Smart templates mode explains in English.");
+  toast("Explanations will be in " + e.target.selectedOptions[0].textContent);
+});
 
 /* ───────── saved (localStorage) ───────── */
 const SAVE_KEY = "thedal.saved";
@@ -688,9 +695,9 @@ function semSettings() {
     url: $("#sem-url").value.trim(),
     monthlyBudget: Number($("#sem-budget").value) || 30000,
     currency: $("#sem-cur").value,
-    country: $("#sem-country").value.trim() || "India",
+    country: $("#sem-country").value.trim(),
     channels: $$('input[name="ch"]:checked').map((i) => i.value),
-    adLang: $('input[name="adlang"]:checked').value,
+    adLang: $("#sem-adlang").value,
     explainLang: state.lang,
     notes: $("#sem-notes").value.trim(),
   };
@@ -750,7 +757,7 @@ function renderBrief() {
     <label>Main goal<select id="b-goal">${Object.entries(GOALS).map(([k, v]) => `<option value="${k}"${k === b.primaryGoal ? " selected" : ""}>${v}</option>`).join("")}</select></label>
     <label>Tone<input type="text" id="b-tone" value="${esc(b.tone)}"></label>
     <label style="grid-column:1/-1">Target audience<textarea id="b-aud" rows="2">${esc(b.targetAudience)}</textarea></label>
-    <label style="grid-column:1/-1">Selling points (USPs) <span class="muted small">(${b.usps.length ? "used in your ads, so keep only what is true" : "none found on your page. Add 2 or 3 true ones, e.g. “10 years in Madurai”, for stronger ads"})</span>${tagEditor("usps", b.usps)}</label>
+    <label style="grid-column:1/-1">Selling points (USPs) <span class="muted small">(${b.usps.length ? "used in your ads, so keep only what is true" : "none found on your page. Add 2 or 3 true ones, e.g. “10 years in business”, for stronger ads"})</span>${tagEditor("usps", b.usps)}</label>
     <label style="grid-column:1/-1">Seed keywords <span class="muted small">(taken from your page; the first 4 become ad groups. Remove any a customer would not type into Google)</span>${tagEditor("seeds", b.seedKeywords)}</label>
     <label>Locations${tagEditor("locs", b.locations)}</label>
     <label>Competitors${tagEditor("comps", b.competitors)}</label>
@@ -816,7 +823,7 @@ function renderPlan() {
   const el = $("#plan");
   el.classList.remove("hidden");
   const tabs = [["overview", "📊 Overview"], P.google && ["google", "🔍 Google Search"], P.google && ["pmax", "🎯 Performance Max"], P.meta && ["meta", "📱 Facebook + Instagram"], ["landing", "🧭 Landing page"], ["launch", "✅ Launch checklist"], ["export", "⬇ Export & upload"]].filter(Boolean);
-  const banner = P.source === "rules" ? `<div class="note">⚙️ <b>Smart templates mode.</b> This plan was built with rules and templates because no AI key is set yet. Keywords, ads and budgets follow best practice but are generic and in English only. Read every line before uploading. Add an AI key and rebuild for tailored copy in English, Tamil or Tanglish.</div>` : P.source === "demo" ? `<div class="note">🧪 Demo data: a sample business, not your website.</div>` : "";
+  const banner = P.source === "rules" ? `<div class="note">⚙️ <b>Smart templates mode.</b> This plan was built with rules and templates because no AI key is set yet. Keywords, ads and budgets follow best practice but are generic and in English only. Read every line before uploading. Add an AI key and rebuild for copy tailored to your business.</div>` : P.source === "demo" ? `<div class="note">🧪 Demo data: a sample business, not your website.</div>` : "";
   el.innerHTML = `${banner}<div class="plan-tabs">${tabs.map(([k, l]) => `<button data-pt="${k}" class="${k === planTab ? "active" : ""}">${l}</button>`).join("")}</div><div id="plan-body"></div>`;
   $$(".plan-tabs button", el).forEach((b) => b.addEventListener("click", () => {
     planTab = b.dataset.pt;
@@ -1027,7 +1034,7 @@ $("#rw-go").addEventListener("click", async (e) => {
 /* ───────── mode (AI vs smart templates) ───────── */
 const isAI = () => state.health?.mode === "ai";
 const MODE_INFO = {
-  ai: ["✨ AI mode", "Claude writes the fix plans, briefs and ads, in English, Tanglish or Tamil."],
+  ai: ["✨ AI mode", "Claude writes the fix plans, briefs and ads for your business."],
   rules: ["⚙️ Smart templates mode", "No AI key on the server yet. Everything still works using built-in rules and templates (English only). Add a Claude key in config.php and it switches to AI mode by itself."],
   demo: ["🧪 Demo mode", "Showing sample data (SEM_MOCK_AI=1), not real analysis."],
 };
@@ -1042,7 +1049,7 @@ function applyMode() {
   $("#foot-status").textContent = m === "ai" ? `AI ready (${state.health.model})` : tip;
   if (m === "rules") {
     $("#rules-hint").classList.remove("hidden");
-    $("#rules-hint").textContent = "⚙️ Smart templates mode: ads will be written in English from your website's content. Tamil, Tanglish and tailored copy switch on once an AI key is added.";
+    $("#rules-hint").textContent = "⚙️ Smart templates mode: ads will be written in English from your website's content. Copy tailored to your business switches on once an AI key is added.";
     $("#btn-ai-fix").textContent = "⚡ Get fix plan";
   }
 }

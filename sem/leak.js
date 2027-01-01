@@ -1,4 +1,4 @@
-/* Panam Leak Finder: reads a Google Ads "Search terms" report in the browser and shows the spend
+/* Ad Leak Finder: reads a Google Ads "Search terms" report in the browser and shows the spend
    that brought nothing, why, and a ready block list. Nothing is uploaded. No AI and no API key.
    The first half (Leak) is plain logic and is tested with: node --test tests/leak.test.js */
 const Leak = (() => {
@@ -81,7 +81,8 @@ const Leak = (() => {
     learn: { words: ["how to", "how do", "what is", "meaning", "definition", "wikipedia", "youtube", "tutorial", "recipe", "diy", "eppadi", "எப்படி", "அர்த்தம்", "செய்முறை"] },
     used: { words: ["second hand", "secondhand", "olx", "quikr", "used"] },
   };
-  const CITIES = ["chennai", "coimbatore", "madurai", "tiruchirappalli", "trichy", "salem", "tirunelveli", "nellai", "erode", "vellore", "thoothukudi", "tuticorin", "tiruppur", "pondicherry", "puducherry", "kanchipuram", "thanjavur", "nagercoil", "kanyakumari", "hosur", "dindigul", "karur", "tenkasi", "theni", "namakkal", "cuddalore", "bengaluru", "bangalore", "hyderabad", "mumbai", "delhi", "pune", "kolkata", "kochi", "trivandrum", "ahmedabad", "jaipur", "dubai", "singapore"];
+  const CITIES = ["chennai", "coimbatore", "madurai", "tiruchirappalli", "trichy", "salem", "tirunelveli", "nellai", "erode", "vellore", "thoothukudi", "tuticorin", "tiruppur", "pondicherry", "puducherry", "kanchipuram", "thanjavur", "nagercoil", "kanyakumari", "hosur", "dindigul", "karur", "tenkasi", "theni", "namakkal", "cuddalore", "bengaluru", "bangalore", "hyderabad", "mumbai", "delhi", "pune", "kolkata", "kochi", "trivandrum", "ahmedabad", "jaipur", "dubai", "singapore",
+    "new york", "los angeles", "chicago", "houston", "dallas", "austin", "san antonio", "san diego", "san francisco", "san jose", "seattle", "denver", "boston", "atlanta", "miami", "philadelphia", "las vegas", "portland", "detroit", "minneapolis", "toronto", "vancouver", "montreal", "calgary", "ottawa", "manchester", "birmingham", "leeds", "liverpool", "glasgow", "edinburgh", "bristol", "dublin", "sydney", "melbourne", "brisbane", "perth", "adelaide", "auckland", "paris", "berlin", "munich", "hamburg", "madrid", "barcelona", "rome", "milan", "amsterdam", "brussels", "vienna", "zurich", "lisbon", "stockholm", "copenhagen", "abu dhabi", "sharjah", "riyadh", "jeddah", "doha", "cape town", "johannesburg", "nairobi", "lagos", "jakarta", "manila", "bangkok", "hong kong", "tokyo", "london", "kuala lumpur", "colombo"];
   const SAME = [["tiruchirappalli", "trichy"], ["tirunelveli", "nellai"], ["thoothukudi", "tuticorin"], ["pondicherry", "puducherry"], ["bengaluru", "bangalore"], ["nagercoil", "kanyakumari"]];
 
   // Whole-word match that also works for Tamil script (\b does not).
@@ -99,7 +100,11 @@ const Leak = (() => {
    */
   function analyse(data, opts = {}) {
     const brand = list(opts.brand), sells = new Set(opts.sells || []);
-    const served = new Set(list(opts.cities));
+    // Places are judged only when every place typed is a city we know. "Texas" or a small town would
+    // otherwise make searches from inside the service area look wrong.
+    const places = list(opts.cities);
+    const unknown = places.filter((c) => !CITIES.includes(c));
+    const served = new Set(unknown.length ? [] : places);
     for (const pair of SAME) if (pair.some((c) => served.has(c))) pair.forEach((c) => served.add(c));
 
     const by = new Map();
@@ -168,7 +173,7 @@ const Leak = (() => {
     const hints = [...words.values()].filter((w) => w.count >= 3 && w.cost >= 1.5 * cpa && !keep.some((k) => has(k, w.word))).sort((a, b) => b.cost - a.cost).slice(0, 6);
 
     return {
-      total, conv, cpa, hasConv: data.hasConv, currency: data.currency, period: data.period, hidden: data.hidden,
+      unknown, total, conv, cpa, hasConv: data.hasConv, currency: data.currency, period: data.period, hidden: data.hidden,
       count: terms.length, block, check, hints, blockCost: sum(block, "live"), checkCost: sum(check, "live"), excludedCost: sum(terms, "excluded"),
       negatives: [...neg.values()].map((n) => ({ ...n, campaigns: [...n.campaigns] })).sort((a, b) => b.on - a.on || b.cost - a.cost),
       winners: good.map((t) => ({ ...t, cpa: t.cost / t.conv })).sort((a, b) => b.conv - a.conv || a.cpa - b.cpa).slice(0, 8),
@@ -188,24 +193,23 @@ const Leak = (() => {
   const SAMPLE = `Search terms report
 December 1, 2026 - December 31, 2026
 Search term,Match type,Added/Excluded,Campaign,Ad group,Keyword,Currency code,Clicks,Impr.,Cost,Conversions
-baking classes in chennai,Exact match,Added,Classes | Chennai,Baking,baking classes in chennai,INR,118,1410,"2,714.00",11.00
-cake making course,Phrase match,None,Classes | Chennai,Baking,cake making course,INR,64,820,"1,536.00",5.00
-weekend baking class,Broad match,None,Classes | Chennai,Baking,baking class,INR,31,390,713.00,3.00
-baking classes free delivery kit,Broad match,None,Classes | Chennai,Baking,baking class,INR,4,40,92.00,0.00
-baker jobs in chennai,Broad match,None,Classes | Chennai,Baking,baking class,INR,46,900,"1,012.00",0.00
-bakery job vacancy,Broad match,None,Classes | Chennai,Baking,baking class,INR,29,610,638.00,0.00
-free baking classes online,Broad match,None,Classes | Chennai,Baking,baking class,INR,38,720,836.00,0.00
-cake recipe pdf,Broad match,None,Classes | Chennai,Baking,cake making course,INR,27,980,513.00,0.00
-how to make cake at home,Broad match,None,Classes | Chennai,Baking,cake making course,INR,52,2100,"1,040.00",0.00
-cake seivathu eppadi,Broad match,None,Classes | Chennai,Baking,cake making course,INR,21,540,378.00,0.00
-கேக் செய்வது எப்படி,Broad match,None,Classes | Chennai,Baking,cake making course,INR,17,460,306.00,0.00
-baking classes in madurai,Broad match,None,Classes | Chennai,Baking,baking class,INR,19,210,437.00,0.00
-baking classes in coimbatore,Broad match,None,Classes | Chennai,Baking,baking class,INR,24,260,552.00,0.00
-chocolate making workshop,Broad match,None,Classes | Chennai,Baking,baking class,INR,33,350,825.00,0.00
-birthday cake shop near me,Broad match,None,Classes | Chennai,Baking,cake making course,INR,41,880,943.00,0.00
-second hand oven,Broad match,None,Classes | Chennai,Baking,baking class,INR,9,150,171.00,0.00
-baking course certificate,Phrase match,None,Classes | Chennai,Baking,baking class,INR,8,90,184.00,0.00
-Total: Other search terms,,,,,,INR,52,640,"1,180.00",1.00
+baking classes in austin,Exact match,Added,Classes | Austin,Baking,baking classes in austin,USD,118,1410,271.40,11.00
+cake making course,Phrase match,None,Classes | Austin,Baking,cake making course,USD,64,820,153.60,5.00
+weekend baking class,Broad match,None,Classes | Austin,Baking,baking class,USD,31,390,71.30,3.00
+baking classes free parking,Broad match,None,Classes | Austin,Baking,baking class,USD,4,40,9.20,0.00
+baker jobs in austin,Broad match,None,Classes | Austin,Baking,baking class,USD,46,900,101.20,0.00
+bakery job openings,Broad match,None,Classes | Austin,Baking,baking class,USD,29,610,63.80,0.00
+free baking classes online,Broad match,None,Classes | Austin,Baking,baking class,USD,38,720,83.60,0.00
+cake recipe pdf,Broad match,None,Classes | Austin,Baking,cake making course,USD,27,980,51.30,0.00
+how to make cake at home,Broad match,None,Classes | Austin,Baking,cake making course,USD,52,2100,104.00,0.00
+buttercream tutorial,Broad match,None,Classes | Austin,Baking,cake making course,USD,21,540,37.80,0.00
+baking classes in dallas,Broad match,None,Classes | Austin,Baking,baking class,USD,19,210,43.70,0.00
+baking classes in houston,Broad match,None,Classes | Austin,Baking,baking class,USD,24,260,55.20,0.00
+chocolate making workshop,Broad match,None,Classes | Austin,Baking,baking class,USD,33,350,82.50,0.00
+birthday cake shop near me,Broad match,None,Classes | Austin,Baking,cake making course,USD,41,880,94.30,0.00
+second hand oven,Broad match,None,Classes | Austin,Baking,baking class,USD,9,150,17.10,0.00
+baking course certificate,Phrase match,None,Classes | Austin,Baking,baking class,USD,8,90,18.40,0.00
+Total: Other search terms,,,,,,USD,52,640,118.00,1.00
 `;
   return { decode, parse, analyse, pasteList, editorCsv, num, wrap, SAMPLE };
 })();
@@ -217,10 +221,10 @@ if (typeof document !== "undefined") (() => {
     en: {
       h1: "Where is your ad money <em>leaking</em>?", sub: "Give it your Google Ads search terms report. It shows which searches took your money and brought nothing, and makes the block list for you. The file is read in this browser and is not uploaded anywhere.",
       s1: "1. Your report", steps: ["In Google Ads (set to English) open <b>Campaigns → Insights and reports → Search terms</b>.", "Pick the last 30 to 90 days. Keep the <b>Cost</b> and <b>Conversions</b> columns on. Adding <b>Keyword</b> (Columns → Attributes) makes the result better.", "Press <b>Download → .csv</b> and choose that file here."],
-      sample: "Try with a sample report", s2: "2. About your business", brand: "Your brand and main words (never block these)", cities: "Places you serve (leave empty if you serve everywhere)", sells: "Tick only what you really offer, so those searches are not called waste",
+      sample: "Try with a sample report", s2: "2. About your business", brand: "Your brand and main words (never block these)", cities: "Cities you serve (big cities only; leave empty if you serve everywhere)", noplace: (x) => `We did not check places, because we only know big cities and not: ${x}. Type only big cities, or leave it empty and block other places by hand.`, sells: "Tick only what you really offer, so those searches are not called waste",
       g: { jobs: "Jobs / hiring", free: "Free items / downloads", learn: "How-to / tutorials", used: "Second-hand items" }, go: "Find the leaks",
       why: { jobs: "looking for a job", free: "wants it free", learn: "wants to learn or read, not buy", used: "wants second-hand", place: "outside the places you serve", check: "no customer yet" },
-      loaded: (n) => `${n} loaded.`, demo: "Sample data: a made-up baking class in Chennai, not your account.",
+      loaded: (n) => `${n} loaded.`, demo: "Sample data: a made-up baking class in Austin, not your account.",
       big: (x, p) => `${x} went to people who were not going to buy`, bigSub: (p) => `That is ${p}% of the spend in this report. Blocking these searches stops it.`,
       none: "No clear leaks in this report. Good.", kTotal: "Spend in this report", kBlock: "Block now", kCheck: "Check these", kCpa: "Cost per customer action", kNoCpa: "not recorded",
       noconv: "This report has no conversions. Either nothing was sold or enquired, or tracking is not set up. So we only count searches that are clearly not buyers. Set up conversion tracking first: without it nobody can tell you which ads work.",
@@ -228,7 +232,7 @@ if (typeof document !== "undefined") (() => {
       t1: "Block these", t1s: "These people were not looking to buy what you sell.", t2: "Check these", t2s: (x) => `Each one cost more than your usual ${x} per customer action and brought none. It may be a wrong search, or a right search with a weak landing page. Look before you block.`,
       added: "This is your own keyword. Check the ad and landing page, or lower its bid.", hint: "Words to watch", hints: "These words appear in many small searches that brought nobody. Not counted as waste.",
       win: "Put more money here", wins: "Searches that brought customers.", list: "Your block list", lists: "Untick anything you do want. “Quotes” block every search containing those words; [brackets] block only that exact search.",
-      stops: (n, x) => `${n} search${n === 1 ? "" : "es"}, ${x}`, copy: "Copy block list", csv: "⬇ Google Ads Editor file", wa: "Copy summary for WhatsApp", nocamp: "The report has no Campaign column, so use Copy block list.",
+      stops: (n, x) => `${n} search${n === 1 ? "" : "es"}, ${x}`, copy: "Copy block list", csv: "⬇ Google Ads Editor file", wa: "Copy summary to share", nocamp: "The report has no Campaign column, so use Copy block list.",
       how: "To use it: in Google Ads open <b>Campaigns → Audiences, keywords and content → Keywords → Negative keywords</b>, press <b>+</b>, choose the campaign and paste. Or open Google Ads Editor and import the file. Nothing in your account changes until you do this.",
       th: ["Search", "Why", "Clicks", "Cost"], thw: ["Search", "Customer actions", "Cost each"], note: "Sales can be recorded a few days after the click, so leave out the last few days when you pick dates.",
       sum: (r) => `Google Ads check${r.period ? ` (${r.period})` : ""}\nTotal spend: ${r.total}\nWent to people who would not buy: ${r.block} (${r.pct}%)\nTo check: ${r.check}\n\nBiggest leaks:\n${r.top}\n\nNext step: add ${r.n} words to the block list.`,
@@ -237,10 +241,10 @@ if (typeof document !== "undefined") (() => {
     tanglish: {
       h1: "Unga ad kaasu enga <em>leak</em> aaguthu?", sub: "Google Ads search terms report-a kudunga. Entha search unga kaasa saaptuttu onnum kudukkala nu kaattum, block list-um ready-a tharum. File intha browser-laye padikka padum, engayum upload aagaathu.",
       s1: "1. Unga report", steps: ["Google Ads-la (English-la vechu) <b>Campaigns → Insights and reports → Search terms</b> open pannunga.", "Kadaisi 30 to 90 naal select pannunga. <b>Cost</b>, <b>Conversions</b> columns irukkanum. <b>Keyword</b> column-um (Columns → Attributes) serthaa result innum nalla irukkum.", "<b>Download → .csv</b> press panni, antha file-a inga kudunga."],
-      sample: "Sample report vechu paarunga", s2: "2. Unga business pathi", brand: "Unga brand, mukkiyamaana words (ithai block panna maattom)", cities: "Neenga service panra oorgal (ellaa oorum na kaaliya vidunga)", sells: "Neenga nijama kudukkurathai mattum tick pannunga, appo athai waste nu solla maattom",
+      sample: "Sample report vechu paarunga", s2: "2. Unga business pathi", brand: "Unga brand, mukkiyamaana words (ithai block panna maattom)", cities: "Neenga service panra periya oorgal (ellaa oorum na kaaliya vidunga)", noplace: (x) => `Oor check pannala. Periya cities mattum thaan theriyum, ithu theriyala: ${x}.`, sells: "Neenga nijama kudukkurathai mattum tick pannunga, appo athai waste nu solla maattom",
       g: { jobs: "Velai / hiring", free: "Free items / download", learn: "Eppadi seivathu / tutorial", used: "Second-hand items" }, go: "Leak-a kandupidi",
       why: { jobs: "velai theduraanga", free: "free-a kekkuraanga", learn: "kathukka / padikka vanthavanga, vaanga illa", used: "second-hand theduraanga", place: "unga service area-ku veliya", check: "innum customer varala" },
-      loaded: (n) => `${n} load aayiduchu.`, demo: "Ithu sample data: Chennai baking class nu oru karpanai business, unga account illa.",
+      loaded: (n) => `${n} load aayiduchu.`, demo: "Ithu sample data: Austin baking class nu oru karpanai business, unga account illa.",
       big: (x) => `${x} vaanga maattaatha aalungalukku poiduchu`, bigSub: (p) => `Intha report selavula ithu ${p}%. Intha searches-a block panna ithu nikkum.`,
       none: "Intha report-la theliva leak ethuvum illa. Super.", kTotal: "Report-la motha selavu", kBlock: "Ippove block pannunga", kCheck: "Check pannunga", kCpa: "Oru customer action-ku selavu", kNoCpa: "record aagala",
       noconv: "Intha report-la conversions illa. Onnu yaarum vaangala/enquiry pannala, illana tracking set pannala. Athanaala nichayama buyer illaatha searches-a mattum thaan kanakku edukkurom. Mudhalla conversion tracking podunga: athu illama entha ad work aaguthu nu yaaraalum solla mudiyaathu.",
@@ -257,10 +261,10 @@ if (typeof document !== "undefined") (() => {
     ta: {
       h1: "உங்கள் விளம்பரப் பணம் எங்கே <em>கசிகிறது</em>?", sub: "Google Ads search terms report-ஐ கொடுங்கள். எந்தத் தேடல்கள் பணத்தைச் செலவழித்தும் பலன் தரவில்லை என்று காட்டும். தடுக்க வேண்டிய சொற்களின் பட்டியலையும் தரும். கோப்பு இந்த browser-லேயே படிக்கப்படும், எங்கும் பதிவேற்றப்படாது.",
       s1: "1. உங்கள் report", steps: ["Google Ads-ஐ ஆங்கிலத்தில் வைத்து <b>Campaigns → Insights and reports → Search terms</b> திறக்கவும்.", "கடைசி 30 முதல் 90 நாட்களைத் தேர்வு செய்யவும். <b>Cost</b>, <b>Conversions</b> columns இருக்க வேண்டும். <b>Keyword</b> column-ஐ (Columns → Attributes) சேர்த்தால் முடிவு இன்னும் சரியாக இருக்கும்.", "<b>Download → .csv</b> அழுத்தி, அந்தக் கோப்பை இங்கே தேர்வு செய்யவும்."],
-      sample: "மாதிரி report-ஐ முயற்சிக்கவும்", s2: "2. உங்கள் தொழில் பற்றி", brand: "உங்கள் பெயர், முக்கிய சொற்கள் (இவற்றைத் தடுக்க மாட்டோம்)", cities: "நீங்கள் சேவை தரும் ஊர்கள் (எல்லா ஊருக்கும் என்றால் காலியாக விடவும்)", sells: "நீங்கள் உண்மையில் தருவதை மட்டும் தேர்வு செய்யவும். அந்தத் தேடல்களை வீண் என்று சொல்ல மாட்டோம்",
+      sample: "மாதிரி report-ஐ முயற்சிக்கவும்", s2: "2. உங்கள் தொழில் பற்றி", brand: "உங்கள் பெயர், முக்கிய சொற்கள் (இவற்றைத் தடுக்க மாட்டோம்)", cities: "நீங்கள் சேவை தரும் பெரிய நகரங்கள் (எல்லா ஊருக்கும் என்றால் காலியாக விடவும்)", noplace: (x) => `ஊர்களைச் சரிபார்க்கவில்லை. பெரிய நகரங்கள் மட்டுமே தெரியும், இவை தெரியவில்லை: ${x}.`, sells: "நீங்கள் உண்மையில் தருவதை மட்டும் தேர்வு செய்யவும். அந்தத் தேடல்களை வீண் என்று சொல்ல மாட்டோம்",
       g: { jobs: "வேலைவாய்ப்பு", free: "இலவசப் பொருட்கள் / download", learn: "செய்முறை / பாடங்கள்", used: "பழைய பொருட்கள்" }, go: "கசிவைக் கண்டுபிடி",
       why: { jobs: "வேலை தேடுகிறார்", free: "இலவசமாகக் கேட்கிறார்", learn: "கற்க அல்லது படிக்க வந்தவர், வாங்க அல்ல", used: "பழைய பொருள் தேடுகிறார்", place: "நீங்கள் சேவை தராத ஊர்", check: "இன்னும் வாடிக்கையாளர் வரவில்லை" },
-      loaded: (n) => `${n} ஏற்றப்பட்டது.`, demo: "இது மாதிரித் தரவு: சென்னையில் ஒரு கற்பனை baking class, உங்கள் கணக்கு அல்ல.",
+      loaded: (n) => `${n} ஏற்றப்பட்டது.`, demo: "இது மாதிரித் தரவு: Austin-ல் ஒரு கற்பனை baking class, உங்கள் கணக்கு அல்ல.",
       big: (x) => `${x} வாங்காதவர்களுக்குச் செலவாகியுள்ளது`, bigSub: (p) => `இது இந்த report செலவில் ${p}%. இந்தத் தேடல்களைத் தடுத்தால் இது நிற்கும்.`,
       none: "இந்த report-ல் தெளிவான கசிவு எதுவும் இல்லை. நன்று.", kTotal: "Report-ல் மொத்தச் செலவு", kBlock: "இப்போதே தடுக்கவும்", kCheck: "சரிபார்க்கவும்", kCpa: "ஒரு வாடிக்கையாளர் செயலுக்கு ஆன செலவு", kNoCpa: "பதிவாகவில்லை",
       noconv: "இந்த report-ல் conversions இல்லை. யாரும் வாங்கவில்லை அல்லது விசாரிக்கவில்லை, இல்லையென்றால் tracking அமைக்கப்படவில்லை. அதனால் நிச்சயமாக வாங்காதவர்களின் தேடல்களை மட்டுமே கணக்கிடுகிறோம். முதலில் conversion tracking அமைக்கவும். அது இல்லாமல் எந்த விளம்பரம் பலன் தருகிறது என்று யாராலும் சொல்ல முடியாது.",
@@ -278,11 +282,11 @@ if (typeof document !== "undefined") (() => {
   const L = () => TXT[state.lang] || TXT.en;
   let data = null, fileName = "", isSample = false, result = null, ticked = new Set();
 
-  const SYMBOL = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+  const SYMBOL = { INR: "₹", USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$", SGD: "S$", NZD: "NZ$" };
   // Reports without a currency column say only "Cost", so no currency is guessed.
   const money = (n) => {
     const c = result.currency;
-    return (SYMBOL[c] || (c ? c + " " : "")) + Math.round(n).toLocaleString(c === "INR" || !c ? "en-IN" : "en-US");
+    return (SYMBOL[c] || (c ? c + " " : "")) + Math.round(n).toLocaleString(c === "INR" ? "en-IN" : "en-US");
   };
   const key = (n) => n.match + "|" + n.text;
   const picked = () => result.negatives.filter((n) => ticked.has(key(n)));
@@ -318,6 +322,7 @@ if (typeof document !== "undefined") (() => {
         <div class="kpi"><small>${esc(t.kCheck)}</small><b>${money(r.checkCost)}</b></div>
         <div class="kpi"><small>${esc(t.kCpa)}</small><b>${r.cpa ? money(r.cpa) : esc(t.kNoCpa)}</b></div>
       </div>
+      ${r.unknown.length ? `<div class="note">📍 ${esc(t.noplace(r.unknown.join(", ")))}</div>` : ""}
       ${r.cpa ? "" : `<div class="note">⚠️ ${esc(t.noconv)}</div>`}
       ${r.block.length ? `<div class="card"><h3>🚫 ${esc(t.t1)}</h3><p class="small muted">${esc(t.t1s)}</p>${table(r.block, (x) => [`<b>${esc(x.term)}</b>`, esc(t.why[x.why]) + ` <span class="muted">(${esc(x.word)})</span>`, fmt(x.clicks), `<b>${money(x.live)}</b>`], t.th)}</div>` : ""}
       ${r.check.length ? `<div class="card"><h3>🔎 ${esc(t.t2)}</h3><p class="small muted">${esc(t.t2s(money(r.cpa)))}</p>${table(r.check, (x) => [`<b>${esc(x.term)}</b>`, esc(x.added ? t.added : t.why.check), fmt(x.clicks), `<b>${money(x.live)}</b>`], t.th)}</div>` : ""}
@@ -364,7 +369,7 @@ if (typeof document !== "undefined") (() => {
   $("#leak-sample").addEventListener("click", () => {
     $("#leak-file").value = "";
     $("#leak-brand").value = "";
-    $("#leak-cities").value = "Chennai";
+    $("#leak-cities").value = "Austin";
     load(Leak.SAMPLE, "", true);
     go();
   });
@@ -383,6 +388,6 @@ if (typeof document !== "undefined") (() => {
     if (act === "csv") downloadBlob("google-ads-block-list.csv", "text/csv;charset=utf-8", Leak.editorCsv(n));
     if (act === "wa") copy((isSample ? t.demo + "\n\n" : "") + t.sum({ period: r.period, total: money(r.total), block: money(r.blockCost), pct: r.total ? Math.round((r.blockCost / r.total) * 100) : 0, check: money(r.checkCost), n: n.length, top: r.block.concat(r.check).slice(0, 5).map((x) => `• ${x.term}: ${money(x.live)} (${t.why[x.why || "check"]})`).join("\n") || "-" }));
   });
-  $$(".lang button").forEach((b) => b.addEventListener("click", () => (drawForm(), draw())));
+  $("#lang-sel").addEventListener("change", () => (drawForm(), draw()));
   drawForm();
 })();

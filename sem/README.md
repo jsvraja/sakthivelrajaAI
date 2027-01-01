@@ -31,23 +31,24 @@ same DirectAdmin hosting as the main site at `https://sakthivelraja.com/sem/` an
   ad group with live character counters, sitelinks, callouts, snippets, negatives),
   Performance Max assets, Meta audiences and feed-style ad previews, a budget forecast with a
   what-if slider, a landing-page message-match review, tracking setup and a launch checklist.
-- **Panam Leak Finder**: drop in a Google Ads **Search terms** report (.csv) and see how much money went to
+- **Ad Leak Finder**: drop in a Google Ads **Search terms** report (.csv) and see how much money went to
   people who were never going to buy (job seekers, free / how-to / second-hand searches, towns you don't
   serve), which searches cost more than a customer and brought none, and which ones deserve more budget. It
-  makes a block list to paste into Google Ads or import with Google Ads Editor, and a WhatsApp summary.
-  English, Tanglish and Tamil are built in. No key, no Google login; the file never leaves the browser.
+  makes a block list to paste into Google Ads or import with Google Ads Editor, and a short summary to share.
+  No key, no Google login; the file never leaves the browser.
 - **Maps check**: looks the business up on Google Maps (Places API) and scores rating, reviews,
   phone, hours, photos, website and open/closed status, with the fix for each gap. Every SEO scan
   also has a **Local & Maps** category for the website side (tap-to-call, WhatsApp, map link,
-  LocalBusiness schema, address with PIN code, opening hours).
-- **Client report**: a one-page English + Tamil report for the business owner (website score,
+  LocalBusiness schema, address with postcode, opening hours).
+- **Client report**: a one-page report for the business owner (English; Tamil as an option) (website score,
   Maps score, top problems in plain words, what is working, your contact details). Save as PDF and
   send on WhatsApp.
 - **Clients**: leads and paying clients with package, monthly fee and score history, stored on the
   server (needs `ACCESS_KEY`). Scans and Maps checks run from a client are saved to it.
 - **Exports**: Google Ads Editor CSV, keyword sheet, Meta bulk-import CSV and audience sheet.
   Everything is **paused** so nothing spends until the owner switches it on.
-- **Explanations in English, Tanglish or Tamil**; ad copy in English, Tamil, Tanglish or both.
+- **English everywhere by default**, for users in any country. Tamil and Tanglish are optional in the language menu.
+  Currency and budget are pre-filled from the browser's region. Cost estimates use US averages, or Indian ranges for INR/LKR or India.
 - Saved audits and plans stay in the browser (no database needed in Phase 1).
 
 ## Works without any API key
@@ -110,7 +111,7 @@ File Manager as a backup.
 cd sem
 php -S localhost:8099 tests/dev-router.php   # open http://localhost:8099
 php tests/run.php                            # offline tests
-node --test tests/leak.test.js               # Panam Leak Finder tests
+node --test tests/leak.test.js               # Ad Leak Finder tests
 ```
 
 `vendor/` (the official Anthropic PHP SDK and Guzzle, used only in AI mode) is committed because
@@ -133,7 +134,7 @@ shared hosting has no Composer. To update it: `composer update --no-dev`, then r
 | `lib/schemas/` | JSON schemas for SEO fixes, brief, Google plan, Meta plan, strategy, rewrites |
 | `lib/Local.php` | Local & Maps website checks, and the Google Maps (Places API) lookup and scoring |
 | `lib/Clients.php` | Client list stored on the server (locked file writes, needs `ACCESS_KEY`) |
-| `leak.js` | Panam Leak Finder: report reader, waste rules, block list and screen (browser only) |
+| `leak.js` | Ad Leak Finder: report reader, waste rules, block list and screen (browser only) |
 | `local.js` | Maps, Clients and client-report screens |
 | `lib/Limits.php` | Platform character limits, enforced after the copy is written |
 | `lib/Export.php` | Google Ads Editor and Meta bulk CSVs |

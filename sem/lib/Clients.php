@@ -80,13 +80,14 @@ final class Clients
         $stage = in_array($stage, self::STAGES, true) ? $stage : 'lead';
         $package = (string) ($in['package'] ?? '');
         $package = in_array($package, self::PACKAGES, true) ? $package : '';
+        $currency = preg_match('/^[A-Z]{3}$/', (string) ($in['currency'] ?? '')) ? $in['currency'] : 'INR'; // clients saved before currencies existed are in rupees
         $fee = max(0, min(10_000_000, (int) ($in['fee'] ?? 0)));
         $id = preg_replace('/[^a-z0-9]/', '', (string) ($in['id'] ?? ''));
         $now = gmdate('c');
         $saved = null;
-        self::update(function (array $list) use ($id, $name, $website, $stage, $package, $fee, $s, $now, &$saved) {
+        self::update(function (array $list) use ($id, $name, $website, $stage, $package, $fee, $currency, $s, $now, &$saved) {
             $fields = ['name' => $name, 'contact' => $s('contact', 120), 'phone' => $s('phone', 40), 'town' => $s('town', 80),
-                'website' => $website, 'mapsQuery' => $s('mapsQuery', 160), 'stage' => $stage, 'package' => $package, 'fee' => $fee,
+                'website' => $website, 'mapsQuery' => $s('mapsQuery', 160), 'stage' => $stage, 'package' => $package, 'fee' => $fee, 'currency' => $currency,
                 'notes' => $s('notes', 2000), 'updatedAt' => $now];
             foreach ($list as &$c) {
                 if ($id !== '' && $c['id'] === $id) {

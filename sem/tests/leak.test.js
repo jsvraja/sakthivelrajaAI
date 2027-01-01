@@ -9,16 +9,16 @@ test("numbers: Indian, US, European, currency signs and blanks", () => {
   for (const [a, b] of [["₹1,23,456.50", 123456.5], ["1,234", 1234], ["1.234,56", 1234.56], ["12,5", 12.5], ["--", 0], ["", 0], ["0.00", 0]]) ok.equal(Leak.num(a), b, a);
 });
 test("sample report: every rupee is in one bucket only", () => {
-  const r = Leak.analyse(Leak.parse(Leak.SAMPLE), { cities: "Chennai" });
+  const r = Leak.analyse(Leak.parse(Leak.SAMPLE), { cities: "Austin" });
   ok.equal(r.period, "December 1, 2026 - December 31, 2026");
-  ok.equal(r.total, 12890);
+  ok.equal(Math.round(r.total * 100), 125840);
   ok.equal(r.conv, 19);
-  ok.equal(r.hidden, 1180);
+  ok.equal(r.hidden, 118);
   const names = [...r.block, ...r.check].map((t) => t.term);
   ok.equal(new Set(names).size, names.length);
-  ok.equal(r.blockCost, 1012 + 638 + 836 + 513 + 1040 + 378 + 306 + 437 + 552 + 171);
-  ok.equal(r.checkCost, 825 + 943);
-  ok.ok(!names.includes("baking classes free delivery kit"), "free delivery is a buyer");
+  ok.equal(Math.round(r.blockCost * 100), 55770);
+  ok.equal(Math.round(r.checkCost * 100), 17680);
+  ok.ok(!names.includes("baking classes free parking"), "free parking is a buyer");
 });
 test("UTF-16 tab file (Google's Excel .csv) and totals rows", () => {
   const t = "Search terms report\nDec 1, 2026 - Dec 31, 2026\nSearch term\tCost\tConversions\nbaker jobs\t1,200.50\t0\nTotal: Account\t9,999\t4\n";
@@ -43,6 +43,13 @@ test("places are judged only when the owner says where they serve", () => {
   const b = "plumber madurai,None,C,,INR,9,500,0\nplumber nellai,None,C,,INR,9,300,0\n";
   ok.equal(run(b).blockCost, 0);
   ok.equal(run(b, { cities: "Tirunelveli" }).blockCost, 500);
+});
+test("a state, country or small town never makes nearby cities look wrong", () => {
+  const b = "plumber san diego,None,C,,USD,9,50,0\nplumber dallas,None,C,,USD,9,30,0\n";
+  const r = run(b, { cities: "San Diego, California" });
+  ok.equal(r.blockCost, 0);
+  ok.deepEqual(r.unknown, ["california"]);
+  ok.equal(run(b, { cities: "San Diego" }).blockCost, 30);
 });
 test("no conversions recorded: searches are not called waste for having none", () => {
   const r = run("plumber,None,C,,INR,90,5000,0\nplumber jobs,None,C,,INR,9,500,0\n");
