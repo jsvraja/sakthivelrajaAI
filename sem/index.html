@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
   <script src="local.js" defer></script>
+  <script src="leak.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -22,6 +23,7 @@
       <nav class="tabs" role="tablist">
         <button role="tab" class="tab active" data-view="seo" aria-selected="true">🩺 SEO Doctor</button>
         <button role="tab" class="tab" data-view="sem" aria-selected="false">🚀 Ad Studio</button>
+        <button role="tab" class="tab" data-view="leak" aria-selected="false">💸 Leak Finder</button>
         <button role="tab" class="tab" data-view="maps" aria-selected="false">📍 Maps</button>
         <button role="tab" class="tab" data-view="clients" aria-selected="false">👥 Clients</button>
         <button role="tab" class="tab" data-view="saved" aria-selected="false">📁 Saved</button>
@@ -201,6 +203,29 @@
 
       <div id="brief-step" class="card step hidden" data-step="2"></div>
       <div id="plan" class="hidden"></div>
+    </section>
+
+    <!-- ───────────── PANAM LEAK FINDER (texts come from leak.js in three languages) ───────────── -->
+    <section id="view-leak" class="view">
+      <div class="hero">
+        <p class="kicker">Panam Leak Finder</p>
+        <h1 data-i="h1"></h1>
+        <p class="sub" data-i="sub"></p>
+      </div>
+      <div class="card">
+        <h3 data-i="s1"></h3>
+        <ol class="steps small" id="leak-steps"></ol>
+        <div class="row gap"><input type="file" id="leak-file" accept=".csv,.tsv,.txt,text/csv" aria-label="Search terms report (CSV)" /><button class="btn btn-line btn-sm" id="leak-sample" type="button" data-i="sample"></button></div>
+        <p class="small muted" id="leak-file-note" style="margin-top:8px"></p>
+        <h3 style="margin-top:20px" data-i="s2"></h3>
+        <div class="form-grid">
+          <label><span data-i="brand"></span><input type="text" id="leak-brand" placeholder="Anbu Bakes, baking class" /></label>
+          <label><span data-i="cities"></span><input type="text" id="leak-cities" placeholder="Chennai, Kanchipuram" /></label>
+          <fieldset class="span2"><legend data-i="sells"></legend><div id="leak-sells"></div></fieldset>
+        </div>
+        <button class="btn btn-solid" id="leak-go" type="button" data-i="go"></button>
+      </div>
+      <div id="leak-out" aria-live="polite"></div>
     </section>
 
     <!-- ───────────── MAPS CHECK ───────────── -->

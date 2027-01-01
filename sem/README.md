@@ -31,6 +31,11 @@ same DirectAdmin hosting as the main site at `https://sakthivelraja.com/sem/` an
   ad group with live character counters, sitelinks, callouts, snippets, negatives),
   Performance Max assets, Meta audiences and feed-style ad previews, a budget forecast with a
   what-if slider, a landing-page message-match review, tracking setup and a launch checklist.
+- **Panam Leak Finder**: drop in a Google Ads **Search terms** report (.csv) and see how much money went to
+  people who were never going to buy (job seekers, free / how-to / second-hand searches, towns you don't
+  serve), which searches cost more than a customer and brought none, and which ones deserve more budget. It
+  makes a block list to paste into Google Ads or import with Google Ads Editor, and a WhatsApp summary.
+  English, Tanglish and Tamil are built in. No key, no Google login; the file never leaves the browser.
 - **Maps check**: looks the business up on Google Maps (Places API) and scores rating, reviews,
   phone, hours, photos, website and open/closed status, with the fix for each gap. Every SEO scan
   also has a **Local & Maps** category for the website side (tap-to-call, WhatsApp, map link,
@@ -105,6 +110,7 @@ File Manager as a backup.
 cd sem
 php -S localhost:8099 tests/dev-router.php   # open http://localhost:8099
 php tests/run.php                            # offline tests
+node --test tests/leak.test.js               # Panam Leak Finder tests
 ```
 
 `vendor/` (the official Anthropic PHP SDK and Guzzle, used only in AI mode) is committed because
@@ -127,6 +133,7 @@ shared hosting has no Composer. To update it: `composer update --no-dev`, then r
 | `lib/schemas/` | JSON schemas for SEO fixes, brief, Google plan, Meta plan, strategy, rewrites |
 | `lib/Local.php` | Local & Maps website checks, and the Google Maps (Places API) lookup and scoring |
 | `lib/Clients.php` | Client list stored on the server (locked file writes, needs `ACCESS_KEY`) |
+| `leak.js` | Panam Leak Finder: report reader, waste rules, block list and screen (browser only) |
 | `local.js` | Maps, Clients and client-report screens |
 | `lib/Limits.php` | Platform character limits, enforced after the copy is written |
 | `lib/Export.php` | Google Ads Editor and Meta bulk CSVs |
@@ -144,6 +151,8 @@ paused, `MAX_DAILY_BUDGET` cap. See `integrations/README.md`.
 
 ## Known limits
 
+- Leak Finder reads what Google puts in the report. Google leaves out rarely searched terms, and without
+  conversion tracking only the clearly-not-a-buyer searches can be judged. Google Ads must be set to English.
 - CPC, conversion-rate and forecast numbers are estimates, not live auction data, until the
   Google Ads API (Keyword Planner) is connected in Phase 2.
 - Pages rendered only by JavaScript are audited on their server HTML (like a first Googlebot pass).

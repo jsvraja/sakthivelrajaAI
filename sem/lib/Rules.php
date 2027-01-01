@@ -10,20 +10,32 @@ final class Rules
         ['re' => 'clinic|hospital|doctor|dental|health|physio|ayurved|skin|hair', 'name' => 'Healthcare', 'interests' => ['Health and wellness', 'Physical fitness', 'Medicine'], 'cpc' => [15, 60], 'cr' => [3, 8]],
         ['re' => 'school|course|class|training|academy|tuition|coaching|learn|institute', 'name' => 'Education & training', 'interests' => ['Education', 'Online learning', 'Higher education'], 'cpc' => [10, 40], 'cr' => [3, 9]],
         ['re' => 'real estate|property|plots?|villa|apartment|flat|builder|construction', 'name' => 'Real estate', 'interests' => ['Real estate', 'Property', 'Home improvement'], 'cpc' => [20, 80], 'cr' => [1, 4]],
-        ['re' => 'software|saas|app|platform|crm|erp|cloud|ai\b|automation|developer', 'name' => 'Software & technology', 'interests' => ['Technology', 'Software', 'Small business', 'Entrepreneurship'], 'cpc' => [25, 120], 'cr' => [2, 6]],
+        ['re' => 'software|saas|apps?\b|platform|crm|erp\b|cloud|ai\b|automation|developer', 'name' => 'Software & technology', 'interests' => ['Technology', 'Software', 'Small business', 'Entrepreneurship'], 'cpc' => [25, 120], 'cr' => [2, 6]],
         ['re' => 'shop|store|buy|cart|fashion|saree|jewell?ery|clothing|product|price', 'name' => 'E-commerce & retail', 'interests' => ['Online shopping', 'Shopping', 'Fashion'], 'cpc' => [5, 25], 'cr' => [1.5, 4]],
-        ['re' => 'travel|tour|holiday|hotel|resort|trip|package', 'name' => 'Travel & hospitality', 'interests' => ['Travel', 'Vacations', 'Hotels'], 'cpc' => [10, 45], 'cr' => [1.5, 5]],
-        ['re' => 'insurance|loan|finance|bank|tax|account|invest|mutual fund', 'name' => 'Finance & insurance', 'interests' => ['Personal finance', 'Investment', 'Insurance'], 'cpc' => [30, 150], 'cr' => [2, 6]],
-        ['re' => 'salon|spa|beauty|makeup|bridal|wedding|photograph|event', 'name' => 'Beauty & events', 'interests' => ['Beauty', 'Weddings', 'Photography'], 'cpc' => [8, 30], 'cr' => [3, 8]],
-        ['re' => 'farm|agri|seed|fertili[sz]er|organic|tractor|crop', 'name' => 'Agriculture', 'interests' => ['Agriculture', 'Organic farming', 'Gardening'], 'cpc' => [4, 18], 'cr' => [2, 6]],
+        ['re' => 'travel|tours?\b|holiday|hotel|resort|trips?\b', 'name' => 'Travel & hospitality', 'interests' => ['Travel', 'Vacations', 'Hotels'], 'cpc' => [10, 45], 'cr' => [1.5, 5]],
+        ['re' => 'insurance|loans?\b|finance|bank|tax\b|accounting|invest|mutual fund', 'name' => 'Finance & insurance', 'interests' => ['Personal finance', 'Investment', 'Insurance'], 'cpc' => [30, 150], 'cr' => [2, 6]],
+        ['re' => 'salon|spa\b|beauty|makeup|bridal|wedding|photograph|event', 'name' => 'Beauty & events', 'interests' => ['Beauty', 'Weddings', 'Photography'], 'cpc' => [8, 30], 'cr' => [3, 8]],
+        ['re' => 'farm|agri|seeds?\b|fertili[sz]er|organic|tractor|crop', 'name' => 'Agriculture', 'interests' => ['Agriculture', 'Organic farming', 'Gardening'], 'cpc' => [4, 18], 'cr' => [2, 6]],
+        ['re' => 'movie|films?\b|cinema|ott\b|web series|streaming|trailer|songs?\b|lyrics|news\b|magazine|podcast|epaper', 'name' => self::MEDIA, 'interests' => ['Movies', 'Entertainment', 'Online streaming'], 'cpc' => [2, 12], 'cr' => [5, 15]],
     ];
-    const DEFAULT_CAT = ['name' => 'Local services', 'interests' => ['Small business', 'Shopping', 'Family'], 'cpc' => [10, 40], 'cr' => [2, 6]];
+    const MEDIA = 'Media & entertainment';
+    // What kind of thing is sold decides which search words make sense ("near me" is wrong for a website people only read).
+    const KIND = [self::MEDIA => 'media', 'Software & technology' => 'software', 'E-commerce & retail' => 'product', 'Agriculture' => 'product', 'Education & training' => 'course'];
+    const DEFAULT_CAT = ['re' => 'services?\b|repairs?\b|works?\b|rental', 'name' => 'Local services', 'interests' => ['Small business', 'Shopping', 'Family'], 'cpc' => [10, 40], 'cr' => [2, 6]];
     const PER_INR = ['INR' => 1, 'USD' => 1 / 85, 'AED' => 1 / 23, 'GBP' => 1 / 108, 'EUR' => 1 / 92, 'SGD' => 1 / 64, 'MYR' => 1 / 19, 'LKR' => 3.5];
     const JUNK = '/\b(trademarks?|copyright|rights|reserved|privacy|cookies?|policy|terms|login|sign in|menu|footer|subscribe|newsletter|sitemap|powered|foundation|partners?|supported|proudly|skip|toggle|click|read more)\b/i';
-    const GENERIC_HEADLINES = ['Call Us Today', 'Get a Free Quote', 'Enquire Now', 'Book Online Today', 'Trusted Local Experts', 'Fast & Friendly Service', 'Quality You Can Trust', 'Talk to Our Team', 'Affordable Pricing', 'Visit Our Website', 'Get Started Today', 'Message Us on WhatsApp', 'Serving Customers Daily', 'Honest, Clear Pricing'];
-    const GOAL_CTA = ['leads' => 'Get a Free Quote', 'sales' => 'Shop Now', 'calls' => 'Call Us Today', 'store_visits' => 'Visit Us Today', 'app_installs' => 'Download the App', 'awareness' => 'Learn More', 'traffic' => 'Learn More'];
+    // Filler lines are invitations only. Nothing here is a claim the business would have to prove.
+    const FILLERS = [
+        'service' => ['Enquire Online Today', 'Talk to Our Team', 'See What We Offer', 'Ask Us Your Questions', 'Check Availability', 'Tell Us What You Need', 'View Our Services', 'Learn More Online', 'Plan Ahead With Us', 'See Details on Our Website', 'Get in Touch Today', 'Find Out More'],
+        'course' => ['Enquire Online Today', 'See the Course Details', 'Ask About the Next Batch', 'Talk to Our Team', 'Check What You Will Learn', 'View Our Courses', 'Ask Us Your Questions', 'Plan Your Learning', 'Learn More Online', 'Get in Touch Today', 'Find the Right Course', 'Find Out More'],
+        'product' => ['See the Full Range', 'Browse Our Products', 'Shop on Our Website', 'Compare Your Options', 'Find the Right One', 'View Product Details', 'See What Is New', 'Ask Us Before You Buy', 'Explore the Collection', 'Check It Out Online', 'Pick Your Favourite', 'Find Out More'],
+        'software' => ['See How It Works', 'Explore the Features', 'View the Details', 'Find Out If It Fits You', 'Ask Us Your Questions', 'Talk to Our Team', 'Learn More Online', 'Compare Your Options', 'See What It Can Do', 'Visit Our Website', 'Get in Touch Today', 'Find Out More'],
+        'media' => ['Explore Now', 'Browse the Full List', 'See What Is New', 'Read More Online', 'Find Your Next Pick', 'Open It on Your Phone', 'Search the Site', 'Start Here', 'Visit Our Website', 'Take a Look Today', 'See the Latest', 'Find Out More'],
+    ];
+    const FLUFF = '/^(best|top|leading|trusted|honest|real|quality|premium|affordable|cheap|welcome|home|official|website|online|hands-on|beginners?|latest|worth|watching|watch|tonight|today|now|new|dates?|week|weeks|weekend|month|year|day|days|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|included|available|popular|great|good|easy|simple|india|tamil nadu|\d.*)$/iu';
+    const GOAL_CTA = ['leads' => 'Enquire Now', 'sales' => 'Shop Now', 'calls' => 'Call Us Today', 'store_visits' => 'Visit Us Today', 'app_installs' => 'Download the App', 'awareness' => 'Learn More', 'traffic' => 'Learn More'];
     const META_OBJ = ['leads' => 'OUTCOME_LEADS', 'sales' => 'OUTCOME_SALES', 'calls' => 'OUTCOME_LEADS', 'store_visits' => 'OUTCOME_AWARENESS', 'app_installs' => 'OUTCOME_APP_PROMOTION', 'awareness' => 'OUTCOME_AWARENESS', 'traffic' => 'OUTCOME_TRAFFIC'];
-    const META_CTA = ['leads' => 'GET_QUOTE', 'sales' => 'SHOP_NOW', 'calls' => 'CALL_NOW', 'store_visits' => 'LEARN_MORE', 'app_installs' => 'DOWNLOAD', 'awareness' => 'LEARN_MORE', 'traffic' => 'LEARN_MORE'];
+    const META_CTA = ['leads' => 'CONTACT_US', 'sales' => 'SHOP_NOW', 'calls' => 'CALL_NOW', 'store_visits' => 'LEARN_MORE', 'app_installs' => 'DOWNLOAD', 'awareness' => 'LEARN_MORE', 'traffic' => 'LEARN_MORE'];
 
     /* ───────── helpers ───────── */
     private static function fit(array $list, int $limit): array
@@ -34,7 +46,20 @@ final class Rules
     {
         return array_slice(Text::uniq(array_merge($list, $fillers)), 0, $n);
     }
-    private static function T(string $s): string { return Text::title($s); }
+    private static function T(string $s): string
+    {
+        return preg_replace_callback('/\b(ai|ott|seo|crm|erp|ac|ro|led|tv|cctv|it|gst|neet|jee|tnpsc|upsc|ias|uk|usa|uae|mba)\b/i', fn($m) => mb_strtoupper($m[0]), Text::title($s));
+    }
+    /** Shortens ad text at a comma or full stop, so an ad never ends in the middle of a sentence. */
+    private static function trimLine(string $s, int $n): string
+    {
+        $s = trim(preg_replace('/\s+/u', ' ', $s), " …");
+        if (mb_strlen($s) <= $n) return $s;
+        $cut = mb_substr($s, 0, $n);
+        $at = max(array_map(fn($c) => (int) mb_strrpos($cut, $c), ['. ', '? ', '! ', ', ', '; ']));
+        if ($at < $n * 0.4) $at = (int) mb_strrpos($cut, ' ');
+        return preg_replace('/(?:[\s,;:–-]+(?:in|and|a|an|the|of|for|to|with|from|or|by|on|at|your|our))*[\s,;:–-]*$/iu', '', mb_substr($cut, 0, $at + 1));
+    }
     private static function clip(?string $s, int $n): string { return Text::clip($s, $n); }
 
     public static function category(string $text): array
@@ -42,7 +67,7 @@ final class Rules
         $best = self::DEFAULT_CAT;
         $bestN = 0;
         foreach (self::CATEGORIES as $c) {
-            $n = preg_match_all('/' . $c['re'] . '/i', $text);
+            $n = preg_match_all('/\b(?:' . $c['re'] . ')/i', $text);
             if ($n > $bestN) [$best, $bestN] = [$c, $n];
         }
         return $best;
@@ -51,6 +76,10 @@ final class Rules
     {
         foreach (self::CATEGORIES as $c) if ($c['name'] === $name) return $c;
         return self::DEFAULT_CAT;
+    }
+    private static function kind(array $b): string
+    {
+        return self::KIND[$b['category']] ?? 'service';
     }
     private static function cities(string $text): array
     {
@@ -65,24 +94,44 @@ final class Rules
         $h = preg_replace('/^www\./', '', (string) parse_url($snap['url'] ?? '', PHP_URL_HOST));
         return $h ? self::T(str_replace(['-', '_'], ' ', explode('.', $h)[0])) : 'Our business';
     }
+    /** Selling points, only as the business itself states them (its page or the owner's notes). */
     private static function uspsFrom(string $text): array
     {
-        $s = preg_split('/(?<=[.!?])\s+|\s{2,}|\s[•|·]\s/u', $text);
-        $s = array_filter(array_map('trim', $s), fn($x) => mb_strlen($x) > 8 && mb_strlen($x) < 90);
-        $hits = array_filter($s, fn($x) => preg_match('/\b(free|\d+\s?%|\d+\+?\s?(years?|yrs|customers|clients|students|projects)|certified|guarantee|warranty|award|trusted|same[- ]day|24\s?[x\/]\s?7|delivery|eco|organic|handmade|expert|licensed|no hidden|affordable|lowest|fast)\b/i', $x));
+        $s = preg_split('/(?<=[.!?])\s+|\s{2,}|\s[•|·]\s|[\r\n]+/u', $text);
+        $s = array_filter(array_map('trim', $s), fn($x) => mb_strlen($x) > 8 && mb_strlen($x) <= 60 && !str_ends_with($x, '?'));
+        $hits = array_filter($s, fn($x) => !preg_match("/\b(avoid|don'?t|do not|never|only|mention)\b/i", $x) && preg_match('/\b(free (?:[\w-]+ ){0,2}(?:delivery|shipping|trial|consultation|samples?|demo|call|estimate|pickup|installation|parking)|\d+\s?%\s?off|\d+\+?\s?(years?|yrs)[\' ]*(of|experience|in business|warranty)|\d[\d,]*\+?\s?(customers|clients|students|projects)|certified|certificate|guarantee|warranty|award|same[- ]day|24\s?[x\/]\s?7|home delivery|eco|organic|handmade|licensed|no hidden|lifetime)\b/i', $x));
         return array_slice(Text::uniq(array_map(fn($x) => rtrim($x, '.!'), $hits)), 0, 6);
     }
-    private static function seedKeywords(array $snap): array
+
+    /**
+     * Seed keywords: whole phrases from the title, main heading, description and short headings.
+     * Text is split at punctuation and small words, so a phrase never joins two unrelated sentences.
+     */
+    private static function seedKeywords(array $snap, array $cat): array
     {
-        $brandWords = array_flip(explode(' ', mb_strtolower(self::brandFrom($snap))));
-        $clean = fn($list) => array_values(array_filter($list, fn($p) => !preg_match(self::JUNK, $p) && mb_strlen($p) > 3 && array_filter(explode(' ', $p), fn($w) => !isset($brandWords[$w]))));
-        $strong = implode('. ', array_merge([$snap['title'] ?? ''], $snap['h1'] ?? [], array_slice($snap['headings'] ?? [], 0, 12)));
-        $t = Text::topTerms("$strong. $strong. " . ($snap['description'] ?? ''), 20);
-        $phr = array_column(array_filter($t['phrases'], fn($x) => $x['count'] >= 2 && str_contains(mb_strtolower($strong), $x['term'])), 'term');
-        $body = Text::topTerms(mb_substr($snap['text'] ?? '', 0, 4000), 20);
-        $strongWords = array_flip(array_column($t['single'], 'term'));
-        $bodyPhr = array_column(array_filter($body['phrases'], fn($x) => $x['count'] >= 3 && array_filter(explode(' ', $x['term']), fn($w) => isset($strongWords[$w]))), 'term');
-        return array_slice(Text::uniq(array_merge($clean($phr), $clean($bodyPhr), $clean(array_column($t['single'], 'term')))), 0, 12);
+        $brand = mb_strtolower(self::brandFrom($snap));
+        $brandWords = array_flip(Text::words($brand));
+        $cities = array_map('mb_strtolower', self::CITIES);
+        $score = [];
+        $sources = [[4, [$snap['title'] ?? '']], [3, $snap['h1'] ?? []], [2, [$snap['description'] ?? '']], [1, array_filter($snap['headings'] ?? [], fn($h) => count(Text::words($h)) <= 6)]];
+        $body = mb_strtolower($snap['text'] ?? '');
+        foreach ($sources as [$w, $texts]) foreach ($texts as $t) foreach (Text::chunks((string) $t, $cities) as $ws) {
+            while ($ws && preg_match(self::FLUFF, $ws[0])) array_shift($ws);
+            while ($ws && preg_match(self::FLUFF, end($ws))) array_pop($ws);
+            if (count($ws) > 4) $ws = array_slice($ws, 0, 4);
+            $p = implode(' ', $ws);
+            if (!$ws || mb_strlen($p) < 4 || preg_match(self::JUNK, $p) || !array_diff_key(array_flip($ws), $brandWords)) continue;
+            $fits = (bool) preg_match('/\b(?:' . $cat['re'] . ')/i', $p);
+            if (!$fits && (count($ws) < 2 || $w === 1)) continue; // a loose word, or a heading that isn't about what is sold
+            $score[$p] = max($score[$p] ?? 0, $w + ($fits ? 4 : 0) + (count($ws) > 1 ? 1 : -2)) + min(2, substr_count($body, $p) * 0.5);
+        }
+        arsort($score);
+        $keys = array_map('strval', array_keys($score));
+        $multi = array_values(array_filter($keys, fn($p) => str_contains($p, ' ')));
+        if (count($multi) >= 2) $keys = $multi; // one loose word is too broad to bid on
+        // Prefer phrases about the category; use the others only when the page gives nothing better.
+        $good = array_values(array_filter($keys, fn($p) => preg_match('/\b(?:' . $cat['re'] . ')/i', $p)));
+        return array_slice(count($good) >= 2 ? $good : $keys, 0, 10);
     }
     private static function realUsps(array $b): array
     {
@@ -101,8 +150,8 @@ final class Rules
         $rank = ['high' => 0, 'medium' => 1, 'low' => 2];
         usort($issues, fn($a, $b) => [($a['status'] === 'fail' ? 0 : 1), $rank[$a['impact']]] <=> [($b['status'] === 'fail' ? 0 : 1), $rank[$b['impact']]]);
         $K = self::T($kw);
-        $h1short = !empty($p['h1'][0]) && mb_strlen($p['h1'][0]) < 40 ? $p['h1'][0] : 'Trusted Experts';
-        $titles = array_slice(self::fit(["$K$in | $brand", "$K: $h1short | $brand", "Best $K$in – $brand", "$brand | $K", "$K | $brand"], 60), 0, 3);
+        $h1short = !empty($p['h1'][0]) && mb_strlen($p['h1'][0]) < 40 ? $p['h1'][0] : 'What We Offer';
+        $titles = array_slice(self::fit(["$K$in | $brand", "$K: $h1short | $brand", "$K$in – $brand", "$brand | $K", "$K | $brand"], 60), 0, 3);
         $descBase = $p['description'] ?: ($p['og']['description'] ?? '') ?: mb_substr($p['textSample'], 0, 200);
         $descs = self::fit([
             self::clip("$K$in from $brand. " . self::clip($descBase, 90) . ' Contact us today.', 158),
@@ -171,53 +220,67 @@ final class Rules
     public static function brief(array $snap, string $notes = '', string $country = 'India'): array
     {
         $all = implode(' ', array_merge([$snap['title'] ?? '', $snap['description'] ?? ''], $snap['h1'] ?? [], $snap['headings'] ?? [], [$snap['text'] ?? '', $notes]));
-        $cat = self::category($all);
-        $locs = array_slice(Text::uniq(array_merge(self::cities($notes), self::cities($all))), 0, 4);
-        $goal = preg_match('/add to cart|buy now|shop now|checkout|cart/i', $all) ? 'sales' : (($snap['forms'] ?? 0) > 0 ? 'leads' : (!empty($snap['phone']) || !empty($snap['whatsapp']) ? 'calls' : 'leads'));
+        // The title, description and main heading say what is sold; the rest of the page only breaks a tie.
+        $strong = implode(' ', array_merge([$snap['title'] ?? '', $snap['description'] ?? ''], $snap['h1'] ?? []));
+        $cat = self::category($strong);
+        if ($cat === self::DEFAULT_CAT && self::category($all) !== self::DEFAULT_CAT && preg_match_all('/\b(?:' . self::category($all)['re'] . ')/i', $all) >= 5) $cat = self::category($all);
+        $media = $cat['name'] === self::MEDIA;
+        // The owner's own target comes first. Otherwise only cities the page says it is in, not every city it mentions.
+        $locs = Text::uniq(array_merge(self::cities($country), self::cities($notes)));
+        if (!$locs && !$media) {
+            $locs = self::cities(implode(' ', array_merge([$snap['title'] ?? '', $snap['description'] ?? ''], $snap['h1'] ?? [])));
+            if (!$locs) $locs = array_values(array_filter(self::cities($snap['text'] ?? ''), fn($c) => preg_match('/\b' . $c . '\b[\s,\-–]*(tamil nadu[\s,\-–]*)?\d{3}\s?\d{3}\b/iu', $snap['text'])));
+        }
+        $locs = array_slice($locs, 0, 4);
+        $goal = $media ? 'traffic' : (preg_match('/add to cart|buy now|shop now|checkout|cart/i', $all) ? 'sales' : (($snap['forms'] ?? 0) > 0 ? 'leads' : (!empty($snap['phone']) || !empty($snap['whatsapp']) ? 'calls' : 'leads')));
         preg_match_all('/(₹|\brs\.?|\binr|\$|\baed|£|€)\s?\d[\d,]*(\.\d+)?(\s?(\/-|per \w+|onwards))?/iu', $all, $pm);
-        $usps = self::uspsFrom($snap['text'] ?? '');
+        $usps = array_slice(Text::uniq(array_merge(self::uspsFrom($notes), $media ? [] : self::uspsFrom($snap['text'] ?? ''))), 0, 6);
+        if (preg_match("/\b(avoid|don'?t|do not|no|without)\b[^.]*\bprices?\b/i", $notes)) $pm[0] = [];
         return [
             'businessName' => self::brandFrom($snap),
             'offering' => self::clip($snap['description'] ?: ($snap['h1'][0] ?? $snap['title'] ?? ''), 160),
             'category' => $cat['name'],
-            'usps' => $usps ?: ['Add your top selling point', 'Add what makes you different'],
-            'targetAudience' => 'People in ' . ($locs ? implode(', ', $locs) : $country) . ' looking for ' . mb_strtolower($cat['name']),
+            'usps' => $usps,
+            'targetAudience' => 'People in ' . ($locs ? implode(', ', $locs) : $country) . ' looking for ' . (self::seedKeywords($snap, $cat)[0] ?? mb_strtolower($cat['name'])),
             'locations' => $locs ?: [$country],
             'tone' => 'Friendly and trustworthy',
             'primaryGoal' => $goal,
             'competitors' => [],
             'priceSignals' => implode(', ', array_slice(Text::uniq($pm[0]), 0, 3)),
-            'seedKeywords' => self::seedKeywords($snap),
+            'seedKeywords' => self::seedKeywords($snap, $cat),
         ];
     }
 
     /* ═════════ Google Search plan ═════════ */
-    public static function google(array $b, array $s): array
+    public static function google(array $b, array $s, ?array $snap = null): array
     {
         $city = '';
         foreach ($b['locations'] as $l) if (in_array(self::T($l), self::CITIES)) { $city = self::T($l); break; }
-        $seeds = array_slice(Text::uniq($b['seedKeywords']), 0, 4) ?: [$b['category']];
+        $kind = self::kind($b);
+        $seeds = array_slice(Text::uniq($b['seedKeywords']), 0, 4) ?: [mb_strtolower($b['category'])];
+        $priceOk = trim((string) ($b['priceSignals'] ?? '')) !== '';
         $cta = self::GOAL_CTA[$b['primaryGoal']] ?? 'Learn More';
         $usps = self::realUsps($b);
         $groups = [];
         foreach ($seeds as $seed) {
             $kw = mb_strtolower($seed);
             $T = self::T($kw);
-            $keywords = array_map(fn($k) => $k + ['estCpcBand' => $k['priority'] === 'high' ? 'medium' : 'low'], [
-                ['text' => $kw, 'match' => 'phrase', 'intent' => 'commercial', 'priority' => 'high'],
-                ['text' => $city ? "$kw in " . mb_strtolower($city) : "$kw services", 'match' => 'exact', 'intent' => $city ? 'local' : 'commercial', 'priority' => 'high'],
-                ['text' => "$kw near me", 'match' => 'phrase', 'intent' => 'local', 'priority' => 'medium'],
-                ['text' => "best $kw", 'match' => 'phrase', 'intent' => 'commercial', 'priority' => 'medium'],
-                ['text' => "$kw price", 'match' => 'phrase', 'intent' => 'transactional', 'priority' => 'medium'],
-                ['text' => "$kw online", 'match' => 'broad', 'intent' => 'transactional', 'priority' => 'low'],
-            ]);
-            $headlines = self::pad(self::fit(array_merge([$T, $city ? "$T in $city" : '', "Best $T", "$T Near You", $b['businessName'], "$T Experts", $cta], array_map([self::class, 'T'], $usps), ["$T at Great Prices", "Top Rated $T", $city ? "Serving $city" : '']), Limits::HEADLINE), self::fit(self::GENERIC_HEADLINES, Limits::HEADLINE), 15);
+            $add = [['text' => $kw, 'match' => 'phrase', 'intent' => 'commercial', 'priority' => 'high'], ['text' => $kw, 'match' => 'exact', 'intent' => 'commercial', 'priority' => 'high']];
+            if ($city && $kind !== 'media') {
+                $add[] = ['text' => "$kw in " . mb_strtolower($city), 'match' => 'phrase', 'intent' => 'local', 'priority' => 'high'];
+                if ($kind !== 'software') $add[] = ['text' => "$kw near me", 'match' => 'phrase', 'intent' => 'local', 'priority' => 'medium'];
+            }
+            if ($kind === 'media') $add[] = ['text' => str_starts_with($kw, 'latest ') ? "$kw list" : "latest $kw", 'match' => 'phrase', 'intent' => 'informational', 'priority' => 'medium'];
+            elseif ($priceOk || $kind !== 'service') $add[] = ['text' => $kw . ($kind === 'course' ? ' fees' : ' price'), 'match' => 'phrase', 'intent' => 'transactional', 'priority' => 'medium'];
+            if ($kind === 'product') $add[] = ['text' => "buy $kw online", 'match' => 'phrase', 'intent' => 'transactional', 'priority' => 'medium'];
+            $keywords = array_map(fn($k) => $k + ['estCpcBand' => $k['priority'] === 'high' ? 'medium' : 'low'], $add);
+            // Only facts from the brief, plus invitations to act. No "Best", "Top Rated" or "Trusted" without proof.
+            $headlines = self::pad(self::fit(array_merge([$T, $city && $kind !== 'media' ? "$T in $city" : '', $b['businessName'], $cta, $priceOk ? 'See Prices on Our Website' : '', "$T Online", "Explore $T"], array_map([self::class, 'T'], $usps), ["$T: Learn More", "{$b['businessName']} Online"]), Limits::HEADLINE), self::fit(self::FILLERS[$kind], Limits::HEADLINE), 15);
             $descriptions = self::pad(self::fit([
-                self::clip("{$b['businessName']}: {$b['offering']}", Limits::DESCRIPTION),
-                self::clip("Looking for $kw" . ($city ? " in $city" : '') . '? ' . ($usps[0] ?? '') . ($usps ? '. ' : '') . "$cta.", Limits::DESCRIPTION),
-                self::clip((implode('. ', array_slice($usps, 0, 2)) ?: 'Friendly, experienced team') . ". Contact {$b['businessName']} today.", Limits::DESCRIPTION),
-                self::clip("Clear pricing, quick replies and real support. $cta in minutes.", Limits::DESCRIPTION),
-            ], Limits::DESCRIPTION), ['Friendly team, clear pricing and fast replies. Get in touch today.', 'Trusted by local customers. Call, WhatsApp or enquire online now.'], 4);
+                self::trimLine("{$b['businessName']}: {$b['offering']}", Limits::DESCRIPTION),
+                self::trimLine("Looking for $kw" . ($city && $kind !== 'media' ? " in $city" : '') . '? ' . ($usps ? "{$usps[0]}. " : "See what {$b['businessName']} offers. ") . "$cta.", Limits::DESCRIPTION),
+                $usps ? self::trimLine(implode('. ', array_slice($usps, 0, 2)) . '.', Limits::DESCRIPTION) : '',
+            ], Limits::DESCRIPTION), self::fit([self::clip("Visit the {$b['businessName']} website for full details. $cta.", Limits::DESCRIPTION), $kind === 'media' ? 'Browse, search and find what you want in one place.' : 'Have a question? Ask us before you decide. All the details are on our website.'], Limits::DESCRIPTION), 4);
             $words = explode(' ', $kw);
             $groups[] = ['name' => mb_substr($T, 0, 60), 'theme' => "Searches about \"$kw\"", 'keywords' => $keywords, 'negatives' => [], 'headlines' => $headlines, 'descriptions' => $descriptions, 'path1' => $words[0] ?? 'info', 'path2' => $words[1] ?? mb_strtolower($city)];
         }
@@ -226,50 +289,73 @@ final class Rules
             'campaignName' => mb_substr("Search | {$b['businessName']} | " . ($b['locations'][0] ?? 'All'), 0, 80),
             'bidStrategy' => 'Maximize clicks for the first 2 weeks, then Maximize conversions once tracking records conversions',
             'adGroups' => $groups,
-            'campaignNegatives' => ['free', 'jobs', 'job', 'salary', 'careers', 'internship', 'pdf', 'download', 'diy', 'how to make', 'wikipedia', 'meaning', 'second hand', 'used', 'cheap'],
-            'sitelinks' => [
-                ['text' => 'Contact Us', 'line1' => 'Call, WhatsApp or email', 'line2' => 'Quick replies from our team', 'path' => '/contact'],
-                ['text' => 'About Us', 'line1' => $line('Meet ' . self::clip($b['businessName'], 26)), 'line2' => 'Our story and experience', 'path' => '/about'],
-                ['text' => 'Our Services', 'line1' => $line($b['category']), 'line2' => 'See everything we offer', 'path' => '/'],
-                ['text' => 'Pricing', 'line1' => 'Clear, honest pricing', 'line2' => 'No hidden charges', 'path' => '/pricing'],
-            ],
-            'callouts' => self::pad(self::fit(array_map([self::class, 'T'], $usps), Limits::CALLOUT), ['Quick Response', 'Experienced Team', 'Clear Pricing', 'Customer Support', 'Trusted Locally'], 8),
-            'snippet' => ['header' => 'Service catalog', 'values' => self::pad(self::fit(array_map([self::class, 'T'], $seeds), Limits::SNIPPET), ['Consultation', 'Support'], 4)],
+            'campaignNegatives' => $kind === 'media' ? ['jobs', 'job', 'salary', 'careers', 'internship', 'torrent', 'download'] : ['free', 'jobs', 'job', 'salary', 'careers', 'internship', 'pdf', 'download', 'diy', 'how to make', 'wikipedia', 'meaning', 'second hand', 'used', 'cheap'],
+            'sitelinks' => self::sitelinks($snap),
+            'callouts' => array_slice(Text::uniq(array_merge(self::fit(array_map([self::class, 'T'], $usps), Limits::CALLOUT), array_keys(array_filter([
+                'Call Us Directly' => !empty($snap['phone']), 'Chat on WhatsApp' => !empty($snap['whatsapp']), 'Online Enquiry Form' => $kind !== 'media' && ($snap['forms'] ?? 0) > 0, 'Prices on Our Website' => $priceOk,
+            ])))), 0, 8),
+            'snippet' => ['header' => 'Service catalog', 'values' => self::fit(array_map([self::class, 'T'], $seeds), Limits::SNIPPET)],
             'pmax' => [
                 'headlines' => array_slice(self::fit(array_merge([$b['businessName']], array_map([self::class, 'T'], $seeds), [$cta]), Limits::HEADLINE), 0, 5),
-                'longHeadlines' => self::fit([self::clip("{$b['businessName']}: {$b['offering']}", Limits::PMAX_LONG), self::clip(self::T($seeds[0]) . ($city ? " in $city" : '') . ". $cta today", Limits::PMAX_LONG)], Limits::PMAX_LONG),
-                'descriptions' => self::fit([self::clip($b['offering'], 60), self::clip((implode('. ', array_slice($usps, 0, 2)) ?: $b['businessName']) . ". $cta.", Limits::DESCRIPTION)], Limits::DESCRIPTION),
+                'longHeadlines' => self::fit([self::trimLine("{$b['businessName']}: {$b['offering']}", Limits::PMAX_LONG), self::clip(self::T($seeds[0]) . ($city ? " in $city" : '') . ". $cta today", Limits::PMAX_LONG)], Limits::PMAX_LONG),
+                'descriptions' => self::fit([self::trimLine($b['offering'], 60), self::clip((implode('. ', array_slice($usps, 0, 2)) ?: $b['businessName']) . ". $cta.", Limits::DESCRIPTION)], Limits::DESCRIPTION),
                 'imageIdeas' => ['Your real team or shop front (people trust real faces)', 'Product or service in use, close-up', 'Happy customer with a short quote', 'Simple offer card with your logo'],
                 'audienceSignals' => ['Custom segment: people searching ' . implode(', ', array_slice($seeds, 0, 3)), 'Your website visitors', 'Your customer list (upload)'],
             ],
         ];
     }
 
+    /** Sitelinks only to pages that really exist on the site (read from its own links). */
+    private static function sitelinks(?array $snap): array
+    {
+        $want = [
+            ['re' => 'contact|reach us', 'text' => 'Contact Us', 'line1' => 'Ask us anything', 'line2' => 'See all the ways to reach us'],
+            ['re' => 'about', 'text' => 'About Us', 'line1' => 'Who we are', 'line2' => 'Read our story'],
+            ['re' => 'pricing|price|fees|plans', 'text' => 'Prices', 'line1' => 'See our prices', 'line2' => 'Details on our website'],
+            ['re' => 'service|product|course|shop|menu|collection|catalog', 'text' => '', 'line1' => 'See what we offer', 'line2' => 'Details on our website'],
+            ['re' => 'faq', 'text' => 'FAQ', 'line1' => 'Common questions', 'line2' => 'Answered on our website'],
+        ];
+        $out = [];
+        foreach ($want as $w) foreach ($snap['links'] ?? [] as $l) {
+            if (!preg_match('/\b(' . $w['re'] . ')/i', $l['text'] . ' ' . str_replace(['-', '_', '/'], ' ', $l['path'])) || in_array($l['path'], array_column($out, 'path'), true)) continue;
+            $text = $w['text'] ?: self::T($l['text']);
+            if ($text === '' || !Limits::fits($text, Limits::SITELINK_TEXT)) continue;
+            $out[] = ['text' => $text, 'line1' => $w['line1'], 'line2' => $w['line2'], 'path' => $l['path']];
+            break;
+        }
+        return $out;
+    }
+
     /* ═════════ Meta plan ═════════ */
-    public static function meta(array $b): array
+    public static function meta(array $b, ?array $snap = null): array
     {
         $cat = self::catByName($b['category']);
         $kw = $b['seedKeywords'][0] ?? mb_strtolower($b['category']);
         $usps = self::realUsps($b);
-        $usp = $usps[0] ?? 'Trusted by local customers';
         $goal = $b['primaryGoal'];
         $loc = $b['locations'][0] ?? 'All';
         $head = fn($s) => self::clip($s, Limits::META_HEADLINE);
-        $price = $b['priceSignals'] ? explode(',', $b['priceSignals'])[0] : '';
+        $cta = self::META_CTA[$goal] ?? 'LEARN_MORE';
+        $ctaText = self::GOAL_CTA[$goal] ?? 'Learn More';
+        $price = $b['priceSignals'] ? trim(preg_split('/,\s/', $b['priceSignals'])[0]) : '';
         return [
-            'campaignName' => mb_substr(($goal === 'sales' ? 'Sales' : 'Leads') . " | {$b['businessName']} | $loc", 0, 80),
+            'campaignName' => mb_substr((['sales' => 'Sales', 'traffic' => 'Traffic', 'awareness' => 'Awareness'][$goal] ?? 'Leads') . " | {$b['businessName']} | $loc", 0, 80),
             'objective' => self::META_OBJ[$goal] ?? 'OUTCOME_LEADS',
-            'whyObjective' => 'Chosen from your main goal. Leads objective with an instant form or WhatsApp works well for small budgets in India.',
+            'whyObjective' => 'Chosen from your main goal.' . (in_array($goal, ['leads', 'calls']) ? ' Leads objective with an instant form or WhatsApp suits small budgets in India.' : ''),
             'adSets' => [
                 ['name' => "Broad | $loc | 22-55", 'type' => 'broad', 'ageMin' => 22, 'ageMax' => 55, 'gender' => 'all', 'locations' => $b['locations'], 'interests' => [], 'notes' => "No interests: let Meta's Advantage+ audience find buyers. Usually the cheapest once the pixel has data.", 'budgetShare' => 50],
                 ['name' => "Interests | {$cat['name']}", 'type' => 'interest', 'ageMin' => 22, 'ageMax' => 55, 'gender' => 'all', 'locations' => $b['locations'], 'interests' => $cat['interests'], 'notes' => 'Add these interests in Ads Manager (search each name). Good for the first 1-2 weeks while the pixel learns.', 'budgetShare' => 30],
                 ['name' => 'Retargeting | Website + Instagram engagers 30d', 'type' => 'retargeting', 'ageMin' => 18, 'ageMax' => 65, 'gender' => 'all', 'locations' => $b['locations'], 'interests' => [], 'notes' => 'Custom audience: website visitors (needs Meta Pixel) plus people who engaged with your Instagram/Facebook in 30 days.', 'budgetShare' => 20],
             ],
             'ads' => [
-                ['name' => 'Problem → solution', 'angle' => 'Pain point', 'primaryText' => "Still searching for the right $kw? {$b['businessName']} makes it simple. $usp.", 'headline' => $head(self::T($kw) . ' Made Simple'), 'description' => self::clip(self::GOAL_CTA[$goal] ?? 'Learn More', Limits::META_DESCRIPTION), 'cta' => self::META_CTA[$goal] ?? 'LEARN_MORE', 'format' => 'reel', 'creativeBrief' => 'First 3 seconds: the problem your customer feels. Then your product/service solving it. End with logo and offer.'],
-                ['name' => 'Offer', 'angle' => 'Offer', 'primaryText' => ($price ? "Starting at $price. " : '') . "{$b['offering']} Limited slots this month.", 'headline' => $head($price ? "Prices From $price" : 'Special Offer This Month'), 'description' => 'Limited time', 'cta' => self::META_CTA[$goal] ?? 'LEARN_MORE', 'format' => 'single_image', 'creativeBrief' => 'Clean image with the offer in large text (under 20% of the image), your logo, bright background.'],
-                ['name' => 'Social proof', 'angle' => 'Trust', 'primaryText' => "Why customers choose {$b['businessName']}: " . (implode(' · ', array_slice($usps, 0, 3)) ?: 'quality, care and quick replies') . '.', 'headline' => $head('Trusted ' . self::T($kw)), 'description' => 'See why', 'cta' => 'LEARN_MORE', 'format' => 'carousel', 'creativeBrief' => 'Carousel: 1 customer review per card, real photos, last card = call to action.'],
-                ['name' => 'Behind the scenes', 'angle' => 'Authenticity', 'primaryText' => "Meet the team behind {$b['businessName']}. Real people, real work" . ($loc !== 'All' ? ", right here in $loc" : '') . '.', 'headline' => $head("Meet {$b['businessName']}"), 'description' => 'Say hello', 'cta' => $goal === 'calls' ? 'CALL_NOW' : 'WHATSAPP_MESSAGE', 'format' => 'video', 'creativeBrief' => 'Phone-shot vertical video, 15-20s, founder talking to camera, subtitles on.'],
+                ['name' => 'Problem → solution', 'angle' => 'Pain point', 'primaryText' => "Looking for $kw? " . ($usps ? "{$usps[0]}. " : '') . "See what {$b['businessName']} offers.", 'headline' => $head(self::T($kw)), 'description' => self::clip($ctaText, Limits::META_DESCRIPTION), 'cta' => $cta, 'format' => 'reel', 'creativeBrief' => 'First 3 seconds: the problem your customer feels. Then your product/service solving it. End with your logo.'],
+                $price
+                    ? ['name' => 'Price', 'angle' => 'Price', 'primaryText' => "{$b['offering']} Price on our website: $price.", 'headline' => $head("Price: $price"), 'description' => 'Details on our website', 'cta' => $cta, 'format' => 'single_image', 'creativeBrief' => 'Clean image with the price in large text, your logo, bright background. Check the price is still right before launch.']
+                    : ['name' => 'What you get', 'angle' => 'Clarity', 'primaryText' => $b['offering'], 'headline' => $head("What {$b['businessName']} Offers"), 'description' => 'Details on our website', 'cta' => $cta, 'format' => 'single_image', 'creativeBrief' => 'One clean photo of the real product, place or screen, with a short line saying what it is.'],
+                $usps
+                    ? ['name' => 'Reasons to choose', 'angle' => 'Selling points', 'primaryText' => "{$b['businessName']}: " . implode(' · ', array_slice($usps, 0, 3)) . '.', 'headline' => $head("Why {$b['businessName']}?"), 'description' => 'See the details', 'cta' => 'LEARN_MORE', 'format' => 'carousel', 'creativeBrief' => 'Carousel: one selling point per card with a real photo. Add real customer reviews if you have permission to use them.']
+                    : ['name' => 'Common question', 'angle' => 'Question', 'primaryText' => "Have a question about $kw? Ask {$b['businessName']}.", 'headline' => $head('Ask Us About It'), 'description' => 'See the details', 'cta' => 'LEARN_MORE', 'format' => 'carousel', 'creativeBrief' => 'Carousel: one question customers often ask per card, with the short answer. Add your selling points to the brief for stronger ads.'],
+                ['name' => 'Behind the scenes', 'angle' => 'Authenticity', 'primaryText' => "Meet the team behind {$b['businessName']}.", 'headline' => $head("Meet {$b['businessName']}"), 'description' => 'Say hello', 'cta' => $goal === 'calls' ? 'CALL_NOW' : (!empty($snap['whatsapp']) ? 'WHATSAPP_MESSAGE' : 'LEARN_MORE'), 'format' => 'video', 'creativeBrief' => 'Phone-shot vertical video, 15-20s, founder talking to camera, subtitles on.'],
             ],
             'placementsAdvice' => 'Use Advantage+ placements. Make every creative vertical (9:16) first; Reels and Stories are usually cheapest in India.',
         ];
@@ -355,7 +441,7 @@ final class Rules
     {
         $t = rtrim(trim($text), '.!');
         $brand = trim(explode(':', $context)[0] ?? '');
-        $v = self::fit(["$t Today", "Get $t", "$t – Book Now", "Trusted $t", "$t Near You", $brand ? "Why Choose $brand?" : '', "Top Rated $t", "$t. Call Us", "Try $t Now", "$t Made Easy"], $limit);
-        return array_slice(self::pad($v, self::fit(self::GENERIC_HEADLINES, $limit), 5), 0, 5);
+        $v = self::fit([$t, "Explore $t", "$t: Learn More", "$t. Enquire Now", "Ask About $t", $brand ? "$t at $brand" : '', "See $t Details", "Looking for $t?"], $limit);
+        return array_slice(self::pad(array_values(array_filter($v, fn($x) => $x !== $t)), self::fit(self::FILLERS['service'], $limit), 5), 0, 5);
     }
 }

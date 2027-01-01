@@ -104,7 +104,8 @@ function setLang(l) {
 }
 $$(".lang button").forEach((b) => b.addEventListener("click", () => {
   setLang(b.dataset.lang);
-  if (state.health?.mode === "rules" && b.dataset.lang !== "en") return toast("Tanglish/Tamil explanations need AI mode. Smart templates mode explains in English.");
+  if ($("#view-leak").classList.contains("active")) return; // Leak Finder has all three languages built in
+  if (state.health?.mode === "rules" && b.dataset.lang !== "en") return toast("Tanglish/Tamil explanations need AI mode. Smart templates mode explains in English (Leak Finder works in all three).");
   toast(b.dataset.lang === "en" ? "AI will explain in English" : b.dataset.lang === "ta" ? "AI இனி தமிழில் விளக்கும்" : "AI ippo Tanglish la explain pannum");
 }));
 
@@ -749,8 +750,8 @@ function renderBrief() {
     <label>Main goal<select id="b-goal">${Object.entries(GOALS).map(([k, v]) => `<option value="${k}"${k === b.primaryGoal ? " selected" : ""}>${v}</option>`).join("")}</select></label>
     <label>Tone<input type="text" id="b-tone" value="${esc(b.tone)}"></label>
     <label style="grid-column:1/-1">Target audience<textarea id="b-aud" rows="2">${esc(b.targetAudience)}</textarea></label>
-    <label style="grid-column:1/-1">Selling points (USPs)${tagEditor("usps", b.usps)}</label>
-    <label style="grid-column:1/-1">Seed keywords${tagEditor("seeds", b.seedKeywords)}</label>
+    <label style="grid-column:1/-1">Selling points (USPs) <span class="muted small">(${b.usps.length ? "used in your ads, so keep only what is true" : "none found on your page. Add 2 or 3 true ones, e.g. “10 years in Madurai”, for stronger ads"})</span>${tagEditor("usps", b.usps)}</label>
+    <label style="grid-column:1/-1">Seed keywords <span class="muted small">(taken from your page; the first 4 become ad groups. Remove any a customer would not type into Google)</span>${tagEditor("seeds", b.seedKeywords)}</label>
     <label>Locations${tagEditor("locs", b.locations)}</label>
     <label>Competitors${tagEditor("comps", b.competitors)}</label>
     <label style="grid-column:1/-1">Prices / offers<input type="text" id="b-price" value="${esc(b.priceSignals)}"></label>
@@ -1055,6 +1056,6 @@ fetch("api/health").then((r) => r.json()).then((h) => {
 }).catch(() => {});
 const startView = location.hash.slice(1);
 // local.js (loaded right after this file) adds the Maps, Clients and Report views.
-if (["seo", "sem", "maps", "clients", "saved"].includes(startView)) document.addEventListener("DOMContentLoaded", () => showView(startView));
+if (["seo", "sem", "leak", "maps", "clients", "saved"].includes(startView)) document.addEventListener("DOMContentLoaded", () => showView(startView));
 const qp = new URLSearchParams(location.search).get("url");
 if (qp) $("#seo-url").value = qp;

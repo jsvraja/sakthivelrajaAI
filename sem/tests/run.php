@@ -99,6 +99,33 @@ t('no placeholder USPs leak into ads', function () use ($plan) {
     $all = json_encode($plan['google']) . json_encode($plan['meta']);
     ok(!str_contains($all, 'Add your top'), 'placeholder leaked');
 });
+t('ads make no claim the page does not prove', function () use ($plan) {
+    $lines = [];
+    foreach ($plan['google']['adGroups'] as $ag) foreach (['headlines', 'descriptions'] as $k) $lines = array_merge($lines, array_column($ag[$k], 'text'));
+    foreach ($plan['meta']['ads'] as $a) array_push($lines, $a['headline'], $a['primaryText'], $a['description']);
+    $lines = array_merge($lines, array_column($plan['google']['callouts'], 'text'), array_column(Rules::rewrite('Baking Classes', 30, 'Chennai Bakes: x'), null));
+    foreach ($lines as $l) ok(!preg_match('/\b(best|top rated|trusted|experts?|free quote|great prices|limited|experienced|affordable)\b/i', $l), "unproven: $l");
+});
+t('a movie site gets no "near me", city, price or quote ads, and no joined-up nonsense', function () {
+    $s = ['url' => 'https://movies.example/', 'siteName' => 'Filmi', 'title' => 'Filmi: Tamil movie verdicts, OTT release dates and where to watch',
+        'description' => 'Is it worth watching, and where? Honest verdicts and OTT release dates for every film.', 'h1' => ['Asareeri'],
+        'headings' => ['Streaming now on Netflix', 'English movies', 'He joined the Madras Film Institute after seeing an advertisement for its acting course.'],
+        'ctas' => [], 'forms' => 2, 'phone' => false, 'whatsapp' => false, 'lang' => 'en', 'links' => [['path' => '/about/', 'text' => 'About']],
+        'text' => 'Coimbatore Mappillai 2026. 1 year Dear Radhi 2026. Worth watching tonight. Worth watching. Worth watching.'];
+    $b = Rules::brief($s);
+    ok($b['category'] === Rules::MEDIA && $b['locations'] === ['India'] && $b['usps'] === [] && $b['primaryGoal'] === 'traffic', json_encode($b));
+    ok($b['seedKeywords'][0] === 'tamil movie verdicts', json_encode($b['seedKeywords']));
+    ok(!preg_match('/worth watching|film institute|acting/', implode('|', $b['seedKeywords'])), json_encode($b['seedKeywords']));
+    $g = Ai::planPart('google', $b, ['url' => $s['url']], $s)['data'];
+    $kw = implode('|', array_merge(...array_map(fn($a) => array_column($a['keywords'], 'text'), $g['adGroups'])));
+    ok(!preg_match('/near me|coimbatore|price|quote/', $kw), $kw);
+    ok(array_column($g['sitelinks'], 'path') === ['/about/'], 'sitelinks only to real pages');
+});
+t("the owner's city and notes win over the page", function () use ($snap) {
+    $b = Rules::brief($snap, '20% off this month. Avoid mentioning price', 'Madurai, India');
+    ok($b['locations'] === ['Madurai'], json_encode($b['locations']));
+    ok($b['usps'][0] === '20% off this month' && $b['priceSignals'] === '', json_encode($b));
+});
 t('every export works and everything is PAUSED', function () use ($plan) {
     foreach (Export::FILES as $kind => [$fn]) {
         $csv = Export::$fn($plan);
