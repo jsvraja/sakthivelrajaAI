@@ -1,0 +1,90 @@
+/* Home pages only (English and Tamil): books stall below the hero, business solutions, projects. */
+.hero.has-stall{padding-bottom:56px}
+
+/* Menu links stop below the fixed menu bar. Sections with their own top padding need no margin. */
+.section[id],.tile[id],.stall[id]{scroll-margin-top:110px}
+#work.section,#services.section,#notes.section{scroll-margin-top:0}
+
+.stall{padding:0}
+.stall-box{padding:40px 44px 34px;border-radius:32px;background:#E6F0EB;border:1px solid #D2E2DA;color:var(--ink)}
+.stall-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;margin-bottom:30px}
+.stall-top h2{font-size:clamp(1.9rem,3.2vw,2.7rem)}
+.stall-top p{margin-top:8px;color:var(--ink2)}
+.stall-list{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+.stall-list a{display:flex;flex-direction:column;height:100%;color:var(--ink);text-decoration:none}
+.stall-list img{width:100%;height:auto;border-radius:8px;box-shadow:0 22px 30px -16px rgba(14,21,18,.6);transition:transform .25s}
+.stall-list a:hover img{transform:translateY(-6px)}
+.stall-list a:focus-visible{outline:3px solid var(--ink);outline-offset:6px;border-radius:8px}
+.stall-list h3{margin:18px 0 6px;font-size:17px;line-height:1.25;letter-spacing:-.015em}
+.stall-list p{margin-top:auto;font-size:15px;font-weight:600;color:var(--accent-dark)}
+.stall-note{margin-top:24px;font-size:14px;color:var(--ink2)}
+
+.solutions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.solutions .service h3{font-size:23px}
+.solutions .service p{font-size:16px}
+.solutions .service a{margin-top:auto;padding-top:6px;font-weight:600;font-size:15px}
+/* A last card alone on its row fills the row. */
+.solutions .service:last-child:nth-child(3n+1){grid-column:1/-1}
+.section-cta{margin-top:28px}
+.t-hero .tile-links{display:flex;flex-wrap:wrap;gap:4px 28px}
+.tile .also{font-size:14px;color:var(--muted)}
+.t-hero .also{color:#9EABA4}
+
+html[lang=ta] .stall-list h3{font-size:14.5px;line-height:1.4}
+
+@media(max-width:1080px){
+  .solutions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stall-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+}
+@media(max-width:760px){
+  .hero.has-stall{padding-bottom:44px}
+  .solutions{grid-template-columns:1fr}
+  html[lang=ta] .lead-bar .btn{padding:10px 8px;font-size:13px}
+  .stall-box{padding:28px 0 26px;border-radius:24px}
+  .stall-top,.stall-note{padding:0 22px}
+  .stall-top{margin-bottom:22px}
+  .stall-list{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:22px;padding:8px 22px 14px}
+  .stall-list li{flex:0 0 138px;scroll-snap-align:start}
+}
+
+/* "What can AI do for my work?": pick a task, get a prompt. Without JS every answer is shown. */
+.helper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px;align-items:start}
+.helper-tasks{display:grid;gap:8px}
+.helper-tasks button{min-height:56px;padding:14px 20px;border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--ink);font:600 16.5px/1.35 var(--sans);text-align:left;cursor:pointer}
+.helper-tasks button:hover{border-color:var(--accent)}
+.helper-tasks button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.helper-tasks button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html:not(.js) .helper-tasks{display:none}
+.helper-answer{padding:34px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.helper-answer+.helper-answer{margin-top:16px}
+.js .helper-answer+.helper-answer{margin-top:0}
+.helper-answer[hidden]{display:none}
+.helper-answer h3{font-size:25px;line-height:1.2;margin-bottom:12px}
+.helper-answer p{color:var(--ink2)}
+.helper-answer p+p{margin-top:10px}
+.helper-answer blockquote{margin:20px 0;padding:18px 20px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--ink);white-space:pre-line}
+.helper-actions{display:flex;flex-wrap:wrap;gap:12px}
+.helper-note{margin-top:16px;font-size:14.5px;color:var(--muted)}
+
+.qa{display:grid;gap:10px}
+.qa details{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.qa summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 26px;font-family:var(--display);font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.015em;cursor:pointer;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";flex:none;font-size:26px;font-weight:500;line-height:1;color:var(--accent)}
+.qa details[open] summary::after{content:"−"}
+.qa summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r)}
+.qa details p{max-width:760px;padding:0 26px 24px;color:var(--ink2)}
+html[lang=ta] .helper-answer h3,html[lang=ta] .qa summary{line-height:1.45}
+@media(max-width:900px){.helper{grid-template-columns:minmax(0,1fr)}.helper-tasks{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.helper-tasks button{padding:12px 14px;font-size:15px}.helper-answer{padding:24px 20px}.qa summary{padding:18px 20px;font-size:18px}.qa details p{padding:0 20px 20px}}
+
+/* Real work: one row per business, problem / what I did / now. */
+.stories{display:grid;gap:16px}
+.story{padding:36px 40px;border-radius:28px;background:var(--card);border:1px solid var(--line)}
+.story h3{font-size:clamp(1.6rem,2.6vw,2.1rem);margin-bottom:26px}
+.story dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.story dt{margin-bottom:8px;font-weight:600;color:var(--muted)}
+.story dd{color:var(--ink2)}
+.story dl>:last-child dt{color:var(--accent)}
+.story dl>:last-child dd{color:var(--ink);font-weight:500}
+@media(max-width:900px){.story{padding:26px 22px}.story dl{grid-template-columns:1fr;gap:20px}}

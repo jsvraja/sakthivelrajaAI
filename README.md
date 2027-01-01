@@ -13,6 +13,8 @@ Source for https://sakthivelraja.ai, a plain static HTML site (no build step).
 | `assets/css/site.css` | Shared styles for every English page |
 | `api/lead.php`, `assets/js/lead.js`, `assets/css/lead.css` | Enquiry form, mobile contact bar and lead tracking. Leads are mailed to `SELLER_EMAIL` with the course mail setup and saved to `course-store/leads.csv`, outside `public_html` (see `courses/README.md`). Set `WHATSAPP` at the top of `lead.js` to show the WhatsApp button |
 | `assets/css/course.css` | Book list, sales page, guide and home course band styles. Browsers keep it for 30 days, so raise `?v=` in every page that links it when it changes |
+| `assets/css/home.css` | Styles used only by the two home pages: books stall, business solutions, projects. Books are listed on the home pages only in the books stall (newest first) |
+| `assets/js/home.js` | "What can AI do for my work?" on the home pages: pick a task, copy its prompt |
 | `books/` | Books list (English, Tamil), the Claude Made Simple sales pages and the free sample PDFs in `books/samples/`. Free books are in `books/free/`, linked from their own page |
 | `courses/` | AI Zero to Builder sales pages (English, Tamil) and the PHP that takes payment and hands out the paid PDFs of every book; see `courses/README.md` |
 | `admin/` | Private page for the owner: buyers, free book readers, download counts and Excel files. Opens with `ADMIN_PASSWORD` from `course-store/config.php`; see `courses/README.md` |
