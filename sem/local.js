@@ -153,11 +153,12 @@ const last = (c, kind) => (c.history || []).find((h) => h.kind === kind);
 
 function renderClients() {
   const active = clientsCache.filter((c) => c.stage === "active");
-  const mrr = active.reduce((s, c) => s + (+c.fee || 0), 0);
+  const mrr = {}; // per currency, never added together
+  for (const c of active) if (+c.fee) mrr[c.currency || "INR"] = (mrr[c.currency || "INR"] || 0) + +c.fee;
   const leads = clientsCache.filter((c) => c.stage === "lead" || c.stage === "audit-sent").length;
   $("#clients-stats").innerHTML = `
     <div class="card stat"><small>Active clients</small><b>${active.length}</b></div>
-    <div class="card stat"><small>Monthly income (active)</small><b>₹${mrr.toLocaleString("en-IN")}</b></div>
+    <div class="card stat"><small>Monthly income (active)</small><b>${Object.entries(mrr).map(([cur, n]) => fmt(n, cur)).join(" + ") || "0"}</b></div>
     <div class="card stat"><small>Leads to follow up</small><b>${leads}</b></div>`;
   if (!clientsCache.length) {
     $("#clients-list").innerHTML = `<div class="card muted">No clients yet. Add your first lead: any shop, clinic or school you plan to visit.</div>`;
@@ -174,7 +175,7 @@ function renderClients() {
         <td><b>${esc(c.name)}</b><div class="muted small">${esc([c.contact, c.phone, c.town].filter(Boolean).join(" · "))}</div>${c.notes ? `<div class="small note-line">${esc(c.notes)}</div>` : ""}</td>
         <td><span class="stage st-${c.stage}">${STAGE_LABEL[c.stage] || c.stage}</span></td>
         <td>${PKG_LABEL[c.package] ?? esc(c.package)}</td>
-        <td>${c.fee ? "₹" + (+c.fee).toLocaleString("en-IN") : "–"}</td>
+        <td>${c.fee ? esc(fmt(+c.fee, c.currency || "INR")) : "–"}</td>
         <td>${s ? `<b style="color:${scoreColor(s.score)}">${s.score}</b> <span class="muted small">${new Date(s.date).toLocaleDateString()}</span>` : `<span class="muted small">${c.website ? "not scanned" : "no site"}</span>`}</td>
         <td>${m ? `<b style="color:${scoreColor(m.score)}">${m.score}</b> <span class="muted small">${m.rating ?? "–"}★ ${m.reviews}</span>` : `<span class="muted small">not checked</span>`}</td>
         <td class="actions">
@@ -190,7 +191,7 @@ function renderClients() {
 function openClientForm(c = {}) {
   $("#client-form").classList.remove("hidden");
   $("#client-form-title").textContent = c.id ? `Edit ${c.name}` : "New client";
-  const f = { id: c.id, name: c.name, contact: c.contact, phone: c.phone, town: c.town, website: c.website, maps: c.mapsQuery, stage: c.stage || "lead", package: c.package || "", fee: c.fee || 0, notes: c.notes };
+  const f = { id: c.id, name: c.name, contact: c.contact, phone: c.phone, town: c.town, website: c.website, maps: c.mapsQuery, stage: c.stage || "lead", package: c.package || "", fee: c.fee || 0, currency: c.id ? c.currency || "INR" : homeCur, notes: c.notes };
   for (const [k, v] of Object.entries(f)) $("#c-" + k).value = v ?? "";
   $("#c-name").focus();
 }
@@ -200,7 +201,7 @@ $("#client-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const v = (k) => $("#c-" + k).value.trim();
   try {
-    const r = await api("api/clients/save", { id: v("id"), name: v("name"), contact: v("contact"), phone: v("phone"), town: v("town"), website: v("website"), mapsQuery: v("maps"), stage: v("stage"), package: v("package"), fee: +v("fee") || 0, notes: v("notes") });
+    const r = await api("api/clients/save", { id: v("id"), name: v("name"), contact: v("contact"), phone: v("phone"), town: v("town"), website: v("website"), mapsQuery: v("maps"), stage: v("stage"), package: v("package"), fee: +v("fee") || 0, currency: v("currency"), notes: v("notes") });
     toast(`Saved ${r.client.name} ✓`);
     $("#client-form").classList.add("hidden");
     if (state.client?.id === r.client.id) setClient(r.client);
@@ -247,7 +248,7 @@ $("#clients-list").addEventListener("click", async (e) => {
 });
 
 /* ═════════════════ CLIENT REPORT ═════════════════ */
-let repLang = "both";
+let repLang = "en";
 $("#rep-lang").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -314,7 +315,7 @@ function renderReport() {
     return;
   }
   const name = c?.name || m?.name || a?.page.siteName || a?.page.host || "";
-  const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const probs = reportProblems();
   const good = reportGood();
   const contact = [ag.phone && `📞 ${ag.phone}`, ag.whatsapp && `WhatsApp wa.me/${ag.whatsapp}`, ag.email && `✉ ${ag.email}`, ag.website && ag.website.replace(/^https?:\/\//, "")].filter(Boolean);
@@ -338,7 +339,7 @@ function renderReport() {
 
     <div class="rep-next">
       <h2>${bi("Next step", TA.next)}</h2>
-      ${bi("We can explain how to fix these in a free 15-minute call. Call or WhatsApp us.", TA.nextLine, "p")}
+      ${bi("We can explain how to fix these in a free 15-minute call. Call or message us.", TA.nextLine, "p")}
       ${contact.length ? `<p class="rep-contact">${contact.map(esc).join(" &nbsp;·&nbsp; ")}</p>` : `<p class="muted small no-print">Add AGENCY_PHONE and AGENCY_WHATSAPP in config.php to print your contact details here.</p>`}
     </div>
     <p class="rep-foot muted small">${bi("Checked with Thedal on " + date + ". Google results change over time.", "")}</p>`;

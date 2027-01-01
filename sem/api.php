@@ -82,7 +82,7 @@ try {
 
         case $route === 'sem/brief':
             RateLimit::hit('ai', $aiPerHour);
-            send(200, Ai::brief($str('url', 2000), $str('notes', 2000), $str('country', 60, 'India') ?: 'India'));
+            send(200, Ai::brief($str('url', 2000), $str('notes', 2000), $str('country', 60) ?: throw new UserError('Say which country or cities you want to reach.')));
 
         case $route === 'sem/plan-part':
             RateLimit::hit('ai', $aiPerHour * 3);

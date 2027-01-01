@@ -12,10 +12,10 @@ final class Local
         $has = fn(string $re) => (bool) array_filter($hrefs, fn($h) => preg_match($re, $h));
 
         if ($has('/^tel:/i')) $C->pass('local', 'tap-to-call', 'Tap-to-call phone link', 'Mobile visitors can call in one tap.');
-        else $C->fail('local', 'tap-to-call', 'No tap-to-call link', 'high', 'Most local customers are on mobile and want to call straight away.', 'Make the phone number a link: <a href="tel:+919876543210">98765 43210</a>, in the header and footer.');
+        else $C->fail('local', 'tap-to-call', 'No tap-to-call link', 'high', 'Most local customers are on mobile and want to call straight away.', 'Make the phone number a link: <a href="tel:+15550100123">+1 555 010 0123</a>, in the header and footer.');
 
         if ($has('~^(https?://)?(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|web\.whatsapp\.com)|^whatsapp:~i')) $C->pass('local', 'whatsapp', 'WhatsApp link', 'Visitors can message you on WhatsApp.');
-        else $C->warn('local', 'whatsapp', 'No WhatsApp button', 'medium', 'In Tamil Nadu many customers prefer WhatsApp to a call or a form.', 'Add a WhatsApp button: <a href="https://wa.me/919876543210">Chat on WhatsApp</a>.');
+        else $C->warn('local', 'whatsapp', 'No WhatsApp button', 'low', 'In many countries customers prefer WhatsApp to a call or a form. Skip this if yours do not use it.', 'Add a WhatsApp button: <a href="https://wa.me/15550100123">Chat on WhatsApp</a>.');
 
         $mapLink = $has('~(google\.[a-z.]+/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl/maps|g\.page/)~i');
         $mapEmbed = (bool) $d->all('//iframe[contains(@src,"google.com/maps") or contains(@src,"maps.google.")]');
@@ -35,17 +35,18 @@ final class Local
             else $C->warn('local', 'local-schema', 'LocalBusiness schema is incomplete', count($missing) > 1 ? 'medium' : 'low', 'Missing: ' . implode(', ', $names) . '.', 'Add ' . implode(', ', $names) . ' to the LocalBusiness JSON-LD.', $names);
         }
 
-        // Indian PIN code (6 digits, first not 0) as a sign that a full address is shown.
-        if (preg_match('/\b[1-9]\d{2}\s?\d{3}\b/u', $mainText) && preg_match('/(road|street|nagar|salai|st\.|rd\.|main|bazaar|junction|near|opp|district|tamil nadu|சாலை|தெரு|நகர்)/iu', $mainText)) {
-            $C->pass('local', 'address', 'Full address shown', 'The page shows a street address with PIN code.');
+        // A postcode (US, UK, Canada, or 5-6 digits as in India, Singapore, Germany...) plus a street word means a full address is shown.
+        $postcode = preg_match('/\b[A-Z]{2}\s\d{5}(-\d{4})?\b|\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}\b|\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b|\b(NSW|VIC|QLD|TAS|ACT)\s\d{4}\b|\b\d{5}\b|\b[1-9]\d{2}\s?\d{3}\b/u', $mainText);
+        if (!empty($biz['address']) || ($postcode && preg_match('/(\b(road|street|avenue|ave|lane|drive|boulevard|blvd|highway|suite|floor|square|nagar|salai|main|bazaar|junction|near|opp|district)\b|\b(st|rd|dr)\.|stra(ß|ss)e|சாலை|தெரு|நகர்)/iu', $mainText))) {
+            $C->pass('local', 'address', 'Full address shown', 'The page shows a street address with postcode.');
         } else {
-            $C->warn('local', 'address', 'Full address not shown', 'medium', 'No street address with PIN code found on this page.', 'Show the same name, address and phone as on Google Maps, ideally in the footer of every page.');
+            $C->warn('local', 'address', 'Full address not shown', 'medium', 'No street address with postcode found on this page.', 'Show the same name, address and phone as on Google Maps, ideally in the footer of every page.');
         }
 
         if (preg_match('/(opening hours|working hours|business hours|timings?\b|open\s+(daily|all days|24|from|mon|\d)|\d{1,2}(:\d{2})?\s*(am|a\.m\.)\s*(-|–|to)\s*\d{1,2}(:\d{2})?\s*(pm|p\.m\.)|நேரம்)/iu', $mainText) || !empty($biz['openingHours']) || !empty($biz['openingHoursSpecification'])) {
             $C->pass('local', 'hours', 'Opening hours shown', 'Visitors can see when you are open.');
         } else {
-            $C->warn('local', 'hours', 'Opening hours not shown', 'low', 'People check timings before they visit or call.', 'Show opening hours on the page (and keep them the same as on Google Maps).');
+            $C->warn('local', 'hours', 'Opening hours not shown', 'low', 'People check the hours before they visit or call.', 'Show opening hours on the page (and keep them the same as on Google Maps).');
         }
     }
 
@@ -77,7 +78,7 @@ final class Local
         $key = (string) Config::get('GOOGLE_PLACES_API_KEY', '');
         if ($key === '') throw new UserError('Maps check needs a GOOGLE_PLACES_API_KEY in config.php. The website checks under "Local & Maps" still work without it.', 503);
         $query = trim($query);
-        if (mb_strlen($query) < 3) throw new UserError('Type the business name and town, e.g. "Sri Krishna Sweets Palayamkottai".');
+        if (mb_strlen($query) < 3) throw new UserError('Type the business name and town, e.g. "Joe\'s Pizza New York".');
 
         $cacheFile = sys_get_temp_dir() . '/thedal-maps-' . md5(mb_strtolower($query)) . '.json';
         if (is_file($cacheFile) && time() - filemtime($cacheFile) < 6 * 3600) {
@@ -88,7 +89,7 @@ final class Local
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_POST => true,
             CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Goog-Api-Key: ' . $key, 'X-Goog-FieldMask: ' . self::FIELDS],
-            CURLOPT_POSTFIELDS => json_encode(['textQuery' => $query, 'regionCode' => 'IN', 'languageCode' => 'en', 'pageSize' => 3]),
+            CURLOPT_POSTFIELDS => json_encode(['textQuery' => $query, 'languageCode' => 'en', 'pageSize' => 3]),
         ]);
         $raw = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -120,14 +121,14 @@ final class Local
         if ($status === '' || $status === 'OPERATIONAL') $add('status', 'Listing is active', 'pass', 'Google shows the business as open.');
         else $add('status', 'Listing shows as closed', 'fail', "Google marks it $status.", 'Correct the status in Google Business Profile at once: customers think the shop has shut.');
 
-        if ($rating === null || $count === 0) $add('rating', 'No Google rating yet', 'fail', 'Nobody has reviewed this business.', 'Ask happy customers for a review with a short link on WhatsApp and a QR code at the counter.');
+        if ($rating === null || $count === 0) $add('rating', 'No Google rating yet', 'fail', 'Nobody has reviewed this business.', 'Ask happy customers for a review with a short link by message and a QR code at the counter.');
         elseif ($rating >= 4.3) $add('rating', 'Strong rating', 'pass', "Rated $rating from $count reviews.");
         elseif ($rating >= 3.8) $add('rating', 'Rating can improve', 'warn', "Rated $rating. Many people pick places rated 4.3 or more.", 'Reply to every review, fix the common complaint, and ask regular customers to review.');
         else $add('rating', 'Low rating', 'fail', "Rated $rating. This turns customers away.", 'Reply politely to bad reviews, fix the cause, and collect fresh reviews from happy customers.');
 
         if ($count >= 100) $add('reviews', 'Plenty of reviews', 'pass', "$count reviews.");
         elseif ($count >= 25) $add('reviews', 'Needs more reviews', 'warn', "$count reviews. Leaders in town usually have 100+.", 'Aim for 10 new reviews a month with a review link and counter QR code.');
-        else $add('reviews', 'Very few reviews', 'fail', "$count reviews. Google ranks well-reviewed places higher on Maps.", 'Start a review drive: every satisfied customer gets the review link on WhatsApp.');
+        else $add('reviews', 'Very few reviews', 'fail', "$count reviews. Google ranks well-reviewed places higher on Maps.", 'Start a review drive: every satisfied customer gets the review link by message.');
 
         if (!empty($p['nationalPhoneNumber'])) $add('phone', 'Phone number listed', 'pass', $p['nationalPhoneNumber']);
         else $add('phone', 'No phone number', 'fail', 'Customers cannot call from Maps.', 'Add the main phone number in Google Business Profile.');

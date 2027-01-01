@@ -104,7 +104,7 @@ final class Http
             CURLOPT_USERAGENT => self::UA,
             CURLOPT_ENCODING => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language: en-IN,en;q=0.9,ta;q=0.8'],
+            CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language: en-US,en;q=0.9'],
             CURLOPT_HEADERFUNCTION => function ($ch, $line) use ($st) {
                 if (preg_match('~^HTTP/~', $line)) $st->headers = [];
                 $parts = explode(':', $line, 2);

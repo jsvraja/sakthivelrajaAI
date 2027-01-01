@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Thedal | AI SEO Doctor &amp; Ad Campaign Studio</title>
-  <meta name="description" content="Scan any website for SEO problems and get AI fixes, then turn it into ready-to-upload Google Ads and Meta ads campaigns. English, Tamil and Tanglish." />
+  <meta name="description" content="Scan any website for SEO problems and get AI fixes, then turn it into ready-to-upload Google Ads and Meta ads campaigns." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#F5F3EE" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1512'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23C6F16B' font-family='Georgia' font-style='italic'%3Eத%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <script src="app.js" defer></script>
-  <script src="local.js" defer></script>
-  <script src="leak.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20270101b" />
+  <script src="app.js?v=20270101b" defer></script>
+  <script src="local.js?v=20270101b" defer></script>
+  <script src="leak.js?v=20270101b" defer></script>
 </head>
 <body>
   <header class="top">
@@ -30,11 +30,11 @@
       </nav>
       <div class="row gap">
       <span id="mode-badge" class="mode hidden" tabindex="0"></span>
-      <div class="lang" role="group" aria-label="Explanation language">
-        <button data-lang="en" class="active">EN</button>
-        <button data-lang="tanglish" title="Tamil in English letters">Tanglish</button>
-        <button data-lang="ta">தமிழ்</button>
-      </div>
+      <select id="lang-sel" class="lang-sel" aria-label="Explanation language">
+        <option value="en">English</option>
+        <option value="ta">Tamil</option>
+        <option value="tanglish">Tamil (English letters)</option>
+      </select>
       </div>
     </div>
   </header>
@@ -68,7 +68,7 @@
               <div class="row gap">
                 <button class="btn btn-lime" id="btn-ai-fix">✨ Get fix plan</button>
                 <button class="btn btn-line" id="btn-to-ads">Make ads for this site →</button>
-                <button class="btn btn-line" id="btn-client-report" title="Simple English + Tamil report to give the business owner">🧾 Client report</button>
+                <button class="btn btn-line" id="btn-client-report" title="Simple report to give the business owner">🧾 Client report</button>
                 <button class="btn btn-line" id="btn-print" title="Save as PDF">⬇ Full report</button>
                 <button class="btn btn-line" id="btn-csv" title="All findings as a spreadsheet">⬇ CSV</button>
                 <button class="btn btn-line" id="btn-json" title="Raw scan data">⬇ JSON</button>
@@ -180,20 +180,17 @@
         <div class="form-grid">
           <label class="span2">Landing page URL<input id="sem-url" type="text" inputmode="url" placeholder="yourwebsite.com/offer" required /></label>
           <label>Monthly ad budget
-            <div class="money"><select id="sem-cur"><option>INR</option><option>USD</option><option>AED</option><option>GBP</option><option>EUR</option><option>SGD</option><option>MYR</option><option>LKR</option></select><input id="sem-budget" type="number" min="1" value="30000" /></div>
+            <div class="money"><select id="sem-cur"></select><input id="sem-budget" type="number" min="1" value="1000" /></div>
           </label>
-          <label>Target country / cities<input id="sem-country" type="text" value="India" /></label>
+          <label>Target country / cities<input id="sem-country" type="text" placeholder="e.g. Austin, or United Kingdom" required /></label>
           <fieldset class="span2"><legend>Channels</legend>
             <label class="check"><input type="checkbox" name="ch" value="google" checked /> Google Ads</label>
             <label class="check"><input type="checkbox" name="ch" value="meta" checked /> Facebook + Instagram</label>
           </fieldset>
           <fieldset class="span2"><legend>Ad copy language</legend>
-            <label class="check"><input type="radio" name="adlang" value="en" checked /> English</label>
-            <label class="check"><input type="radio" name="adlang" value="ta" /> தமிழ்</label>
-            <label class="check"><input type="radio" name="adlang" value="tanglish" /> Tanglish</label>
-            <label class="check"><input type="radio" name="adlang" value="bilingual" /> English + Tamil (A/B)</label>
+            <select id="sem-adlang"><option value="en">English</option><option value="ta">Tamil</option><option value="tanglish">Tamil (English letters)</option><option value="bilingual">English + Tamil (A/B test)</option></select>
           </fieldset>
-          <label class="span2">Anything the AI should know? <span class="muted small">(offers, who you sell to, what to avoid)</span><textarea id="sem-notes" rows="3" placeholder="e.g. 20% off this month, we only deliver in Chennai, avoid mentioning price"></textarea></label>
+          <label class="span2">Anything the AI should know? <span class="muted small">(offers, who you sell to, what to avoid)</span><textarea id="sem-notes" rows="3" placeholder="e.g. 20% off this month, we only deliver in Austin, avoid mentioning price"></textarea></label>
         </div>
         <p id="rules-hint" class="note hidden"></p>
         <button class="btn btn-solid" type="submit">Read my website →</button>
@@ -205,10 +202,10 @@
       <div id="plan" class="hidden"></div>
     </section>
 
-    <!-- ───────────── PANAM LEAK FINDER (texts come from leak.js in three languages) ───────────── -->
+    <!-- ───────────── AD LEAK FINDER (texts come from leak.js) ───────────── -->
     <section id="view-leak" class="view">
       <div class="hero">
-        <p class="kicker">Panam Leak Finder</p>
+        <p class="kicker">Ad Leak Finder</p>
         <h1 data-i="h1"></h1>
         <p class="sub" data-i="sub"></p>
       </div>
@@ -219,8 +216,8 @@
         <p class="small muted" id="leak-file-note" style="margin-top:8px"></p>
         <h3 style="margin-top:20px" data-i="s2"></h3>
         <div class="form-grid">
-          <label><span data-i="brand"></span><input type="text" id="leak-brand" placeholder="Anbu Bakes, baking class" /></label>
-          <label><span data-i="cities"></span><input type="text" id="leak-cities" placeholder="Chennai, Kanchipuram" /></label>
+          <label><span data-i="brand"></span><input type="text" id="leak-brand" placeholder="Sunny Bakes, baking class" /></label>
+          <label><span data-i="cities"></span><input type="text" id="leak-cities" placeholder="Austin" /></label>
           <fieldset class="span2"><legend data-i="sells"></legend><div id="leak-sells"></div></fieldset>
         </div>
         <button class="btn btn-solid" id="leak-go" type="button" data-i="go"></button>
@@ -235,7 +232,7 @@
         <h1>How does the shop look on <em>Google Maps</em>?</h1>
         <p class="sub">Rating, reviews, phone, hours, photos and website on the Google Maps listing, scored, with the fix for each gap. Most local customers find a business here before they ever see its website.</p>
         <form id="maps-form" class="bigform">
-          <input id="maps-q" type="text" placeholder="Business name and town, e.g. Sri Krishna Sweets Palayamkottai" required />
+          <input id="maps-q" type="text" placeholder="Business name and town, e.g. Joe's Pizza New York" required />
           <button class="btn btn-solid" type="submit">Check on Maps</button>
         </form>
         <p id="maps-nokey" class="note hidden">Maps check needs a <code>GOOGLE_PLACES_API_KEY</code> in <code>config.php</code> on the server. The website side of local SEO is already checked in every SEO Doctor scan, under "Local &amp; Maps".</p>
@@ -258,12 +255,12 @@
             <label>Business name<input id="c-name" required maxlength="120" /></label>
             <label>Owner / contact person<input id="c-contact" maxlength="120" /></label>
             <label>Phone<input id="c-phone" type="tel" maxlength="40" /></label>
-            <label>Town<input id="c-town" maxlength="80" placeholder="Tirunelveli" /></label>
+            <label>City / town<input id="c-town" maxlength="80" placeholder="Austin" /></label>
             <label>Website<input id="c-website" inputmode="url" maxlength="300" placeholder="(leave empty if none)" /></label>
             <label>Google Maps search<input id="c-maps" maxlength="160" placeholder="Business name + area" /></label>
             <label>Stage<select id="c-stage"><option value="lead">Lead</option><option value="audit-sent">Free audit sent</option><option value="active">Active client</option><option value="paused">Paused</option><option value="lost">Lost</option></select></label>
             <label>Package<select id="c-package"><option value="">Not decided</option><option value="starter">Starter (Maps + SEO)</option><option value="growth">Growth (+ Google Ads)</option><option value="website-growth">Website + Growth</option><option value="custom">Custom</option></select></label>
-            <label>Monthly fee (₹)<input id="c-fee" type="number" min="0" step="500" value="0" /></label>
+            <label>Monthly fee<div class="money"><select id="c-currency" aria-label="Currency"></select><input id="c-fee" type="number" min="0" value="0" /></div></label>
             <label class="span2">Notes<textarea id="c-notes" rows="2" maxlength="2000" placeholder="What they want, when to follow up"></textarea></label>
           </div>
           <div class="row gap"><button class="btn btn-solid" type="submit">Save client</button><button class="btn btn-line" type="button" id="btn-cancel-client">Cancel</button></div>
@@ -276,7 +273,7 @@
     <section id="view-report" class="view">
       <div class="report-tools no-print row gap">
         <button class="btn btn-line btn-sm" id="rep-back">← Back</button>
-        <div class="seg" id="rep-lang"><button class="active" data-l="both">English + தமிழ்</button><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div>
+        <div class="seg" id="rep-lang"><button class="active" data-l="en">English</button><button data-l="ta">Tamil</button><button data-l="both">English + Tamil</button></div>
         <button class="btn btn-solid btn-sm" id="rep-print">⬇ Save as PDF / Print</button>
         <span class="muted small" id="rep-hint"></span>
       </div>
@@ -299,6 +296,6 @@
     <div id="rw-out"></div>
   </form></dialog>
 
-  <footer class="foot">Thedal (தேடல் = "search") · Phase 1 · AI by Claude · <span id="foot-status"></span></footer>
+  <footer class="foot">Thedal · Phase 1 · AI by Claude · <span id="foot-status"></span></footer>
 </body>
 </html>

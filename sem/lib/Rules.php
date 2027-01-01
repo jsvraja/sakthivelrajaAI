@@ -3,7 +3,8 @@
 // works with no API key. Output has the same shape as the AI schemas (lib/schemas/*.json).
 final class Rules
 {
-    const CITIES = ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Trichy', 'Salem', 'Tirunelveli', 'Erode', 'Vellore', 'Thoothukudi', 'Tiruppur', 'Pondicherry', 'Puducherry', 'Kanchipuram', 'Thanjavur', 'Nagercoil', 'Hosur', 'Bengaluru', 'Bangalore', 'Hyderabad', 'Mumbai', 'Delhi', 'New Delhi', 'Pune', 'Kolkata', 'Kochi', 'Ahmedabad', 'Jaipur', 'Dubai', 'Singapore', 'London', 'Kuala Lumpur', 'Colombo'];
+    const CITIES = ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Trichy', 'Salem', 'Tirunelveli', 'Erode', 'Vellore', 'Thoothukudi', 'Tiruppur', 'Pondicherry', 'Puducherry', 'Kanchipuram', 'Thanjavur', 'Nagercoil', 'Hosur', 'Bengaluru', 'Bangalore', 'Hyderabad', 'Mumbai', 'Delhi', 'New Delhi', 'Pune', 'Kolkata', 'Kochi', 'Ahmedabad', 'Jaipur', 'Dubai', 'Singapore', 'London', 'Kuala Lumpur', 'Colombo',
+        'New York', 'Los Angeles', 'Chicago', 'Houston', 'Dallas', 'Austin', 'San Antonio', 'San Diego', 'San Francisco', 'San Jose', 'Seattle', 'Denver', 'Boston', 'Atlanta', 'Miami', 'Philadelphia', 'Las Vegas', 'Portland', 'Detroit', 'Minneapolis', 'Toronto', 'Vancouver', 'Montreal', 'Calgary', 'Ottawa', 'Manchester', 'Birmingham', 'Leeds', 'Liverpool', 'Glasgow', 'Edinburgh', 'Bristol', 'Dublin', 'Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide', 'Auckland', 'Paris', 'Berlin', 'Munich', 'Hamburg', 'Madrid', 'Barcelona', 'Rome', 'Milan', 'Amsterdam', 'Brussels', 'Vienna', 'Zurich', 'Lisbon', 'Stockholm', 'Copenhagen', 'Abu Dhabi', 'Sharjah', 'Riyadh', 'Jeddah', 'Doha', 'Cape Town', 'Johannesburg', 'Nairobi', 'Lagos', 'Jakarta', 'Manila', 'Bangkok', 'Hong Kong', 'Tokyo'];
 
     const CATEGORIES = [
         ['re' => 'restaurant|food|biryani|cafe|bakery|cake|catering|menu|dine', 'name' => 'Food & restaurants', 'interests' => ['Food', 'Restaurants', 'Fast food', 'Cooking'], 'cpc' => [5, 20], 'cr' => [4, 10]],
@@ -22,7 +23,11 @@ final class Rules
     // What kind of thing is sold decides which search words make sense ("near me" is wrong for a website people only read).
     const KIND = [self::MEDIA => 'media', 'Software & technology' => 'software', 'E-commerce & retail' => 'product', 'Agriculture' => 'product', 'Education & training' => 'course'];
     const DEFAULT_CAT = ['re' => 'services?\b|repairs?\b|works?\b|rental', 'name' => 'Local services', 'interests' => ['Small business', 'Shopping', 'Family'], 'cpc' => [10, 40], 'cr' => [2, 6]];
-    const PER_INR = ['INR' => 1, 'USD' => 1 / 85, 'AED' => 1 / 23, 'GBP' => 1 / 108, 'EUR' => 1 / 92, 'SGD' => 1 / 64, 'MYR' => 1 / 19, 'LKR' => 3.5];
+    // US averages by industry: [cost per click in USD, conversion rate %]. WordStream Google Ads benchmarks 2026
+    // (US campaigns, April 2025 to March 2026). Used outside India; the 'cpc' ranges above are for India.
+    const US_AVG = ['Food & restaurants' => [2.05, 8.05], 'Healthcare' => [6.17, 6.94], 'Education & training' => [4.81, 13.14], 'Real estate' => [3.22, 3.7], 'Software & technology' => [5.87, 4.85], 'E-commerce & retail' => [4.14, 4.01], 'Travel & hospitality' => [2.14, 5.83], 'Finance & insurance' => [3.39, 2.64], 'Beauty & events' => [4.62, 10.35], self::MEDIA => [1.63, 5.91]];
+    const US_ALL = [5.42, 8.18];
+    const PER_INR = ['INR' => 1, 'USD' => 1 / 85, 'AED' => 1 / 23, 'GBP' => 1 / 108, 'EUR' => 1 / 92, 'SGD' => 1 / 64, 'MYR' => 1 / 19, 'LKR' => 3.5, 'AUD' => 1 / 57, 'CAD' => 1 / 62, 'NZD' => 1 / 50, 'SAR' => 1 / 23, 'ZAR' => 1 / 5];
     const JUNK = '/\b(trademarks?|copyright|rights|reserved|privacy|cookies?|policy|terms|login|sign in|menu|footer|subscribe|newsletter|sitemap|powered|foundation|partners?|supported|proudly|skip|toggle|click|read more)\b/i';
     // Filler lines are invitations only. Nothing here is a claim the business would have to prove.
     const FILLERS = [
@@ -113,9 +118,10 @@ final class Rules
         $brandWords = array_flip(Text::words($brand));
         $cities = array_map('mb_strtolower', self::CITIES);
         $score = [];
+        $noCity = fn($t) => preg_replace('/\b(' . implode('|', array_filter($cities, fn($c) => str_contains($c, ' '))) . ')\b/iu', ',', $t);
         $sources = [[4, [$snap['title'] ?? '']], [3, $snap['h1'] ?? []], [2, [$snap['description'] ?? '']], [1, array_filter($snap['headings'] ?? [], fn($h) => count(Text::words($h)) <= 6)]];
         $body = mb_strtolower($snap['text'] ?? '');
-        foreach ($sources as [$w, $texts]) foreach ($texts as $t) foreach (Text::chunks((string) $t, $cities) as $ws) {
+        foreach ($sources as [$w, $texts]) foreach ($texts as $t) foreach (Text::chunks($noCity((string) $t), $cities) as $ws) {
             while ($ws && preg_match(self::FLUFF, $ws[0])) array_shift($ws);
             while ($ws && preg_match(self::FLUFF, end($ws))) array_pop($ws);
             if (count($ws) > 4) $ws = array_slice($ws, 0, 4);
@@ -155,7 +161,7 @@ final class Rules
         $descBase = $p['description'] ?: ($p['og']['description'] ?? '') ?: mb_substr($p['textSample'], 0, 200);
         $descs = self::fit([
             self::clip("$K$in from $brand. " . self::clip($descBase, 90) . ' Contact us today.', 158),
-            self::clip("Looking for $kw? $brand " . ($city ? "in $city " : '') . 'helps you get it done right. ' . self::clip($descBase, 70) . ' Call or WhatsApp now.', 158),
+            self::clip("Looking for $kw? $brand " . ($city ? "in $city " : '') . 'helps you get it done right. ' . self::clip($descBase, 70) . ' Get in touch today.', 158),
             self::clip(self::clip($descBase, 110) . " Explore $brand and get started today.", 158),
         ], 158);
         $t0 = $titles[0] ?? self::clip("$kw | $brand", 60);
@@ -186,7 +192,7 @@ final class Rules
         foreach ($bases as $i => $b) {
             $ideas[] = [
                 ['title' => self::T($b) . ": a complete beginner's guide", 'targetKeyword' => $b, 'format' => 'Long-form guide'],
-                ['title' => "How much does $b cost in " . ($city ?: 'India') . '?', 'targetKeyword' => "$b price", 'format' => 'Pricing page / blog'],
+                ['title' => "How much does $b cost " . ($city ? "in $city" : 'on average') . '?', 'targetKeyword' => "$b price", 'format' => 'Pricing page / blog'],
                 ['title' => self::T($b) . ': 7 mistakes to avoid', 'targetKeyword' => "$b tips", 'format' => 'Blog + short video'],
                 ['title' => "$brand vs alternatives for $b", 'targetKeyword' => "best $b", 'format' => 'Comparison page'],
             ][$i];
@@ -211,13 +217,13 @@ final class Rules
                 ['q' => "What does $brand offer?", 'a' => self::clip($p['description'] ?: $p['textSample'], 200)],
                 ['q' => "How much does $kw cost?", 'a' => 'Add your price range or starting price here. Clear pricing builds trust and gets quoted by AI answers.'],
                 ['q' => 'Do you serve ' . ($city ?: 'my area') . '?', 'a' => 'Add the areas you serve' . ($city ? ", e.g. $city and nearby" : '') . '.'],
-                ['q' => "How do I get started with $brand?", 'a' => 'Explain the first step: call, WhatsApp, book online or visit.'],
+                ['q' => "How do I get started with $brand?", 'a' => 'Explain the first step: call, message, book online or visit.'],
             ],
         ];
     }
 
     /* ═════════ Ad brief ═════════ */
-    public static function brief(array $snap, string $notes = '', string $country = 'India'): array
+    public static function brief(array $snap, string $notes = '', string $country = ''): array
     {
         $all = implode(' ', array_merge([$snap['title'] ?? '', $snap['description'] ?? ''], $snap['h1'] ?? [], $snap['headings'] ?? [], [$snap['text'] ?? '', $notes]));
         // The title, description and main heading say what is sold; the rest of the page only breaks a tie.
@@ -229,7 +235,7 @@ final class Rules
         $locs = Text::uniq(array_merge(self::cities($country), self::cities($notes)));
         if (!$locs && !$media) {
             $locs = self::cities(implode(' ', array_merge([$snap['title'] ?? '', $snap['description'] ?? ''], $snap['h1'] ?? [])));
-            if (!$locs) $locs = array_values(array_filter(self::cities($snap['text'] ?? ''), fn($c) => preg_match('/\b' . $c . '\b[\s,\-–]*(tamil nadu[\s,\-–]*)?\d{3}\s?\d{3}\b/iu', $snap['text'])));
+            if (!$locs) $locs = array_values(array_filter(self::cities($snap['text'] ?? ''), fn($c) => preg_match('/\b' . $c . '\b[\s,\-–]*([a-z]{2}[\s,]+|tamil nadu[\s,\-–]*)?(\d{3}\s?\d{3}|\d{5}|[a-z]{1,2}\d[a-z\d]?\s\d[a-z]{2})\b/iu', $snap['text'])));
         }
         $locs = array_slice($locs, 0, 4);
         $goal = $media ? 'traffic' : (preg_match('/add to cart|buy now|shop now|checkout|cart/i', $all) ? 'sales' : (($snap['forms'] ?? 0) > 0 ? 'leads' : (!empty($snap['phone']) || !empty($snap['whatsapp']) ? 'calls' : 'leads')));
@@ -241,8 +247,8 @@ final class Rules
             'offering' => self::clip($snap['description'] ?: ($snap['h1'][0] ?? $snap['title'] ?? ''), 160),
             'category' => $cat['name'],
             'usps' => $usps,
-            'targetAudience' => 'People in ' . ($locs ? implode(', ', $locs) : $country) . ' looking for ' . (self::seedKeywords($snap, $cat)[0] ?? mb_strtolower($cat['name'])),
-            'locations' => $locs ?: [$country],
+            'targetAudience' => 'People' . (($in = $locs ? implode(', ', $locs) : $country) ? " in $in" : '') . ' looking for ' . (self::seedKeywords($snap, $cat)[0] ?? mb_strtolower($cat['name'])),
+            'locations' => $locs ?: array_values(array_filter([$country])),
             'tone' => 'Friendly and trustworthy',
             'primaryGoal' => $goal,
             'competitors' => [],
@@ -341,7 +347,7 @@ final class Rules
         return [
             'campaignName' => mb_substr((['sales' => 'Sales', 'traffic' => 'Traffic', 'awareness' => 'Awareness'][$goal] ?? 'Leads') . " | {$b['businessName']} | $loc", 0, 80),
             'objective' => self::META_OBJ[$goal] ?? 'OUTCOME_LEADS',
-            'whyObjective' => 'Chosen from your main goal.' . (in_array($goal, ['leads', 'calls']) ? ' Leads objective with an instant form or WhatsApp suits small budgets in India.' : ''),
+            'whyObjective' => 'Chosen from your main goal.' . (in_array($goal, ['leads', 'calls']) ? ' Leads objective with an instant form or WhatsApp suits small budgets.' : ''),
             'adSets' => [
                 ['name' => "Broad | $loc | 22-55", 'type' => 'broad', 'ageMin' => 22, 'ageMax' => 55, 'gender' => 'all', 'locations' => $b['locations'], 'interests' => [], 'notes' => "No interests: let Meta's Advantage+ audience find buyers. Usually the cheapest once the pixel has data.", 'budgetShare' => 50],
                 ['name' => "Interests | {$cat['name']}", 'type' => 'interest', 'ageMin' => 22, 'ageMax' => 55, 'gender' => 'all', 'locations' => $b['locations'], 'interests' => $cat['interests'], 'notes' => 'Add these interests in Ads Manager (search each name). Good for the first 1-2 weeks while the pixel learns.', 'budgetShare' => 30],
@@ -357,16 +363,29 @@ final class Rules
                     : ['name' => 'Common question', 'angle' => 'Question', 'primaryText' => "Have a question about $kw? Ask {$b['businessName']}.", 'headline' => $head('Ask Us About It'), 'description' => 'See the details', 'cta' => 'LEARN_MORE', 'format' => 'carousel', 'creativeBrief' => 'Carousel: one question customers often ask per card, with the short answer. Add your selling points to the brief for stronger ads.'],
                 ['name' => 'Behind the scenes', 'angle' => 'Authenticity', 'primaryText' => "Meet the team behind {$b['businessName']}.", 'headline' => $head("Meet {$b['businessName']}"), 'description' => 'Say hello', 'cta' => $goal === 'calls' ? 'CALL_NOW' : (!empty($snap['whatsapp']) ? 'WHATSAPP_MESSAGE' : 'LEARN_MORE'), 'format' => 'video', 'creativeBrief' => 'Phone-shot vertical video, 15-20s, founder talking to camera, subtitles on.'],
             ],
-            'placementsAdvice' => 'Use Advantage+ placements. Make every creative vertical (9:16) first; Reels and Stories are usually cheapest in India.',
+            'placementsAdvice' => 'Use Advantage+ placements. Make every creative vertical (9:16) first; Reels and Stories are usually the cheapest.',
         ];
     }
 
     /* ═════════ Strategy, budget, landing page ═════════ */
+    private static function estimates(array $cat, string $currency, array $locations): array
+    {
+        $round = fn($n) => $n >= 10 ? (int) round($n) : round($n, 2);
+        $india = in_array($currency, ['INR', 'LKR'], true) || preg_match('/\bindia\b/i', implode(' ', $locations));
+        if ($india) {
+            $rate = self::PER_INR[$currency] ?? 1;
+            return ['cpcLow' => $round($cat['cpc'][0] * $rate), 'cpcHigh' => $round($cat['cpc'][1] * $rate), 'convRateLowPct' => $cat['cr'][0], 'convRateHighPct' => $cat['cr'][1],
+                'assumptions' => 'Rule-of-thumb ranges for ' . mb_strtolower($cat['name']) . ' in India, not live auction data. Check Google Keyword Planner for real bids.'];
+        }
+        [$cpc, $cr] = self::US_AVG[$cat['name']] ?? self::US_ALL;
+        $rate = (self::PER_INR[$currency] ?? self::PER_INR['USD']) / self::PER_INR['USD'];
+        return ['cpcLow' => $round($cpc * 0.5 * $rate), 'cpcHigh' => $round($cpc * 1.5 * $rate), 'convRateLowPct' => round($cr * 0.5, 1), 'convRateHighPct' => round($cr * 1.25, 1),
+            'assumptions' => 'A range around the US average for ' . (isset(self::US_AVG[$cat['name']]) ? mb_strtolower($cat['name']) : 'all industries') . ' (WordStream benchmarks 2026), not live auction data. Clicks often cost less outside the US. Check Google Keyword Planner for your own country.'];
+    }
+
     public static function strategy(array $b, array $s, ?array $snap): array
     {
         $cat = self::catByName($b['category']);
-        $rate = self::PER_INR[$s['currency']] ?? 1;
-        $round = fn($n) => $n >= 10 ? (int) round($n) : round($n, 2);
         $hasG = in_array('google', $s['channels']);
         $hasM = in_array('meta', $s['channels']);
         $g = $hasG && $hasM ? ($b['primaryGoal'] === 'awareness' ? 30 : ($b['primaryGoal'] === 'sales' ? 55 : 60)) : ($hasG ? 100 : 0);
@@ -383,7 +402,7 @@ final class Rules
             if (($snap['forms'] ?? 0) > 0) $strengths[] = 'Has an enquiry form';
             elseif ($b['primaryGoal'] === 'leads') { $lp -= 15; $issues[] = ['issue' => 'No form on the page', 'fix' => 'Add a short form (name, phone, need) above the fold.', 'impact' => 'high']; }
             if (!empty($snap['whatsapp'])) $strengths[] = 'WhatsApp contact available';
-            else { $lp -= 6; $issues[] = ['issue' => 'No WhatsApp button', 'fix' => 'Add a floating WhatsApp button (wa.me link). Indian users often prefer it to forms.', 'impact' => 'medium']; }
+            else $issues[] = ['issue' => 'No chat option', 'fix' => 'If your customers use WhatsApp or another chat app, add a button for it. Many prefer it to forms.', 'impact' => 'low'];
             if (!empty($snap['phone'])) $strengths[] = 'Click-to-call number';
             else { $lp -= 6; $issues[] = ['issue' => 'No click-to-call link', 'fix' => 'Make your phone number a tel: link.', 'impact' => 'medium']; }
             if (!$b['priceSignals']) { $lp -= 5; $issues[] = ['issue' => 'No price or offer visible', 'fix' => 'Show a starting price or offer; it filters out window-shoppers and lifts conversion.', 'impact' => 'medium']; }
@@ -395,7 +414,7 @@ final class Rules
         $loc0 = $b['locations'][0] ?? '';
         return [
             'budgetSplit' => $split,
-            'estimates' => ['cpcLow' => $round($cat['cpc'][0] * $rate), 'cpcHigh' => $round($cat['cpc'][1] * $rate), 'convRateLowPct' => $cat['cr'][0], 'convRateHighPct' => $cat['cr'][1], 'assumptions' => 'Rule-of-thumb ranges for ' . mb_strtolower($cat['name']) . ' in India, not live auction data. Check Google Keyword Planner for real bids.'],
+            'estimates' => self::estimates($cat, $s['currency'], $b['locations'] ?? []),
             'rollout' => [
                 ['period' => 'Week 1', 'focus' => 'Tracking + Search', 'actions' => ['Install Google Analytics 4, Google tag and Meta Pixel', 'Set up conversion tracking and test it with a real enquiry', 'Launch Google Search at about 50% of the daily budget']],
                 ['period' => 'Week 2', 'focus' => 'Clean up + Meta', 'actions' => ['Check the Search terms report daily and add negatives', 'Pause keywords with spend but no clicks', 'Launch Meta broad and interest ad sets']],
@@ -406,7 +425,7 @@ final class Rules
                 'messageMatchScore' => $lp,
                 'strengths' => $strengths ?: ['Page loads and is reachable'],
                 'issues' => $issues ?: [['issue' => 'Make the ad promise and page headline match word-for-word', 'fix' => 'Use the ad group keyword in the page headline.', 'impact' => 'medium']],
-                'headlineSuggestion' => self::clip(self::T($b['seedKeywords'][0] ?? $b['category']) . ($loc0 && $loc0 !== 'India' ? " in $loc0" : '') . ': ' . ($usps[0] ?? $b['offering']), 90),
+                'headlineSuggestion' => self::clip(self::T($b['seedKeywords'][0] ?? $b['category']) . ($loc0 && in_array(self::T($loc0), self::CITIES) ? " in $loc0" : '') . ': ' . ($usps[0] ?? $b['offering']), 90),
                 'ctaSuggestion' => $cta,
             ],
             'tracking' => [

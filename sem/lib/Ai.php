@@ -11,7 +11,7 @@ final class Ai
         'bilingual' => 'Write roughly half the ad copy in English and half in Tamil script, so both can be A/B tested.',
     ];
 
-    private const SEO_SYSTEM = "You are a senior technical SEO consultant who explains things to busy small-business owners in India.
+    private const SEO_SYSTEM = "You are a senior technical SEO consultant who explains things to busy small-business owners.
 You receive the results of an automated audit plus the page's visible text. Turn them into the few fixes that move rankings and clicks the most.
 Rules:
 - Only recommend fixes supported by the audit findings or the page text. Never invent facts about the business.
@@ -27,14 +27,14 @@ Hard rules, because Google rejects violations:
 - Every RSA headline <= 30 characters. Every description <= 90 characters. Paths <= 15 characters, no spaces.
 - No exclamation mark in headlines, no ALL CAPS words except brand acronyms, no phone numbers in ad text.
 - Include the core keyword in at least 3 headlines per ad group; include the brand once; include at least two clear calls to action and one offer/USP headline.
-- Keywords must be what real people type, including Indian English phrasing and local modifiers (\"near me\", city names) where relevant.
+- Keywords must be what real people type, in the English used in the target country, with local modifiers (\"near me\", city names) where relevant.
 - Use only facts from the brief. Never write claims it does not prove: no \"best\", \"top rated\", \"No. 1\", \"trusted\", \"experts\", customer counts, guarantees, free quotes or limited-time offers unless the brief says so.
 - Every keyword must be something a buyer of this exact business would type. Skip phrases that only describe the website's content. Use \"near me\" and city names only when customers visit or are served in that area.
 - Sitelinks may only use the site pages you are given. If none are given, return an empty sitelinks list.
 - Negative keywords should block job seekers, free/DIY seekers, and irrelevant meanings.
 Count characters carefully before answering.";
 
-    private const META_SYSTEM = "You are a Meta (Facebook + Instagram) ads strategist for Indian businesses.
+    private const META_SYSTEM = "You are a Meta (Facebook + Instagram) ads strategist. Fit the plan to the country in the brief.
 Build a simple, budget-friendly structure: one campaign, 3-4 ad sets (always include one Broad/Advantage+ audience and one retargeting idea), 4-6 ads with distinct creative angles.
 Headline <= 40 characters, description <= 30 characters, primary text hook in the first 125 characters. Use only facts from the brief: no invented offers, scarcity, reviews or \"trusted by\" claims. Follow Meta ad policies (no personal attributes like \"Are you diabetic?\", no before/after claims).";
 
@@ -178,8 +178,8 @@ Page text:
         $ch = array_values(array_intersect((array) ($settings['channels'] ?? []), ['google', 'meta']));
         return [
             'url' => $snap['url'] ?? Http::normalizeUrl((string) ($settings['url'] ?? '')),
-            'monthlyBudget' => (float) ($settings['monthlyBudget'] ?? 0) ?: 30000,
-            'currency' => mb_substr((string) ($settings['currency'] ?? 'INR'), 0, 5) ?: 'INR',
+            'monthlyBudget' => (float) ($settings['monthlyBudget'] ?? 0) ?: 1000,
+            'currency' => mb_substr((string) ($settings['currency'] ?? 'USD'), 0, 5) ?: 'USD',
             'channels' => $ch ?: ['google', 'meta'],
             'adLang' => (string) ($settings['adLang'] ?? 'en'),
             'explainLang' => (string) ($settings['explainLang'] ?? 'en'),

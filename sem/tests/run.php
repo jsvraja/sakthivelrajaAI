@@ -95,6 +95,21 @@ t('rules strategy budget adds up', function () use ($plan) {
     $e = $plan['strategy']['estimates'];
     ok($e['cpcLow'] > 0 && $e['cpcHigh'] >= $e['cpcLow']);
 });
+t('works outside India: city, estimates, address and no India-only advice', function () use ($snap) {
+    $us = array_merge($snap, ['siteName' => 'Sunny Bakes', 'title' => 'Sunny Bakes | Baking Classes in New York', 'description' => 'Baking classes in New York for beginners.', 'h1' => ['Baking Classes'], 'text' => 'Baking classes. Fees $49.', 'whatsapp' => false]);
+    $b = Rules::brief($us, '', 'New York');
+    ok($b['locations'] === ['New York'] && !str_contains(implode('|', $b['seedKeywords']), 'york'), json_encode($b));
+    $set = ['url' => $us['url'], 'currency' => 'USD', 'monthlyBudget' => 1000];
+    $all = '';
+    foreach (['google', 'meta', 'strategy'] as $part) $all .= json_encode($out[$part] = Ai::planPart($part, $b, $set, $us)['data'], JSON_UNESCAPED_UNICODE);
+    ok(!preg_match('/india|tamil|₹/i', $all, $m), 'India-only text: ' . ($m[0] ?? ''));
+    ok($out['strategy']['estimates']['cpcLow'] > 1, json_encode($out['strategy']['estimates']));
+    foreach (['12 Main Street, Austin, TX 78701' => 'pass', '5 High Street, London SW1A 1AA' => 'pass', '12 Anna Salai, Chennai 600002' => 'pass', 'Founded on Main Street in 2026' => 'warn'] as $text => $want) {
+        $C = new Checks();
+        Local::siteChecks($C, new Dom('<html><body></body></html>'), [], [], $text);
+        ok(array_column($C->list, 'status', 'id')['address'] === $want, $text);
+    }
+});
 t('no placeholder USPs leak into ads', function () use ($plan) {
     $all = json_encode($plan['google']) . json_encode($plan['meta']);
     ok(!str_contains($all, 'Add your top'), 'placeholder leaked');
@@ -112,7 +127,7 @@ t('a movie site gets no "near me", city, price or quote ads, and no joined-up no
         'headings' => ['Streaming now on Netflix', 'English movies', 'He joined the Madras Film Institute after seeing an advertisement for its acting course.'],
         'ctas' => [], 'forms' => 2, 'phone' => false, 'whatsapp' => false, 'lang' => 'en', 'links' => [['path' => '/about/', 'text' => 'About']],
         'text' => 'Coimbatore Mappillai 2026. 1 year Dear Radhi 2026. Worth watching tonight. Worth watching. Worth watching.'];
-    $b = Rules::brief($s);
+    $b = Rules::brief($s, '', 'India');
     ok($b['category'] === Rules::MEDIA && $b['locations'] === ['India'] && $b['usps'] === [] && $b['primaryGoal'] === 'traffic', json_encode($b));
     ok($b['seedKeywords'][0] === 'tamil movie verdicts', json_encode($b['seedKeywords']));
     ok(!preg_match('/worth watching|film institute|acting/', implode('|', $b['seedKeywords'])), json_encode($b['seedKeywords']));

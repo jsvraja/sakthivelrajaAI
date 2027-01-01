@@ -260,7 +260,7 @@ final class Audit
 
         $lang = $d->attr('//html', 'lang');
         if ($lang) $C->pass('technical', 'lang', 'Language declared', "<html lang=\"$lang\">");
-        else $C->warn('technical', 'lang', 'No language attribute', 'low', "The page doesn't declare its language.", 'Add lang to the html tag, e.g. <html lang="en"> or lang="ta" for Tamil.');
+        else $C->warn('technical', 'lang', 'No language attribute', 'low', "The page doesn't declare its language.", 'Add lang to the html tag, e.g. <html lang="en"> or lang="es" for Spanish.');
 
         $hreflangs = array_map(fn($e) => ['lang' => $e->getAttribute('hreflang'), 'href' => $e->getAttribute('href')], $d->all('//link[@rel="alternate"][@hreflang]'));
         if ($hreflangs) $C->info('technical', 'hreflang', count($hreflangs) . ' hreflang alternates', implode(', ', array_column($hreflangs, 'lang')), $hreflangs);
@@ -339,7 +339,7 @@ final class Audit
         if ($ratio < 10) $C->warn('content', 'text-ratio', 'Low text-to-code ratio', 'low', "$ratio% of the HTML is visible text.", 'Trim heavy markup and inline scripts.', $ratio);
         else $C->pass('content', 'text-ratio', 'Healthy text-to-code ratio', "$ratio% visible text.", $ratio);
         $ease = Text::readingEase($mainText);
-        if ($ease === null) $C->info('content', 'readability', 'Readability not scored', 'Not enough English text to score (Tamil and mixed-language pages are skipped).');
+        if ($ease === null) $C->info('content', 'readability', 'Readability not scored', 'Not enough English text to score (other languages and mixed-language pages are skipped).');
         elseif ($ease >= 50) $C->pass('content', 'readability', 'Easy to read', "Flesch reading ease $ease/100.", $ease);
         else $C->warn('content', 'readability', 'Hard to read', 'low', "Flesch reading ease $ease/100.", 'Use shorter sentences and simpler words.', $ease);
 

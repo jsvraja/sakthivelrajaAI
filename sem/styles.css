@@ -335,7 +335,7 @@ table.inv tr.bad td:first-child{box-shadow:inset 3px 0 var(--warn)}
 .steps{margin:0 0 12px 18px}.steps li{margin:4px 0}
 .ai-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 
-/* Panam Leak Finder */
+/* Ad Leak Finder */
 .leak-big{background:#FEF2F2;border-color:#FBCFCF}.leak-big h2{font-size:clamp(22px,3.4vw,32px);color:var(--fail);margin-bottom:6px}
 .leak-big.fine{background:#ECFDF3;border-color:#BBE5C8}.leak-big.fine h2{color:var(--pass)}
 .kpi b.leak-red{color:var(--fail)}
@@ -349,3 +349,4 @@ body.lang-ta #view-leak h1{line-height:1.3}body.lang-ta #view-leak h2{line-heigh
 /* On phones the tabs scroll sideways instead of pushing the page wider than the screen */
 @media(max-width:860px){.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tab{flex:none;padding:8px 12px}}
 @media(max-width:640px){#leak-out .table-wrap{padding:0;margin:0 -10px}#leak-out table.inv td,#leak-out table.inv th{padding:8px 6px}}
+.lang-sel{border:1px solid var(--line2);border-radius:999px;background:#fff;padding:6px 10px;font:600 12.5px var(--sans);color:var(--ink2);min-height:32px;width:auto}
