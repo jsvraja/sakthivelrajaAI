@@ -78,7 +78,7 @@ html[lang=ta] .helper-answer h3,html[lang=ta] .qa summary{line-height:1.45}
 @media(max-width:900px){.helper{grid-template-columns:minmax(0,1fr)}.helper-tasks{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.helper-tasks button{padding:12px 14px;font-size:15px}.helper-answer{padding:24px 20px}.qa summary{padding:18px 20px;font-size:18px}.qa details p{padding:0 20px 20px}}
 
-/* Real work: problem / what I did / now. Kinovaa shows real screens; the other pictures are drawn and say so. */
+/* Real work: problem / what I did / now. Kinovaa and the tea shop show real screens; the other pictures are drawn and say so. */
 .works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .work{display:flex;flex-direction:column;border-radius:28px;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .work-text{padding:28px 30px 32px}
@@ -103,11 +103,13 @@ html[lang=ta] .helper-answer h3,html[lang=ta] .qa summary{line-height:1.45}
 .pic-kinovaa .post-2{right:5%;bottom:13%}
 .pic-kinovaa .pic-note{left:6%;right:auto}
 
-.map{position:absolute;inset:0;width:100%;height:100%}
+.work-pic.pic-tea img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 25%}
+.pic-tea .pic-note{top:12px;bottom:auto}
+.tea-views{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:12px;margin:0;padding:8px 16px;border-radius:14px;background:#fff;color:var(--ink);font-size:13px;line-height:1.4}
+@media (min-width:600px) and (max-width:1000px){.pic-tea{height:400px}}
+.tea-views b{font-size:26px;letter-spacing:-.03em;line-height:1}
+
 .m-card{position:absolute;display:grid;background:#fff;border-radius:16px;box-shadow:0 20px 34px -18px rgba(14,21,18,.5);color:var(--ink)}
-.m-post{left:22px;bottom:48px;gap:2px;max-width:76%;padding:14px 18px;font-size:14.5px;line-height:1.4}
-.m-post small{font-size:12.5px;font-weight:600;color:var(--accent)}
-.m-post b{font-size:16.5px}
 .m-chat{position:absolute;left:22px;right:22px;top:20px;display:grid;gap:8px}
 .m-chat p{width:fit-content;max-width:82%;padding:9px 15px;border-radius:16px;background:#fff;font-size:14.5px;line-height:1.4;color:var(--ink)}
 .m-chat p:first-child{justify-self:end;background:var(--accent);color:#fff}
