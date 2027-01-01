@@ -28,12 +28,15 @@ Hard rules, because Google rejects violations:
 - No exclamation mark in headlines, no ALL CAPS words except brand acronyms, no phone numbers in ad text.
 - Include the core keyword in at least 3 headlines per ad group; include the brand once; include at least two clear calls to action and one offer/USP headline.
 - Keywords must be what real people type, including Indian English phrasing and local modifiers (\"near me\", city names) where relevant.
+- Use only facts from the brief. Never write claims it does not prove: no \"best\", \"top rated\", \"No. 1\", \"trusted\", \"experts\", customer counts, guarantees, free quotes or limited-time offers unless the brief says so.
+- Every keyword must be something a buyer of this exact business would type. Skip phrases that only describe the website's content. Use \"near me\" and city names only when customers visit or are served in that area.
+- Sitelinks may only use the site pages you are given. If none are given, return an empty sitelinks list.
 - Negative keywords should block job seekers, free/DIY seekers, and irrelevant meanings.
 Count characters carefully before answering.";
 
     private const META_SYSTEM = "You are a Meta (Facebook + Instagram) ads strategist for Indian businesses.
 Build a simple, budget-friendly structure: one campaign, 3-4 ad sets (always include one Broad/Advantage+ audience and one retargeting idea), 4-6 ads with distinct creative angles.
-Headline <= 40 characters, description <= 30 characters, primary text hook in the first 125 characters. Follow Meta ad policies (no personal attributes like \"Are you diabetic?\", no before/after claims).";
+Headline <= 40 characters, description <= 30 characters, primary text hook in the first 125 characters. Use only facts from the brief: no invented offers, scarcity, reviews or \"trusted by\" claims. Follow Meta ad policies (no personal attributes like \"Are you diabetic?\", no before/after claims).";
 
     private const STRATEGY_SYSTEM = "You are a paid-media planner. Plan budget, rollout, tracking and landing-page fixes for a small advertiser.
 CPC and conversion-rate figures must be realistic industry-typical ranges for the given market and currency, and you must say they are estimates.
@@ -120,8 +123,20 @@ Give 5 distinct variants (different angles: benefit, urgency, proof, question, o
         $d = new Dom($page['body']);
         $texts = fn(string $xp, int $n) => array_slice(array_values(array_filter(array_map(fn($e) => Dom::text($e), $d->all($xp)), 'strlen')), 0, $n);
         $ctas = array_values(array_filter(array_map(fn($e) => Dom::text($e), $d->all('//a|//button')), fn($t) => $t !== '' && mb_strlen($t) < 40));
+        // Real pages on the same site, so ads only link to pages that exist.
+        $links = [];
+        $host = fn($u) => preg_replace('/^www\./', '', (string) parse_url($u, PHP_URL_HOST));
+        foreach ($d->all('//a[@href]') as $a) {
+            $abs = Http::resolve(trim($a->getAttribute('href')), $page['finalUrl']);
+            $path = $abs ? (string) parse_url($abs, PHP_URL_PATH) : '';
+            $text = Dom::text($a);
+            if ($path === '' || $path === '/' || isset($links[$path]) || $text === '' || mb_strlen($text) > 40 || $host($abs) !== $host($page['finalUrl'])) continue;
+            $links[$path] = ['path' => $path, 'text' => $text];
+            if (count($links) >= 40) break;
+        }
         return [
             'url' => $page['finalUrl'],
+            'links' => array_values($links),
             'siteName' => $d->attr('//meta[@property="og:site_name"]', 'content') ?? '',
             'title' => isset($d->all('//title')[0]) ? Dom::text($d->all('//title')[0]) : '',
             'description' => $d->attr('//meta[@name="description"]', 'content') ?? '',
@@ -204,8 +219,8 @@ Extra instructions from owner: " . ($s['notes'] ?: '(none)');
         $s = self::settings($settings, $snap);
         if (Claude::mode() === 'rules') {
             $out = match ($part) {
-                'google' => Rules::google($brief, $s),
-                'meta' => Rules::meta($brief),
+                'google' => Rules::google($brief, $s, $snap),
+                'meta' => Rules::meta($brief, $snap),
                 'strategy' => Rules::strategy($brief, $s, $snap),
             };
         } else {
@@ -218,7 +233,7 @@ Headings: " . implode(' / ', (array) ($snap['headings'] ?? [])) . "
 Buttons: " . implode(' · ', (array) ($snap['ctas'] ?? [])) . "
 Forms: " . ($snap['forms'] ?? 0) . ' · Phone: ' . json_encode((bool) ($snap['phone'] ?? false)) . ' · WhatsApp: ' . json_encode((bool) ($snap['whatsapp'] ?? false)) : '';
             $out = match ($part) {
-                'google' => Claude::json(self::GOOGLE_SYSTEM, "$base\n\n$lang\n\nBuild the Google Ads Search campaign plus Performance Max asset ideas.", 'GooglePlan'),
+                'google' => Claude::json(self::GOOGLE_SYSTEM, "$base\n\nReal pages on the site: " . (implode(', ', array_map(fn($l) => "{$l['path']} ({$l['text']})", (array) ($snap['links'] ?? []))) ?: 'none given') . "\n\n$lang\n\nBuild the Google Ads Search campaign plus Performance Max asset ideas.", 'GooglePlan'),
                 'meta' => Claude::json(self::META_SYSTEM, "$base\n\n$lang\n\nBuild the Meta campaign.", 'MetaPlan'),
                 'strategy' => Claude::json(self::STRATEGY_SYSTEM, "$base\n\n$lp\n\n$lang\n\nPlan the budget split across: " . implode(', ', $s['channels']) . '. Review the landing page for message match and conversion.', 'Strategy'),
             };

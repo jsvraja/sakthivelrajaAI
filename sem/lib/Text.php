@@ -15,6 +15,23 @@ final class Text
         return array_values(array_filter($m[0], fn($w) => mb_strlen($w) > 1));
     }
 
+    /** Runs of meaningful words: text split at punctuation, small words and the given extra words. */
+    public static function chunks(string $text, array $breakAt = []): array
+    {
+        $stop = self::stop() + array_flip($breakAt);
+        $out = [];
+        foreach (preg_split('/[^\p{L}\p{N}\p{M}\s\'&-]+|\s[-–—&]\s/u', mb_strtolower($text)) as $part) {
+            $run = [];
+            foreach (preg_split('/\s+/u', $part, -1, PREG_SPLIT_NO_EMPTY) as $w) {
+                $w = trim($w, "'-&");
+                if ($w === '' || isset($stop[$w]) || in_array($w, $run, true)) { if ($run) $out[] = $run; $run = []; continue; }
+                $run[] = $w;
+            }
+            if ($run) $out[] = $run;
+        }
+        return $out;
+    }
+
     public static function topTerms(string $text, int $n = 15): array
     {
         $stop = self::stop();
