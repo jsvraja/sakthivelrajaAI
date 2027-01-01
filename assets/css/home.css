@@ -77,3 +77,14 @@ html:not(.js) .helper-tasks{display:none}
 html[lang=ta] .helper-answer h3,html[lang=ta] .qa summary{line-height:1.45}
 @media(max-width:900px){.helper{grid-template-columns:minmax(0,1fr)}.helper-tasks{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.helper-tasks button{padding:12px 14px;font-size:15px}.helper-answer{padding:24px 20px}.qa summary{padding:18px 20px;font-size:18px}.qa details p{padding:0 20px 20px}}
+
+/* Real work: one row per business, problem / what I did / now. */
+.stories{display:grid;gap:16px}
+.story{padding:36px 40px;border-radius:28px;background:var(--card);border:1px solid var(--line)}
+.story h3{font-size:clamp(1.6rem,2.6vw,2.1rem);margin-bottom:26px}
+.story dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.story dt{margin-bottom:8px;font-weight:600;color:var(--muted)}
+.story dd{color:var(--ink2)}
+.story dl>:last-child dt{color:var(--accent)}
+.story dl>:last-child dd{color:var(--ink);font-weight:500}
+@media(max-width:900px){.story{padding:26px 22px}.story dl{grid-template-columns:1fr;gap:20px}}
